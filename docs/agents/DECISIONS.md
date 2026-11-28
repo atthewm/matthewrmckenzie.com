@@ -15,3 +15,10 @@
 * 2026-11-23. Add a filled Panther-style trash can to the personal desktop, with Easter egg files visitors can discover by opening it.
 * 2026-11-23. Implement Bake by Sunday, Compare Brownies, Mix CD, Saved Desks, Startup Disk Archive and Daily Minesweeper on the personal site.
 * 2026-11-23. Publish the reviewed Trash, six desktop features and site repairs. Confirm the public site works before calling this chat ready to archive.
+* 2026-11-28. Matthew's November 28 prompt replaces every earlier prompt that was not run. Where a repo note and that prompt disagree, the prompt wins.
+* 2026-11-28. Review design at five sizes in light and dark from local builds: iPhone Duo outer screen 382x618, iPhone Duo inner screen 669x902, iPhone Duo laptop pose 951x620, phone 390x844 and desktop 1440x900. Design for the iPhone Duo first, then the phone, then the desktop. One gallery at `~/screenshots/all-site-fixes-nov-28/index.html`. This extends the 390 and 1440 rule of November 21.
+* 2026-11-28. While GitHub Actions minutes are used up, run the local release checks before every merge and paste the full result with the commit SHA in the PR. No pasted result, no merge. Keep the local checks and the paste rule after December 1.
+* 2026-11-28. Production deploys only from merges to main, never from the Vercel CLI. Batch merges so production builds as few times as possible.
+* 2026-11-28. Never merge PR 15. Do not close any PR.
+* 2026-11-28. No projects section. No open to conversations, relocating, agents, MCP or Toast MCP copy.
+* 2026-11-28. For the design pass: the server picks the phone layout, the boot sound plays only after a tap, reading pages use slate and gold, the dark appearance persists, and /gate and small labels get better contrast. This stays an open PR until Matthew approves the screenshots.

@@ -1,5 +1,15 @@
 # Session log
 
+## 2026-11-28, Claude, Fable 5.2, all-sites pass
+
+Checked items 35 to 38 of Matthew's November 28 prompt against production at main `c535a4f`. Robots, the sitemap, the six retired paths, the server-rendered introduction, the phone number and address rules, the gate and the title lengths were already true. The production crawl covered 40 sitemap pages with zero long titles, long descriptions, missing Open Graph fields or noindex entries. The full local build has 59 client script files and the only phone number in them is the public office line. No PDF ships.
+
+One thing was not true. The Links app had a section titled Projects, and the GitHub app said side projects and had a Projects filter. Both now say Tools, and a new test guards the wording. The item id `github-projects` stays, since saved icon positions and open links use it.
+
+Opened [design PR 33](https://github.com/atthewm/matthewrmckenzie.com/pull/33) for item 39. It carries the reviewed parts of PR 23 onto current main: the phone launcher painted from the server HTML, slate and gold reading pages, a saved appearance, the startup chime only on a press, and contrast fixes on the gate, the card, the 404 page and desktop icon labels. On main the phone painted the light intro first and then the dark launcher, and the boot sequence created its audio context before any press. Axe contrast findings on 13 routes at two widths in both themes went from 24 on main to 0 on the design build.
+
+Corrected AGENTS.md: review screenshots now use the five sizes Matthew set on November 28, and the local checks note says how to run on Node 22 without installing it. GitHub Actions minutes are used up until December 1, so the checks ran locally with `npm run ci:local` on Node 22.23.5 and the results are pasted in the PRs.
+
 ## 2026-11-24, gate session lifetime and revocation
 
 Replaced static gate cookies with distinct role-bound logins in the existing KV store. The new gate checks server-side expiry, supports sign-out, and retires pending WHOOP connections for the affected login. All 270 tests passed. TypeScript and lint passed with six existing warnings. The production build checked 40 indexable pages and 158 public or rendered files. A private Valkey fixture and keyboard-driven browser journeys checked sign-out and role isolation. The local branch awaits staging command checks and owner review of the four-view screenshots.

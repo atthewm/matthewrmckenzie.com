@@ -1,31 +1,50 @@
 # Handoff
 
-## November 25, 2026 local release checks
+## Next step, on or after December 1, 2026
 
-The `verify` job uses Node 22. It installs the lockfile, runs `npm run verify`, `npm test`, and the production-style build with the media base configured. Finally it checks the staged video directory and the permanent media redirect. The local command includes every step after checkout and Node setup.
+GitHub Actions minutes for the account are used up until December 1, 2026. Checks have run locally since November 25.
 
-`.github/workflows/verify.yml` runs on pull requests and main pushes. The current production branch has zero scheduled GitHub Actions workflows. The December 1 restore list is empty. No cron expressions or manual dispatches were changed.
+1. Confirm in GitHub (Settings, Billing and plans, Actions usage) that the minutes reset.
+2. This repo paused no workflow and no schedule, so there is nothing to turn back on. The only workflow is `.github/workflows/verify.yml`, which runs on pull requests and on pushes to main. Commit and merge subjects have carried `[skip actions]` since November 25 so the workflow would not start without minutes. Stop adding `[skip actions]`.
+3. Let one real `Verify site` run finish green on main. Either merge the next PR without the tag, or re-run the latest main commit from the Actions tab. Record the run link here.
+4. Keep `npm run ci:local` and the rule from Matthew's November 28 prompt: paste the full result and the commit SHA in the PR before every merge. No pasted result, no merge.
 
-The estimate uses 6 merged pull requests in 3.51 days since November 21 at 18:44 Pacific, or 51.3 per 30 days. At 2 minimum workflow runs per merge and 2 minutes per run, that contributes about 205.2 of the portfolio's 2,000 monthly Linux minutes. Rounding uses the median successful hosted job minutes, rounded per runner. Including all pull request updates and direct main pushes observed in the same period projects 222.2 minutes per 30 days. Scheduled runs contribute zero minutes. These projections describe the prior hosted workflow pace.
+## November 28, 2026, all-sites pass (Claude)
 
-## November 24, 2026, gate session remediation
+Matthew's November 28 prompt covered five sites. For this repo it asked to check items 35 to 38 in production, fix only what was not true, and open the item 39 design change for review.
 
-Branch `codex/personal-session-lifetime-20261124` builds on the reviewed personal journey at `8932c4e`. The gate now signs and registers each login separately for 30 days. Authenticated readers check the live KV grant and its signed deadline. Signing out at `/gate` retires that login, clears its browser cookies, and refreshes other open desktop tabs. Pending WHOOP connections are tied to the initiating owner session and can complete once.
+### Already true in production before this pass
 
-The local candidate passed 270 tests, TypeScript, lint and the production build. Lint reported the same six existing warnings. A loopback production-build run used Valkey 9.2 for real session creation, absolute expiry, independent logins, revocation and the OAuth continuation. The remediation packet under `~/audits/my-project/remediation/personal/` has the review and four-view screenshots. Before release, check the existing KV binding’s command permissions and immediate revocation from deployed staging regions, and verify a normal owner sign-in. Existing pre-v3 sessions will require a new login. The optional guest account is currently disabled in production.
+* Robots uses the shared policy. Every allowed group, including AhrefsBot and AhrefsSiteAudit, disallows /gate, /api/ and /card/vcard. Nine bulk scrapers are blocked. One Sitemap line. The Open Graph image path is allowed.
+* The sitemap has 40 pages with real dates and /card, and has no /feed.xml or /projects.
+* /projects returns 308 to /work. /health, /kitchen, /food-room and /desktop return 308 to /. /hobbies returns 308 to /about.
+* The home page HTML carries a server-rendered introduction outside noscript: the name, the role at Menlo Equities and links to /about, /work, /writing and /recipes.
+* The only phone number in client JavaScript is the public office line from src/config/profile.ts. The personal mobile number is absent from client JavaScript. The site ships no PDF. The office address is 510 Baylor Street, Austin, Texas 78703.
+* Private data needs the owner cookie. /api/auth reports no access without a valid signed session, a forged cookie is refused, the private Notion dataset returns 401 and the owner WHOOP feed returns 403. There is no fallback credential in code: a missing or short secret turns sign-in off.
+* Every title is 60 characters or fewer and every description is 155 or fewer. No page says open to conversations, relocating, agents, MCP or Toast MCP.
 
-## November 24, 2026
+### Fixed in this pass
 
-The branch `codex/personal-journey-review-20261124` starts from main `1354cf5`. It adds a visible path from the About window to Writing and improves reading contrast and keyboard access. Matthew's role and biography use the existing public copy.
+The Links app still had a section titled Projects and the GitHub app still said side projects and had a Projects filter. The section and the filter are now Tools, and the subtitle reads "Health data pipelines, tools and games". `src/components/apps/public-copy.test.ts` keeps that wording out.
 
-## Verification
+### Open for Matthew
 
-The candidate passed all 278 tests, TypeScript, lint and the local production build. The metadata audit checked 40 indexable pages. There are six existing lint warnings. Chrome completed the visitor journey at 390 and 1440 pixels in both themes using touch or keyboard, and with JavaScript disabled. Playwright WebKit completed the phone journey in both themes. The scoped axe checks returned zero findings on all 24 candidate states.
+* [Design PR 33](https://github.com/atthewm/matthewrmckenzie.com/pull/33), branch `claude/n28-design-phone-first`. The server HTML now carries the phone launcher, so a phone no longer paints the light intro before the launcher. Reading pages move to the slate and gold palette shared with mckm.at. A saved Light, Graphite or System choice persists. The startup chime plays only when its button is pressed. The gate, the business card, the 404 page and desktop icon labels get readable contrast. Before and after screenshots at five sizes in both themes are in `~/screenshots/all-site-fixes-nov-28/index.html` under matthewrmckenzie. Do not merge before Matthew approves.
+* [Design PR 23](https://github.com/atthewm/matthewrmckenzie.com/pull/23) is the earlier Codex design. It conflicts with main. PR 33 carries its reviewed parts onto current main and keeps the phone launcher Matthew approved on November 23. If Matthew approves PR 33, PR 23 has nothing left to merge. Matthew decides whether to close it.
+* [PR 15](https://github.com/atthewm/matthewrmckenzie.com/pull/15) stays open. Never merge or close it.
 
-## Design review
+### Things only Matthew can decide
 
-The review is in the November 24 rollout workspace under `outputs/personal-site/index.html`. It includes before and after images at both widths, in both themes, and the last approved home references. Matthew's November 23 approved release remains the visual baseline. The phone springboard uses its established graphite surface in either theme.
+* www.matthewrmckenzie.com does not resolve. The bare domain is the canonical host. Adding a www record is a DNS change, so nothing was done.
 
-The candidate awaits Matthew's design review. The separate [design PR 23](https://github.com/atthewm/matthewrmckenzie.com/pull/23) also modifies shell and reading files. Reconcile overlapping changes and repeat the previews if both candidates are approved. Preserve [PR 15](https://github.com/atthewm/matthewrmckenzie.com/pull/15) and the repo's owner-data restrictions.
+## How to check a change
 
-The prior handoff remains in main at `1354cf5`. See the session log and decisions for the release history, WHOOP integration and existing boundaries on public contact information.
+Run `npm run ci:local` on Node 22. It installs from the lockfile, runs TypeScript, lint and the tests, builds the way Vercel does, then checks that the background videos stay out of the deployment and that their old paths redirect to media.matthewrmckenzie.com. The build moves `public/backgrounds/video` aside and the script puts it back when it exits. If you run the Vercel style build by hand, run `VERCEL_BACKGROUND_BUILD=0 node scripts/stage-background-videos.mjs` afterward and never stage deletions under `public/backgrounds/video`.
+
+Site checks run against `npm start` on the local build: crawl from the home page and the sitemap, zero internal links to redirects or 404s, zero noindex URLs in the sitemap, the robots policy, cacheable public HTML, complete Open Graph tags, title and description lengths, and mobile Lighthouse on /, /about, /work and /recipes. Lighthouse cannot measure INP without real input, so record Total Blocking Time next to LCP and CLS.
+
+Review screenshots come from a local production build, never from a Vercel preview, at 382x618, 669x902, 951x620, 390x844 and 1440x900 in light and dark.
+
+## Background that still applies
+
+The gate signs and registers each login separately for 30 days. Readers check the live KV grant and its signed deadline. Signing out at /gate retires that login. The optional guest account is off in production. The Life and Nutrition apps are for the owner cookie only.

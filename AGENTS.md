@@ -55,7 +55,7 @@ Use one robots policy. Allow Googlebot, Bingbot, Applebot, DuckDuckBot, AhrefsBo
 
 Keep public pages static or use incremental static regeneration. Keep Vercel Web Analytics on and Vercel on Pro. Never enable a send flag, a sending cron or any outreach during this pass. Ask Matthew before infrastructure, domain, DNS or billing changes covered by his rules. Do not commit local environment files.
 
-Rebase on origin/main before pushing. Build only main on Vercel. Collect review screenshots from a local production build. Merge changes with no visual effect in batches after the tests, build and site checks pass. Check production immediately after each batch. Leave visual PRs open until Matthew approves the 390 and 1440 pixel screenshots in both themes.
+Rebase on origin/main before pushing. Build only main on Vercel. Collect review screenshots from a local production build. Merge changes with no visual effect in batches after the tests, build and site checks pass. Check production immediately after each batch. Leave visual PRs open until Matthew approves the screenshots in both themes at five sizes: iPhone Duo outer screen 382x618, iPhone Duo inner screen 669x902, iPhone Duo laptop pose 951x620, phone 390x844 and desktop 1440x900. Design for the iPhone Duo first, then the phone, then the desktop.
 
 ### Session handoff
 
@@ -101,4 +101,4 @@ The [original working notes](https://github.com/atthewm/matthewrmckenzie.com/blo
 
 ## Local release checks
 
-Run `npm run ci:local` from the repository root to run the checks in `.github/workflows/verify.yml` in order. Use Node 22. A failing command stops the run. Use a clean checkout without production credentials. Before merging, rebase on the current `origin/main`, run this command and the site checks, and paste the full pass/fail summary and tested Git SHA into the pull request. See [the handoff](docs/agents/HANDOFF.md) for the job inventory and runner-minute estimate.
+Run `npm run ci:local` from the repository root to run the checks in `.github/workflows/verify.yml` in order. Use Node 22. When Node 22 is not installed, `npx -y -p node@22 -c "npm run ci:local"` runs the same command on it without installing anything. A failing command stops the run. Use a clean checkout without production credentials. Before merging, rebase on the current `origin/main`, run this command and the site checks, and paste the full pass/fail summary and tested Git SHA into the pull request. See [the handoff](docs/agents/HANDOFF.md) for the job inventory and runner-minute estimate.
