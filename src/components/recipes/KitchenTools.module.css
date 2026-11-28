@@ -84,6 +84,7 @@
 .sources { display: flex; gap: 1.1rem; flex-wrap: wrap; margin-top: .6rem; }
 .sources a { color: var(--accent); padding: .3rem 0; text-decoration: underline; text-underline-offset: 3px; }
 :global(.dark) .fields { color-scheme: dark; }
+:global(html[data-appearance="dark"] .site) .fields { color-scheme: dark; }
 @media (prefers-color-scheme: dark) {
-  :global(.site) .fields { color-scheme: dark; }
+  :global(html:not([data-appearance="light"]) .site) .fields { color-scheme: dark; }
 }
