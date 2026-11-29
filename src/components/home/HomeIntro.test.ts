@@ -33,6 +33,17 @@ describe("home first paint", () => {
   test("lists no owner-only app", () => {
     expect(html).not.toContain(">Life<");
   });
+
+  test("draws launcher icons as WebP with a PNG fallback, loaded lazily", () => {
+    const apps = html.slice(html.indexOf("phone-home-apps"), html.indexOf("phone-home-bio"));
+    expect(apps).toMatch(/<source srcSet="\/icons\/panther\/finder\.webp" type="image\/webp"\/><img[^>]*src="\/icons\/panther\/finder\.png"/);
+    const images = apps.match(/<img[^>]*>/g) ?? [];
+    expect(images.length).toBeGreaterThan(0);
+    for (const img of images) {
+      expect(img).toContain('loading="lazy"');
+      expect(img).toContain('alt=""');
+    }
+  });
 });
 
 describe("phone launcher", () => {
@@ -41,5 +52,7 @@ describe("phone launcher", () => {
     const html = renderToStaticMarkup(createElement(PhoneHome, { items, onOpen: () => {} }));
     expect(html.match(/<button/g)).toHaveLength(items.length);
     expect(html).toContain('aria-label="Open About"');
+    expect(html).toContain('<source srcSet="/icons/panther/finder.webp" type="image/webp"/>');
+    expect(html).not.toContain('loading="lazy"');
   });
 });

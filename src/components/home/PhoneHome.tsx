@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Calendar, Contact, Mail } from "lucide-react";
 import { profile } from "@/config/profile";
 import type { FSItem } from "@/data/fs";
-import { getPantherIconPath } from "@/components/desktop/PantherIcons";
+import { PantherIcon } from "@/components/desktop/PantherIcons";
 
 // ============================================================================
 // PHONE HOME: one markup for the first paint and the phone launcher
@@ -66,8 +66,8 @@ export default function PhoneHome({ items, onOpen, firstPaint = false }: PhoneHo
           const tile = (
             <>
               <span aria-hidden="true" className="phone-home-icon">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={getPantherIconPath(item.id)} alt="" width={ICON_SIZE} height={ICON_SIZE} draggable={false} loading={firstPaint ? "lazy" : undefined} />
+                {/* The shared picture: lossless WebP first, PNG as the fallback. */}
+                <PantherIcon itemId={item.id} size={ICON_SIZE} alt="" loading={firstPaint ? "lazy" : undefined} />
               </span>
               <span className="phone-home-label">{item.name}</span>
             </>

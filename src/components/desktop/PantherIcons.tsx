@@ -103,7 +103,7 @@ const FALLBACK_ICON = "generic-application.png";
 // copy would render a different tone, so they have no WebP copy.
 const PNG_ONLY = new Set(["external-link.png", "folder.png", "internet-connection.png", "itunes-2.png", "quicktime-player.png"]);
 
-function PantherIconImg({ src, size = 32, alt }: { src: string; size?: number; alt?: string }) {
+function PantherIconImg({ src, size = 32, alt, loading }: { src: string; size?: number; alt?: string; loading?: "lazy" | "eager" }) {
   const webp = PNG_ONLY.has(src.split("/").pop() ?? "") ? null : src.replace(/\.png$/, ".webp");
   // Lossless WebP first (same pixels, about a third lighter), PNG as fallback.
   // display: contents keeps the <img> as the only box, so layout is unchanged.
@@ -116,6 +116,7 @@ function PantherIconImg({ src, size = 32, alt }: { src: string; size?: number; a
         width={size}
         height={size}
         draggable={false}
+        loading={loading}
         style={{
           width: size,
           height: size,
@@ -161,9 +162,11 @@ export function getPantherIconPath(fsItemId: string): string {
 // Direct render helper: renders a Panther PNG icon by fsItem ID
 // ---------------------------------------------------------------------------
 
-export function PantherIcon({ itemId, size = 32 }: { itemId: string; size?: number }) {
+// `alt` defaults to the item ID; pass "" where the icon sits beside its own
+// label. `loading="lazy"` lets a hidden grid skip its icons.
+export function PantherIcon({ itemId, size = 32, alt = itemId, loading }: { itemId: string; size?: number; alt?: string; loading?: "lazy" | "eager" }) {
   const path = getPantherIconPath(itemId);
-  return <PantherIconImg src={path} size={size} alt={itemId} />;
+  return <PantherIconImg src={path} size={size} alt={alt} loading={loading} />;
 }
 
 export type { IconProps };
