@@ -19,13 +19,13 @@ Bottom line: the no-visual batch is live and checked, nothing broke on productio
 ### Matthew must decide
 
 * Contact details. Which email /contact and the Contact app should show: today they show the personal mac.com address, while /card, the vCard and the JSON-LD show the Menlo Equities address. Whether /card/vcard should keep carrying the mobile line when `OWNER_MOBILE_E164` is set (public by design for the conference QR code). How he wants to hear about a contact message: messages land only in the `contact_submissions` table and no alert is sent, since every send stays off.
-* Domain and security. www.matthewrmckenzie.com does not resolve; adding a www record is a DNS change. The HSTS header has no includeSubDomains or preload; browsers remember those for two years.
+* Domain and security. www.matthewrmckenzie.com does not resolve; the bare domain is the canonical host, and adding a www record is a DNS change. The HSTS header has no includeSubDomains or preload; browsers remember those for two years.
 * Design. Approve or decline PR 36 and PR 33 from the gallery, and whether to close PR 23. A visible focus ring on desktop app form fields (finding M11) waits for a later design PR.
 * One check only he can do. The guestbook fix is not tested in production, because this pass submits no production forms. Signing once and approving the entry at `/api/guestbook?view=admin` confirms it.
 
 ### Settings
 
-* Matthew changed no setting for this site in this pass. The pause on new EB5Status account signups is on Supabase project `wiuyujkksrpzckcpcjnm`; this site's tables are in the mckm-at project (`uqnsrangpdzbzxqtqvvk`) and it has no accounts, so it is not affected.
+* Matthew changed no setting for this site in this pass. The pause on new EB5Status account signups is on Supabase project `wiuyujkksrpzckcpcjnm`; this site's tables are in the mckm-at project (`uqnsrangpdzbzxqtqvvk`) and it uses no Supabase sign-in (the gate keeps its logins in KV), so it is not affected.
 * Only he can change: a www DNS record, `OWNER_MOBILE_E164` in Vercel if the mobile line should leave the vCard, and the GitHub Actions steps below on or after December 1.
 
 ## Next step, on or after December 1, 2026
