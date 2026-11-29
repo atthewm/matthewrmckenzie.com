@@ -1,5 +1,13 @@
 # Session log
 
+## 2026-11-29, Claude, final notes for the skills pass
+
+Filled the after column of `docs/agents/baseline-nov-29.md` from production after PR 35 and brought the post-merge notes from the design branch to main. No page changed.
+
+After numbers. Mobile Lighthouse on production, two runs at 05:33 and 05:38 UTC: the home page LCP fell from 2.44 s to 0.93 s and 0.92 s and its score rose from 98 to 100. /about, /recipes and the capital formation essay moved less than 300 ms (noise) but each is 113 to 120 KB lighter; the home page is 176 KB lighter. The production crawl matches November 21 apart from the two new descriptions: 40 pages, all indexable, 0 internal links to a redirect or 404, sitemap 40 of 40 at 200. Browser checks on production passed 24 of 25: every launcher app, dock item and desktop icon opens, the WebP icons load, the new events fire once with no personal data, and /about no longer loads the desktop script. The one failure is that a phone tap on Schedule sends two `app_opened` events, because the Schedule app opens the Browser app; it is noted in the handoff for the next no-visual batch. 0 Vercel runtime errors from the merge to 05:51 UTC. The guestbook and contact tables still have 0 rows; the guestbook fix waits for a first real signature.
+
+Matthew's three answers during this pass, "Topics 1, 2, 3", "Yes, as recommended" and "yes" to pausing new EB5Status account signups, were for EB5Status and the directory. None of them changes this repo. Waiting for him here: design PR 36 and design PR 33 from the gallery, and the contact, domain and security questions listed at the top of the handoff.
+
 ## 2026-11-29, Claude, Fable 5.2, skills pass
 
 Matthew's November 29 prompt asked for a baseline, one audit skill per concern, then the top 8 fixes shipped. The scoreboard is `docs/agents/baseline-nov-29.md` and the plan is `docs/agents/plan-nov-29.md`.
@@ -20,7 +28,7 @@ What shipped without a visual change:
 
 The built-in code-review, simplify and security-review skills need the session folder to be a git repository, which it was not, so those three reviews were done by hand against the full diff. One real catch: the dock sized its icon with a direct child selector, which the new `picture` wrapper would have broken. Fixed before the first build check and confirmed by comparing the position and size of every icon against production.
 
-Left for Matthew in a design PR on branch `claude/n29-role-copy-design`: the visible copy that still carries the old positioning (the Resume app header, the Writing and Essays intros, the article share image line and the Contact app categories).
+The no-visual batch merged as [PR 35](https://github.com/atthewm/matthewrmckenzie.com/pull/35) at 01:22 UTC and production was checked right after. Left for Matthew in [design PR 36](https://github.com/atthewm/matthewrmckenzie.com/pull/36) on branch `claude/n29-role-copy-design`: the visible copy that still carries the old positioning (the Resume app header, the Writing and Essays intros, the article share image line and the Contact app categories).
 
 ## 2026-11-28, Claude, Fable 5.2, all-sites pass
 
