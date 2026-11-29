@@ -7,7 +7,7 @@ Bottom line: the no-visual batch is live and checked, nothing broke on productio
 ### Merged
 
 * [PR 35](https://github.com/atthewm/matthewrmckenzie.com/pull/35), November 29 at 01:22 UTC, merge commit `f82acb0`: guestbook fix, lighter pages, endpoint guards, goal events and a base Content-Security-Policy. Production after the merge: home page LCP 2.44 s to 0.92 s on mobile Lighthouse, 113 to 176 KB less transfer on every measured page, crawl clean (40 pages, 0 links to a redirect or 404), 0 runtime errors.
-* The final notes PR for this pass (this file, the baseline after column, LOG and DECISIONS). No page change.
+* [PR 37](https://github.com/atthewm/matthewrmckenzie.com/pull/37), the final notes for this pass (this file, the baseline after column, LOG and DECISIONS). No page change.
 
 ### Waits for Matthew
 
