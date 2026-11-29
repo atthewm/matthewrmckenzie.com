@@ -84,7 +84,7 @@ export default async function OGImage({ params }: { params: Promise<{ slug: stri
             letterSpacing: "1px",
           }}
         >
-          <div style={{ display: "flex" }}>Capital Formation &amp; Growth Strategy</div>
+          <div style={{ display: "flex" }}>Capital Formation, Menlo Equities</div>
           <div style={{ display: "flex", color: "#444", letterSpacing: "3px", textTransform: "uppercase" }}>
             matthewrmckenzie.com
           </div>

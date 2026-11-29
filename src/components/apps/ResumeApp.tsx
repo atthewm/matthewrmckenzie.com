@@ -24,7 +24,7 @@ export default function ResumeApp() {
 {`RESUME.txt
 ==========================================================
 Matthew McKenzie
-Capital Formation & Growth Strategy
+Capital Formation and Private Wealth
 matthew.mckenzie@mac.com
 ==========================================================
 

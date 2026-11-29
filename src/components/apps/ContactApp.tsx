@@ -12,7 +12,7 @@ import { trackEvent, trackLink } from "@/lib/analytics";
 // Form + quick action buttons. Posts to /api/contact (Supabase).
 // ============================================================================
 
-const CATEGORIES = ["Investor or Allocator", "Founder or Operator", "AI and Operations", "Press or Speaking", "General"];
+const CATEGORIES = ["Investor or Advisor", "Sponsor or Operator", "Press or Speaking", "General"];
 
 export default function ContactApp() {
   const openInBrowser = useOpenInBrowser();

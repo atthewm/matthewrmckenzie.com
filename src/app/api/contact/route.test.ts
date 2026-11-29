@@ -73,6 +73,19 @@ describe("POST /api/contact", () => {
     expect(response.status).toBe(201);
   });
 
+  test.each(["Investor or Advisor", "Sponsor or Operator", "Investor or Allocator", "AI and Operations"])(
+    "accepts the category %s (current names and the ones older pages may still send)",
+    async (category) => {
+      const response = await post({ ...MESSAGE, category }, nextAddress());
+      expect(response.status).toBe(201);
+    },
+  );
+
+  test("an unknown category is a 400", async () => {
+    const response = await post({ ...MESSAGE, category: "Something else" }, nextAddress());
+    expect(response.status).toBe(400);
+  });
+
   test("a missing field is still a 400", async () => {
     const response = await post({ ...MESSAGE, email: "" }, nextAddress());
     expect(response.status).toBe(400);
