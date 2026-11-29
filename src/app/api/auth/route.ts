@@ -40,6 +40,7 @@ import {
 import { NO_STORE, OWNER_COOKIE, isOwnerRequest } from "@/lib/owner";
 import { issueGateSession, revokeGateSessions } from "@/lib/gate-session";
 import { clientAddress, signInLimiter } from "@/lib/sign-in-limit";
+import { sameOrigin } from "@/lib/request-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -161,16 +162,6 @@ function expireCookie(response: NextResponse, name: string) {
     httpOnly: name !== SESSION_HINT_COOKIE,
     sameSite: name === OWNER_COOKIE ? "strict" : "lax",
   }));
-}
-
-function sameOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  if (!origin) return true;
-  // Next can normalize an internal listener to localhost. The HTTP Host is
-  // the authority the browser addressed. Ignore forwarded-host overrides.
-  const url = new URL(request.url);
-  const host = request.headers.get("host") || url.host;
-  return origin === url.protocol + "//" + host;
 }
 
 export async function DELETE(request: Request) {
