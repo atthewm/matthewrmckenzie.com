@@ -128,7 +128,7 @@ export default function ContactApp() {
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full px-2.5 py-1.5 rounded text-[12px] text-desktop-text
-                           bg-desktop-surface border outline-none
+                           bg-desktop-surface border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-desktop-accent
                            focus:border-desktop-accent transition-colors"
                 style={{ borderColor: "var(--desktop-border)" }}
               >
@@ -152,7 +152,7 @@ export default function ContactApp() {
                 maxLength={100}
                 aria-required="true"
                 className="w-full px-2.5 py-1.5 rounded text-[12px] text-desktop-text
-                           bg-desktop-surface border outline-none
+                           bg-desktop-surface border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-desktop-accent
                            focus:border-desktop-accent transition-colors"
                 style={{ borderColor: "var(--desktop-border)" }}
               />
@@ -172,7 +172,7 @@ export default function ContactApp() {
                 maxLength={200}
                 aria-required="true"
                 className="w-full px-2.5 py-1.5 rounded text-[12px] text-desktop-text
-                           bg-desktop-surface border outline-none
+                           bg-desktop-surface border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-desktop-accent
                            focus:border-desktop-accent transition-colors"
                 style={{ borderColor: "var(--desktop-border)" }}
               />
@@ -192,7 +192,7 @@ export default function ContactApp() {
                 aria-required="true"
                 rows={4}
                 className="w-full px-2.5 py-1.5 rounded text-[12px] text-desktop-text
-                           bg-desktop-surface border outline-none resize-none
+                           bg-desktop-surface border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-desktop-accent resize-none
                            focus:border-desktop-accent transition-colors"
                 style={{ borderColor: "var(--desktop-border)" }}
               />

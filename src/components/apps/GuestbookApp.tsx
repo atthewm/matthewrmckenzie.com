@@ -222,7 +222,7 @@ export default function GuestbookApp() {
                 maxLength={100}
                 aria-required="true"
                 className="w-full px-2.5 py-1.5 rounded text-[12px] text-desktop-text
-                           bg-desktop-surface border outline-none
+                           bg-desktop-surface border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-desktop-accent
                            focus:border-desktop-accent transition-colors"
                 style={{ borderColor: "var(--desktop-border)" }}
               />
@@ -241,7 +241,7 @@ export default function GuestbookApp() {
                   aria-required="true"
                   rows={2}
                   className="flex-1 px-2.5 py-1.5 rounded text-[12px] text-desktop-text
-                             bg-desktop-surface border outline-none resize-none
+                             bg-desktop-surface border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-desktop-accent resize-none
                              focus:border-desktop-accent transition-colors"
                   style={{ borderColor: "var(--desktop-border)" }}
                 />
