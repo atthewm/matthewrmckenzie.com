@@ -133,6 +133,11 @@ function getBoardWindowGeometry() {
 // Reducer
 // ---------------------------------------------------------------------------
 
+/** The id of the window in front, or null when none is open. */
+function topWindowId(windows: WindowState[]): string | null {
+  return windows.length > 0 ? windows.reduce((a, b) => (a.zIndex > b.zIndex ? a : b)).id : null;
+}
+
 export function desktopReducer(state: DesktopState, action: DesktopAction): DesktopState {
   switch (action.type) {
     case "OPEN_WINDOW": {
@@ -176,11 +181,7 @@ export function desktopReducer(state: DesktopState, action: DesktopAction): Desk
         ...state,
         windows: filtered,
         focusedWindowId:
-          state.focusedWindowId === action.payload.id
-            ? filtered.length > 0
-              ? filtered.reduce((a, b) => (a.zIndex > b.zIndex ? a : b)).id
-              : null
-            : state.focusedWindowId,
+          state.focusedWindowId === action.payload.id ? topWindowId(filtered) : state.focusedWindowId,
       };
     }
 
@@ -368,11 +369,7 @@ export function saveState(state: DesktopState) {
     const serializable = {
       windows,
       nextZIndex: state.nextZIndex,
-      focusedWindowId: focusKept
-        ? state.focusedWindowId
-        : windows.length > 0
-          ? windows.reduce((a, b) => (a.zIndex > b.zIndex ? a : b)).id
-          : null,
+      focusedWindowId: focusKept ? state.focusedWindowId : topWindowId(windows),
       theme: state.theme,
       resolvedTheme: state.resolvedTheme,
     };
