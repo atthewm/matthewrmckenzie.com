@@ -329,7 +329,8 @@ export function desktopReducer(state: DesktopState, action: DesktopAction): Desk
 export interface DesktopContextValue {
   state: DesktopState;
   dispatch: Dispatch<DesktopAction>;
-  openItem: (fsItem: FSItem) => void;
+  /** Opens a window and sends one app_opened event. `source` says where the open came from. */
+  openItem: (fsItem: FSItem, source?: string) => void;
   closeWindow: (id: string) => void;
   focusWindow: (id: string) => void;
   minimizeWindow: (id: string) => void;

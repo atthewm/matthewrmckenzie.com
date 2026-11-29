@@ -50,8 +50,8 @@ export default function DesktopProvider({ children }: { children: React.ReactNod
 
   // Action helpers
   const openItem = useCallback(
-    (fsItem: FSItem) => {
-      trackEvent("app_opened", { app: fsItem.id, name: fsItem.name, type: fsItem.type });
+    (fsItem: FSItem, source: string = "launcher") => {
+      trackEvent("app_opened", { app: fsItem.id, source });
       dispatch({ type: "OPEN_WINDOW", payload: { fsItem } });
     },
     [dispatch]

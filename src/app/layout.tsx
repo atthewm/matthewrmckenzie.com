@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Marcellus, Space_Mono } from "next/font/google";
+import LinkClickTracker from "@/components/ui/LinkClickTracker";
 import { Analytics } from "@vercel/analytics/react";
 import JsonLd, { personSchema, websiteSchema } from "@/components/ui/JsonLd";
 import "./globals.css";
@@ -116,6 +117,7 @@ export default function RootLayout({
         <JsonLd data={websiteSchema} />
         {children}
         <Analytics />
+        <LinkClickTracker />
       </body>
     </html>
   );
