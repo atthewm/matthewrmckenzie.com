@@ -22,6 +22,7 @@ export default function ContactApp() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const [copied, setCopied] = useState(false);
+  const [website, setWebsite] = useState(""); // honeypot
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,6 +40,7 @@ export default function ContactApp() {
           name: name.trim(),
           email: email.trim(),
           message: message.trim(),
+          website,
         }),
       });
 
@@ -83,7 +85,7 @@ export default function ContactApp() {
       {/* Content */}
       <div className="flex-1 overflow-auto px-5 py-4">
         {status === "sent" ? (
-          <div className="flex flex-col items-center justify-center h-full text-center">
+          <div role="status" className="flex flex-col items-center justify-center h-full text-center">
             <div
               className="w-12 h-12 rounded-full flex items-center justify-center mb-3"
               style={{ background: "var(--desktop-accent)", color: "white" }}
@@ -104,6 +106,17 @@ export default function ContactApp() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+            {/* Honeypot - hidden from real users */}
+            <input
+              type="text"
+              name="website"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              style={{ position: "absolute", left: "-9999px", opacity: 0 }}
+            />
             {/* Category */}
             <div>
               <label htmlFor="contact-category" className="text-[10px] text-desktop-text-secondary font-medium uppercase tracking-wider mb-1 block">
@@ -136,6 +149,7 @@ export default function ContactApp() {
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your name"
                 maxLength={100}
+                aria-required="true"
                 className="w-full px-2.5 py-1.5 rounded text-[12px] text-desktop-text
                            bg-desktop-surface border outline-none
                            focus:border-desktop-accent transition-colors"
@@ -155,6 +169,7 @@ export default function ContactApp() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Your email"
                 maxLength={200}
+                aria-required="true"
                 className="w-full px-2.5 py-1.5 rounded text-[12px] text-desktop-text
                            bg-desktop-surface border outline-none
                            focus:border-desktop-accent transition-colors"
@@ -173,6 +188,7 @@ export default function ContactApp() {
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Your message..."
                 maxLength={2000}
+                aria-required="true"
                 rows={4}
                 className="w-full px-2.5 py-1.5 rounded text-[12px] text-desktop-text
                            bg-desktop-surface border outline-none resize-none
@@ -182,7 +198,7 @@ export default function ContactApp() {
             </div>
 
             {errorMsg && (
-              <p className="text-[10px] text-red-500">{errorMsg}</p>
+              <p role="alert" className="text-[10px] text-red-500">{errorMsg}</p>
             )}
 
             <button
