@@ -13,7 +13,7 @@ import { PantherIcon } from "@/components/desktop/PantherIcons";
 
 const quickLinks = [
   { id: "about", label: "About Me", desc: "Background and bio" },
-  { id: "work", label: "Work", desc: "Projects and case studies" },
+  { id: "work", label: "Work", desc: "Resume and work overview" },
   { id: "contact", label: "Contact", desc: "Get in touch" },
   { id: "guestbook", label: "Guestbook", desc: "Leave a message" },
 ];

@@ -26,7 +26,7 @@ export const fileSystem: FSItem[] = [
   { id: "card", name: "Business Card", type: "app", icon: "Contact", appComponent: "BusinessCardApp", staticRoute: "/card", description: "Digital business card. Save contact, call, or email.", defaultSize: { width: 400, height: 640 } },
   { id: "about", name: "About", type: "app", icon: "User", appComponent: "AboutApp", contentPath: "about.md", staticRoute: "/about", description: "About Matthew McKenzie.", defaultSize: { width: 640, height: 520 } },
   { id: "work", name: "Work", type: "folder", icon: "Briefcase", staticRoute: "/work", description: "Resume, professional overview, and ways to work together.", pins: ["about", "card", "contact", "schedule", "linkedin"], children: [
-    { id: "work-overview", name: "Work Overview", type: "app", icon: "Briefcase", appComponent: "ProjectsApp", contentPath: "work.md", description: "Professional work, projects, and case studies.", defaultSize: { width: 640, height: 560 } },
+    { id: "work-overview", name: "Work Overview", type: "app", icon: "Briefcase", appComponent: "ProjectsApp", contentPath: "work.md", description: "Capabilities and experience.", defaultSize: { width: 640, height: 560 } },
     { id: "resume", name: "Resume", type: "app", icon: "FileText", appComponent: "ResumeApp", contentPath: "resume.md", description: "Professional resume and experience.", defaultSize: { width: 560, height: 640 } },
   ]},
   { id: "writing", name: "Writing", type: "folder", icon: "PenTool", staticRoute: "/writing", hidden: true, description: "Essays, notes, and long-form writing.", children: [
