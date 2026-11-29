@@ -26,3 +26,4 @@
 * 2026-11-29. No paid API, credits or new paid tool without asking. Track goals with Vercel Web Analytics custom events only.
 * 2026-11-29. New copy goes through the humanizer skill and never invents claims, numbers or testimonials.
 * 2026-11-29. Design review for this pass lives in one gallery at `~/screenshots/skills-pass-nov-29/index.html`, same five sizes in light and dark. A PR that changes how a page looks, including visible copy, stays open until Matthew approves from the gallery.
+* 2026-11-29. Matthew's answers during the pass were for the other sites and change nothing in this repo: "Topics 1, 2, 3" (the EB5Status rewrites), "Yes, as recommended" (the EB5Attorneys and CaseVisa directory decisions) and "yes" to pausing new EB5Status account signups on Supabase project `wiuyujkksrpzckcpcjnm`, which this site does not use. The questions for this site at the top of `docs/agents/HANDOFF.md` have no answer yet, so none of them is decided.
