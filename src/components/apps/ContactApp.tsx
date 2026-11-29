@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Send, Calendar, Mail, Link2 } from "lucide-react";
 import { useOpenInBrowser } from "@/lib/browserStore";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackLink } from "@/lib/analytics";
 
 // ============================================================================
 // CONTACT APP (Mac OS X 10.3 Panther Style)
@@ -220,10 +220,7 @@ export default function ContactApp() {
         style={{ borderColor: "var(--desktop-border)", background: "var(--desktop-surface-raised)" }}
       >
         <button
-          onClick={() => {
-            trackEvent("contact_schedule_clicked");
-            openInBrowser("https://cal.com/mattmck/site", "Schedule");
-          }}
+          onClick={() => openInBrowser("https://cal.com/mattmck/site", "Schedule")}
           className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded text-[10px] font-medium
                      text-desktop-text hover:bg-desktop-border/50 transition-colors"
           style={{ border: "1px solid var(--desktop-border)" }}
@@ -234,7 +231,7 @@ export default function ContactApp() {
         <button
           onClick={() => {
             handleCopyEmail();
-            trackEvent("contact_email_copied");
+            trackLink("mailto:");
           }}
           className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded text-[10px] font-medium
                      text-desktop-text hover:bg-desktop-border/50 transition-colors"
