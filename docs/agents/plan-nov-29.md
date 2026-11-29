@@ -186,7 +186,7 @@ Lines 1, 3 and 5 are checked in headless Chromium on the local build (Task 1, la
 - [ ] Reproduce first on the local production build of main, headless Chromium 1440x900: Spotlight, type Schedule, Enter. Expected: React error 185 and dozens of `app_opened` events.
 - [ ] Tests first. Reducer: with Schedule and Browser open and Browser in front, `OPEN_WINDOW` for Browser returns the same object (`toBe`); focusing the window behind still raises it (Review Focus 2). `openBrowserWindow`: one dispatch of `OPEN_WINDOW` with `fsItem.id === "browser"`, `getBrowserState()` equals the address and title, no `app_opened` sent, `contact_link_clicked {kind: "schedule"}` sent for the calendar address, nothing sent for `https://example.com/` (Review Focus 4). Source check: `useOpenInBrowser` uses `useCallback`. Run `npx vitest run src/hooks/useDesktopStore.test.ts src/lib/browserStore.test.ts`. Expected: FAIL.
 - [ ] Implement. Expected: PASS. Full suite green.
-- [ ] Reproduce again on the fixed build: Schedule from Spotlight, from `/?open=schedule`, from the Work folder pin, at 1440x900 and 951x620, and from the phone launcher at 390x844. Expected: 0 page errors, one `app_opened {app: "schedule"}`, one `contact_link_clicked {kind: "schedule"}`, the Browser window shows the calendar frame. Then Review Focus 1, 3 and 5.
+- [ ] Reproduce again on the fixed build: Schedule from Spotlight, from `/?open=schedule`, from the Work folder pin, at 1440x900 and 951x620, and from the phone launcher at 390x844. Expected: 0 page errors, one `app_opened {app: "schedule"}` (none from the desktop deep link, which never sent one), one `contact_link_clicked {kind: "schedule"}`, the Browser window shows the calendar frame. Then Review Focus 1, 3 and 5.
 
 ### Task 12 (O14): one name for contact link events in the Contact app
 
@@ -214,3 +214,16 @@ Branch `claude/n29pm-focus-ring` from main after the merge. The six fields in `C
 ### Task 16 (O9 visible half, O10): design pull request, leftover wording. Waits for Matthew.
 
 Branch `claude/n29pm-work-wording` from main after the merge. Start Here: Work reads `Resume and professional overview` (from the Work folder description). Work Overview description: `Capabilities, experience and principles.` (the headings of work.md). Resume app skills: `AI Tooling` in place of `AI Operations` (resume.md). What's New history is left as written.
+
+## Execution notes, afternoon (ledger)
+
+- Tasks 11 to 14: complete. Every new test was seen to fail first, then pass. Full suite: 44 files, 390 tests. TypeScript clean, ESLint 0 errors. The real reproduction ran in headless Chromium on local production builds: main crashes with React error 185, the branch passes 12 of 12 runs.
+- Ruling: Schedule closes its own window when it hands the calendar to the Browser. The plan kept the window. The phone check on main showed why not: Back from the calendar returned to the Schedule screen, which opened the Browser again, and a second Schedule open on desktop would only focus an empty window. Cost if wrong: the "Opening Schedule in Browser..." window no longer stays behind the Browser, which nobody could see before, since the page crashed.
+- Ruling: a hand-off to the in-OS Browser sends the link event for the address (`contact_link_clicked` or `profile_link_clicked`) and no `app_opened` for Browser. The HANDOFF asked for no second event when one app opens another; the link event keeps the contact and profile goals complete. Cost if wrong: a Schedule open is two events with different names, noted in the baseline.
+- Ruling: the plan's expected `app_opened` from `/?open=schedule` on desktop was wrong. A desktop deep link never sent one. The expectation was corrected, the code left alone. Cost if wrong: desktop deep links stay uncounted as app opens, as before.
+- Ruling: the Browser window is not saved between visits. The code review found that after a Schedule open the saved desktop was a lone Browser window that came back empty, because the address is kept in memory only. Cost if wrong: a returning visitor no longer sees an empty Browser window; nothing else changes.
+- Ruling: Task 13 removed `src/content/projects.md` and its README line. Nothing read it. Cost if wrong: the text is in git history.
+- Ruling: Tasks 15 and 16 carry no doc changes, so they cannot conflict with main the way PR 36 did. Their notes are in the HANDOFF on main. Task 16 uses "Resume and work overview" and "Capabilities and experience.", shorter than the first draft in this plan, after the copy-editing and humanizer pass.
+- Ruling: this file is the ledger; the executing-plans workspace scripts were not used, to stay inside the turn budget. The final review was the built-in code-review on the branch plus a simplify pass by hand.
+- Deferred minor: the Contact app Email button says "Copied!" and sends its event when the clipboard write is refused.
+- Deferred minor: in development, React strict mode runs the Schedule effect twice, so a dev build logs two hand-offs. Production builds run it once.

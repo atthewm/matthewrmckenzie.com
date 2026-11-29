@@ -96,15 +96,34 @@ Same commit on the local production build before the merge (`next start`, not co
 | Vercel runtime errors | 0 in the 24 hours to 05:30 UTC on November 29, which covers the hours before the merge | not applicable | 0 runtime errors and 0 log lines from 01:22 to 05:30 UTC. 0 runtime errors from 01:22 to 05:51 UTC |
 | Supabase reads (mckm-at project) | Public pages read nothing from Supabase. The Guestbook app reads up to 100 approved entries from /api/guestbook when it opens. Contact messages are writes only | no change in this pass | 23 statement calls that mention `guestbook_entries` and 2 that mention `contact_submissions` since the statistics reset on November 9, including the count queries this pass ran. 0 rows in each table at 05:51 UTC |
 
+## Afternoon batch, November 29, 2026
+
+Measured on local production builds (`next start`) in headless Chromium, before on main `bdad8d2` and after on the [PR 38](https://github.com/atthewm/matthewrmckenzie.com/pull/38) branch, and on production before the merge at 20:43 UTC. The production check after the merge is a comment on PR 38. Traffic, search and conversion counts are unchanged from the tables above: re-measure December 29, 2026.
+
+| Check | Before (main `bdad8d2`) | After (PR 38) |
+|---|---|---|
+| Open Schedule at 1440x900 and 951x620, from `/?open=schedule` | "Application error", React error 185, 54 `app_opened` events, no window left | Browser window with the calendar frame, 0 page errors, 1 `contact_link_clicked` (kind schedule) |
+| Open Schedule from Spotlight at 1440x900 | same crash: 1 `app_opened` for schedule, 53 for browser | Browser window with the calendar, 1 `app_opened` (schedule, spotlight), 1 `contact_link_clicked` |
+| Open Schedule from the Work folder pin at 1440x900 and 951x620 | not reached by the before script | Work and Browser windows, 1 `app_opened`, 1 `contact_link_clicked` |
+| Open Schedule a second time after closing Browser | not possible | calendar opens again, 2 and 2 events for 2 opens |
+| Phone launcher, Schedule, at 390x844, 382x618 and 669x902 | calendar shows, 3 `app_opened` events (schedule 1, browser 2), Back lands on the calendar again | calendar shows, 1 `app_opened` and 1 `contact_link_clicked`, Back returns to the launcher |
+| Contact app Schedule button with Browser already open | calendar shows, `contact_schedule_clicked` plus `app_opened` for browser | calendar shows, 1 `contact_link_clicked` (kind schedule) |
+| Contact app Email button | `contact_email_copied` | 1 `contact_link_clicked` (kind email), no address in the event |
+| Unit tests | 41 files, 371 tests | 44 files, 390 tests |
+| Production at the five review sizes, home page and /card (before the merge) | 10 views answer 200, 0 sideways scroll, 0 broken images, 0 page errors, 31 launcher icons on the three phone sizes (29 as WebP), 26 images on the two wide sizes (24 as WebP), canonical equals its own address, index and follow, address and role as Matthew asked, 0 matches for projects, "open to conversations" or "relocating" | see the comment on PR 38 |
+| Vercel runtime errors | 0 in 7 days (read 19:40 UTC) | see the comment on PR 38 |
+
+Goal events after this batch: "Follows a contact link" now also counts the Contact app's Schedule and Email buttons and every Schedule open (the hand-off to the in-OS Browser sends `contact_link_clicked` with kind schedule). "Follows a profile link" now also counts mckm.at and Instagram opened in the in-OS Browser from the Contact, Photos and menu bar entries. A page load of `/?open=schedule` counts as a contact link, since it opens the calendar.
+
 ## Ranked findings
 
-The full list with evidence is `~/code/wt/n29-shared/findings/matthewrmckenzie-all.md` on Matthew's Mac. Shipped in PR 35: M12 guestbook, M1 prefetch, M2 icons, M3 metadata copy, M4 and M5 events, M6 and M7 endpoint guards, M8 form announcements, M10 base Content-Security-Policy. Waiting for Matthew: M9 visible role copy (design PR 36), M11 focus rings (a later design PR).
+The full list with evidence is `~/code/wt/n29-shared/findings/matthewrmckenzie-all.md` on Matthew's Mac. Shipped in PR 35: M12 guestbook, M1 prefetch, M2 icons, M3 metadata copy, M4 and M5 events, M6 and M7 endpoint guards, M8 form announcements, M10 base Content-Security-Policy. Waiting for Matthew: M9 visible role copy (design PR 36), M11 focus rings (design PR 39, opened in the afternoon batch).
 
 ## Re-measure on December 29, 2026
 
-1. Vercel Web Analytics, 28 days: visitors, page views, and the event counts for `app_opened`, `contact_link_clicked` by kind, `vcard_downloaded`, `profile_link_clicked` by site, `contact_form_submitted`. Allow for the roughly 90 test page views and 85 test `app_opened` events on November 29, and for the two `app_opened` events a phone sends per Schedule open.
+1. Vercel Web Analytics, 28 days: visitors, page views, and the event counts for `app_opened`, `contact_link_clicked` by kind, `vcard_downloaded`, `profile_link_clicked` by site, `contact_form_submitted`. Allow for the roughly 90 test page views and 85 test `app_opened` events on November 29. Until PR 38 merged on November 29, a phone sent two `app_opened` events per Schedule open and the Contact app used the names `contact_schedule_clicked` and `contact_email_copied`; after it, a Schedule open is one `app_opened` plus one `contact_link_clicked` with kind schedule, and `app_opened` with app browser is sent only when a visitor opens Browser directly.
 2. Search Console, 28 days: clicks, impressions and position, the position for "matthew mckenzie", and the indexed page count (34 before). Check that the /contact and /work snippets show the new descriptions and whether Google has replaced /projects with /work.
 3. Mobile Lighthouse on production for /, /about, /recipes and /writing/how-capital-formation-actually-works. Expect / near 690 KB with LCP near 0.9 s, and /about near 250 KB.
 4. Row counts in `contact_submissions` and `guestbook_entries` in the mckm-at Supabase project. A first guestbook row proves the fix.
 5. Vercel runtime logs for /api/contact, /api/chat and /api/guestbook: any 403 or 429 that a real visitor would not cause.
-6. Whether design PR 33 and design PR 36 were approved. If PR 33 merged, re-run axe on /card and the 404 page (expect 0) and check that the home page LCP stays near 0.9 s.
+6. Whether design PR 33, PR 36, PR 39 and PR 40 were approved. If PR 33 merged, re-run axe on /card and the 404 page (expect 0) and check that the home page LCP stays near 0.9 s.

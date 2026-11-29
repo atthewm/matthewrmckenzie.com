@@ -1,5 +1,21 @@
 # Session log
 
+## 2026-11-29, Claude, Fable 5.2, afternoon batch
+
+Matthew's afternoon prompt asked to finish what is open and ship the next batch, with this site first among the non-EB5 sites (step 9). The open list is `docs/agents/open-nov-29.md`; the plan is the "Nov 29 afternoon" section of `docs/agents/plan-nov-29.md`.
+
+Step 9. Checked main by reading `src`, and production in headless Chromium at 382x618, 390x844, 669x902, 951x620 and 1440x900 (home page and /card, 20:43 UTC, 70 requests, analytics answered locally). Role, Menlo Equities, Civitas in the past tense, the office address on /card and in its JSON-LD, no projects section, no "open to conversations", no "relocating": all as Matthew asked. 0 sideways scroll, 0 broken images, 0 page errors.
+
+The Schedule crash (open item O1). Reproduced on the local production build of main: `/?open=schedule` and Spotlight at 1440x900 and 951x620 end in React error 185 after 54 `app_opened` events, and on the three phone sizes Back from the calendar lands on the calendar again with 3 events. Cause: `ScheduleApp` opened the Browser from an effect that depended on a function `useOpenInBrowser` rebuilt on every render, and every focus request made a new desktop state, so each one re-rendered Schedule and it asked again. Fix, test first: a stable callback, a reducer that returns the same state for the window already in front, and a hand-off that closes the Schedule window before it opens the Browser. On the fixed build all 12 runs pass: Spotlight, deep link and Work folder pin at both wide sizes, the phone launcher at three sizes, a second open after closing, and the Contact app button with Browser already open. 0 page errors, the calendar frame is in the Browser window, one `app_opened` and one `contact_link_clicked` per open.
+
+Also in PR 38: the Contact app's two older event names became `contact_link_clicked`; a hand-off to the in-OS Browser sends the link event and no second `app_opened`; the Browser's "Open in new tab" fallback is not counted a second time; the Browser window is not saved between visits; the unused `src/content/projects.md` and its README line are gone. Tests went from 41 files and 371 tests to 44 files and 390.
+
+Review. The built-in code-review ran on the branch and found one thing to fix (a visit counted twice through the Browser fallback link) and four smaller ones that were also fixed (hand-off order, a behavior test against the real reducer, the calendar address read from the profile, the empty Browser window after a reload). The simplify pass was done by hand, because it wants to start four agents and a worker may not: one finding, a shared helper for the front window. Left alone and listed in the handoff: the desktop deep link sends no `app_opened`, and the Email button says "Copied!" when the clipboard refuses.
+
+Design PRs opened, both waiting for Matthew: PR 39 (focus outline on Contact and Guestbook fields) and PR 40 (Work described without projects wording, AI Tooling in the Resume app). Each has a test that failed first. Copy for PR 40 uses words already on the site and went through the copy-editing and humanizer skills.
+
+Not done here: design PR 36 and design PR 33 were not rebased by this batch, and the email, llms.txt, DNS, HSTS, vCard and guestbook questions wait for Matthew.
+
 ## 2026-11-29, Claude, final notes for the skills pass
 
 Filled the after column of `docs/agents/baseline-nov-29.md` from production after PR 35 and brought the post-merge notes from the design branch to main. No page changed.
