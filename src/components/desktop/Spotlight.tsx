@@ -5,7 +5,7 @@ import { flattenFS, isListed, type FSItem } from "@/data/fs";
 import { useDesktop } from "@/hooks/useDesktopStore";
 import { useOwnerSession } from "@/hooks/useOwnerSession";
 import { getPantherIconPath } from "./PantherIcons";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackLink } from "@/lib/analytics";
 
 // ============================================================================
 // SPOTLIGHT SEARCH (Mac OS X 10.4 style, brought to Panther)
@@ -61,10 +61,11 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
   }, [results.length]);
 
   const openItem = useCallback((item: FSItem) => {
-    trackEvent("app_opened", { app: item.id, source: "spotlight" });
     if (item.type === "link" && item.href) {
+      trackLink(item.href);
       window.open(item.href, "_blank", "noopener,noreferrer");
     } else {
+      trackEvent("app_opened", { app: item.id, source: "spotlight" });
       dispatch({ type: "OPEN_WINDOW", payload: { fsItem: item } });
     }
     onClose();

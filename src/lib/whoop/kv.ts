@@ -61,3 +61,12 @@ export async function kvTake(key: string): Promise<unknown> {
 export async function kvGetUntil(key: string, expires: number): Promise<unknown> {
   return kvFetch(`/getex/${encodeURIComponent(key)}/exat/${expires}`);
 }
+
+/** Add one to a counter and return the new count. A new counter expires after ttlSeconds. */
+export async function kvIncr(key: string, ttlSeconds: number): Promise<number> {
+  const encodedKey = encodeURIComponent(key);
+  const count = await kvFetch(`/incr/${encodedKey}`);
+  if (typeof count !== "number" || !Number.isInteger(count) || count < 1) throw new Error("KV count was not acknowledged");
+  if (count === 1) await kvFetch(`/expire/${encodedKey}/${ttlSeconds}`);
+  return count;
+}

@@ -1,44 +1,23 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
+import { takeChatBudget } from "@/lib/chat-budget";
+import { createWindowLimiter, sameOrigin } from "@/lib/request-guard";
+import { clientAddress } from "@/lib/sign-in-limit";
 
 // ---------------------------------------------------------------------------
 // iChat API: Rate-limited Claude-powered chatbot
 //
-// Rate limiting: 10 requests per IP per minute (in-memory, resets on deploy).
+// Three guards sit in front of the paid model: the request must come from our
+// own pages, each client address gets 10 messages a minute (in memory, per
+// instance), and all visitors together get a daily budget (src/lib/chat-budget.ts).
 // Uses Anthropic Claude API with a system prompt about Matthew.
 // Set ANTHROPIC_API_KEY in your Vercel env vars to enable.
 // ---------------------------------------------------------------------------
 
-const RATE_LIMIT_WINDOW_MS = 60_000;
-const MAX_REQUESTS_PER_WINDOW = 10;
 const MAX_TOKENS = 300;
+const BUDGET_SPENT_REPLY =
+  "The assistant has reached its limit for today. Please try again tomorrow, or use the Contact app.";
 
-// In-memory rate limiter (resets on cold start: fine for a personal site)
-const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
-
-function checkRateLimit(ip: string): boolean {
-  const now = Date.now();
-  const entry = rateLimitMap.get(ip);
-
-  if (!entry || now >= entry.resetAt) {
-    rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return true;
-  }
-
-  if (entry.count >= MAX_REQUESTS_PER_WINDOW) {
-    return false;
-  }
-
-  entry.count++;
-  return true;
-}
-
-// Clean up old entries periodically
-setInterval(() => {
-  const now = Date.now();
-  for (const [ip, entry] of rateLimitMap) {
-    if (now >= entry.resetAt) rateLimitMap.delete(ip);
-  }
-}, 60_000);
+const chatLimiter = createWindowLimiter({ limit: 10, windowMs: 60_000 });
 
 const SYSTEM_PROMPT = `You are the McKenzie OS Assistant, an AI chatbot on Matthew McKenzie's personal website (matthewrmckenzie.com). The site is a Mac OS X Panther-style desktop environment built with Next.js, TypeScript, and Tailwind CSS.
 
@@ -48,7 +27,7 @@ About Matthew:
 - Previously nearly a decade in investor relations at Civitas Capital Group
 - Builds his own tools, including mckm.at (link shortener and data rooms) and this site
 - Bakes sourdough weekly and develops high-protein dessert recipes; the Recipes folder and /recipes have the collection
-- The site features apps like Recipes, Health, Media, Music, Terminal, Guestbook, Photo Booth, and this chat
+- The site features apps like Recipes, Media, Music, Terminal, Guestbook, Photo Booth, and this chat
 - Never give investment advice or discuss specific offerings; point investors to the Contact app
 
 About the site:
@@ -60,7 +39,11 @@ About the site:
 
 Be friendly, concise, and helpful. Keep responses under 2-3 sentences unless more detail is needed. You can be playful and reference the retro Mac aesthetic. If asked something you don't know about Matthew, say so honestly. Never make up personal details.`;
 
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
+  if (!sameOrigin(request)) {
+    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
+  }
+
   // Check for API key
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
@@ -71,11 +54,11 @@ export async function POST(request: NextRequest) {
   }
 
   // Rate limiting
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (!checkRateLimit(ip)) {
+  const limit = chatLimiter.take(clientAddress(request));
+  if (!limit.allowed) {
     return NextResponse.json(
       { error: "Rate limited" },
-      { status: 429 }
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
     );
   }
 
@@ -92,6 +75,10 @@ export async function POST(request: NextRequest) {
       role: m.role === "assistant" ? "assistant" : "user",
       content: String(m.content).slice(0, 500),
     }));
+
+    if (!await takeChatBudget()) {
+      return NextResponse.json({ reply: BUDGET_SPENT_REPLY }, { status: 200 });
+    }
 
     // Call Anthropic API
     const response = await fetch("https://api.anthropic.com/v1/messages", {

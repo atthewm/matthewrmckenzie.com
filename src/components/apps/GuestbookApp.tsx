@@ -220,6 +220,7 @@ export default function GuestbookApp() {
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your name"
                 maxLength={100}
+                aria-required="true"
                 className="w-full px-2.5 py-1.5 rounded text-[12px] text-desktop-text
                            bg-desktop-surface border outline-none
                            focus:border-desktop-accent transition-colors"
@@ -237,6 +238,7 @@ export default function GuestbookApp() {
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Leave a message..."
                   maxLength={500}
+                  aria-required="true"
                   rows={2}
                   className="flex-1 px-2.5 py-1.5 rounded text-[12px] text-desktop-text
                              bg-desktop-surface border outline-none resize-none
@@ -256,7 +258,7 @@ export default function GuestbookApp() {
               </div>
             </div>
             {errorMsg && (
-              <p className="text-[10px] text-red-500">{errorMsg}</p>
+              <p role="alert" className="text-[10px] text-red-500">{errorMsg}</p>
             )}
           </form>
         )}

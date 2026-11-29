@@ -49,6 +49,7 @@ export default function StaticPageLayout({ children, wide = false, hideCta = fal
             Matthew McKenzie
           </Link>
           <Link
+            prefetch={false}
             href="/"
             className="site-mono text-[11px] uppercase tracking-[0.12em] px-3 py-1.5 rounded-full border whitespace-nowrap"
             style={{ borderColor: "var(--site-rule)", color: "var(--site-muted)" }}

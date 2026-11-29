@@ -22,3 +22,7 @@
 * 2026-11-28. Never merge PR 15. Do not close any PR.
 * 2026-11-28. No projects section. No open to conversations, relocating, agents, MCP or Toast MCP copy.
 * 2026-11-28. For the design pass: the server picks the phone layout, the boot sound plays only after a tap, reading pages use slate and gold, the dark appearance persists, and /gate and small labels get better contrast. This stays an open PR until Matthew approves the screenshots.
+* 2026-11-29. Matthew's November 29 skills pass: every audit ends in a shipped improvement or is dropped. Rank findings by effect on the site's goal and ship the top 8. For this site the goal is always current and professional: accurate role and copy, fast, accessible, nothing broken.
+* 2026-11-29. No paid API, credits or new paid tool without asking. Track goals with Vercel Web Analytics custom events only.
+* 2026-11-29. New copy goes through the humanizer skill and never invents claims, numbers or testimonials.
+* 2026-11-29. Design review for this pass lives in one gallery at `~/screenshots/skills-pass-nov-29/index.html`, same five sizes in light and dark. A PR that changes how a page looks, including visible copy, stays open until Matthew approves from the gallery.

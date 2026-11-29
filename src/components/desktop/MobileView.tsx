@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Mail, Calendar, Contact } from "lucide-react";
 import { getRootItems, findFSItem, type FSItem } from "@/data/fs";
 import { useDesktop } from "@/hooks/useDesktopStore";
+import { trackLink } from "@/lib/analytics";
 import { useOwnerSession } from "@/hooks/useOwnerSession";
 import { profile } from "@/config/profile";
 import { PantherIcon } from "./PantherIcons";
@@ -54,6 +55,7 @@ export default function MobileView({ contentMap }: MobileViewProps) {
 
   function open(item: FSItem) {
     if (item.type === "link" && item.href) {
+      trackLink(item.href);
       window.open(item.href, "_blank", "noopener,noreferrer");
       return;
     }

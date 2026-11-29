@@ -1,17 +1,31 @@
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
+import { createWindowLimiter, sameOrigin } from "@/lib/request-guard";
+import { clientAddress } from "@/lib/sign-in-limit";
+
+// Five messages an hour per client address. In memory, per instance: it slows
+// a flood down, it is not a guarantee.
+const contactLimiter = createWindowLimiter({ limit: 5, windowMs: 60 * 60 * 1000 });
 
 // ---------------------------------------------------------------------------
 // POST: Submit a contact form
 // ---------------------------------------------------------------------------
 export async function POST(request: Request) {
+  if (!sameOrigin(request)) {
+    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
+  }
   if (!supabase) {
     return NextResponse.json({ error: "Service unavailable" }, { status: 503 });
   }
 
   try {
     const body = await request.json();
-    const { category, name, email, message } = body;
+    const { category, name, email, message, website } = body;
+
+    // Honeypot: people never see this field. Answer as if it worked.
+    if (website) {
+      return NextResponse.json({ success: true }, { status: 201 });
+    }
 
     if (!category || !name || !email || !message) {
       return NextResponse.json({ error: "All fields are required" }, { status: 400 });
@@ -33,6 +47,14 @@ export async function POST(request: Request) {
     const validCategories = ["Investor or Allocator", "Founder or Operator", "AI and Operations", "Press or Speaking", "General"];
     if (!validCategories.includes(category)) {
       return NextResponse.json({ error: "Invalid category" }, { status: 400 });
+    }
+
+    const limit = contactLimiter.take(clientAddress(request));
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Too many messages. Try again later." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } },
+      );
     }
 
     const { error } = await supabase.from("contact_submissions").insert({

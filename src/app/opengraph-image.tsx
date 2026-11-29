@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 // No `runtime = "edge"` here: on the default Node runtime this image is
 // prerendered once at build time instead of being drawn on every request.
-export const alt = "Matthew McKenzie | Capital Formation & Growth Strategy";
+export const alt = "Matthew McKenzie | Capital Formation, Menlo Equities";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

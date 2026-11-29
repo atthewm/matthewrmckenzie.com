@@ -3,6 +3,8 @@ import { supabase } from "@/lib/supabase";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { isAdminRequest } from "@/lib/gate";
 import { NO_STORE } from "@/lib/owner";
+import { createWindowLimiter, sameOrigin } from "@/lib/request-guard";
+import { clientAddress } from "@/lib/sign-in-limit";
 
 // ============================================================================
 // /api/guestbook
@@ -13,11 +15,12 @@ import { NO_STORE } from "@/lib/owner";
 //   POST             a new, unapproved entry, anon key
 //   GET ?view=admin  every entry, pending ones included   } service role key,
 //   PATCH            approve or unapprove an entry        } after the admin check
-// For anyone who is not the admin the service role key does one thing: count
-// the address's entries from the last hour for the POST rate limit (the anon
-// key cannot see pending rows, so its count was always zero). That count
-// returns a number, never a row. Without the key configured, moderation
-// answers 503 instead of quietly doing nothing.
+// The service role key is used only after the admin check. Without the key
+// configured, moderation answers 503 instead of quietly doing nothing.
+//
+// Signing is limited to five entries an hour per client address, counted in
+// memory (src/lib/request-guard.ts). The table has no address column: an
+// earlier version wrote one that was never created, so every insert failed.
 // ============================================================================
 
 export const dynamic = "force-dynamic";
@@ -26,6 +29,8 @@ export const dynamic = "force-dynamic";
 const PUBLIC_CACHE = { "Cache-Control": "public, s-maxage=300" } as const;
 
 const MODERATION_OFF = "Moderation is not configured";
+
+const signLimiter = createWindowLimiter({ limit: 5, windowMs: 60 * 60 * 1000 });
 
 // ---------------------------------------------------------------------------
 // GET: approved guestbook entries, for everyone.
@@ -73,6 +78,9 @@ export async function GET(request: Request) {
 // POST: Submit a new guestbook entry (unapproved by default)
 // ---------------------------------------------------------------------------
 export async function POST(request: Request) {
+  if (!sameOrigin(request)) {
+    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
+  }
   if (!supabase) {
     return NextResponse.json({ error: "Service unavailable" }, { status: 503 });
   }
@@ -94,26 +102,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Name or message too long" }, { status: 400 });
     }
 
-    // Rate limit: max 5 entries per hour by IP. Counted with the service role
-    // key when it is set, because the anon key cannot see pending entries.
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-
-    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    const counter = getSupabaseAdmin() ?? supabase;
-    const { count } = await counter
-      .from("guestbook_entries")
-      .select("id", { count: "exact", head: true })
-      .eq("ip_address", ip)
-      .gte("created_at", oneHourAgo);
-
-    if (count !== null && count >= 5) {
-      return NextResponse.json({ error: "Too many submissions. Try again later." }, { status: 429 });
+    const limit = signLimiter.take(clientAddress(request));
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Too many submissions. Try again later." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } },
+      );
     }
 
     const { error } = await supabase.from("guestbook_entries").insert({
       name: name.trim(),
       message: message.trim(),
-      ip_address: ip,
       approved: false,
     });
 

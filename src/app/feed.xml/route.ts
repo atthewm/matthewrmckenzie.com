@@ -62,10 +62,10 @@ export async function GET() {
       pubDate: toRssDate(contentDate("about")),
     },
     {
-      title: "Work: Capital Formation, Investor Relations, Growth Strategy",
+      title: "Work: Capital Formation, Investor Relations, Underwriting",
       link: `${SITE_URL}/work`,
       description:
-        "Capabilities in capital formation, investor relations, and growth strategy for real asset backed businesses.",
+        "Capabilities in capital formation, investor relations, and underwriting for private real estate.",
       pubDate: toRssDate(contentDate("work")),
     },
   ];
@@ -75,7 +75,7 @@ export async function GET() {
   <channel>
     <title>Matthew McKenzie</title>
     <link>${SITE_URL}</link>
-    <description>Capital formation and growth strategy for real asset backed businesses.</description>
+    <description>Capital formation for private wealth, family offices, and RIAs.</description>
     <language>en-us</language>
     <lastBuildDate>${now}</lastBuildDate>
     <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>

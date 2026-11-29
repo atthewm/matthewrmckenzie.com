@@ -99,21 +99,31 @@ const FALLBACK_ICON = "generic-application.png";
 // Icon component that renders a PNG <img>
 // ---------------------------------------------------------------------------
 
+// These five carry a gamma chunk that browsers apply to the PNG. A plain WebP
+// copy would render a different tone, so they have no WebP copy.
+const PNG_ONLY = new Set(["external-link.png", "folder.png", "internet-connection.png", "itunes-2.png", "quicktime-player.png"]);
+
 function PantherIconImg({ src, size = 32, alt }: { src: string; size?: number; alt?: string }) {
+  const webp = PNG_ONLY.has(src.split("/").pop() ?? "") ? null : src.replace(/\.png$/, ".webp");
+  // Lossless WebP first (same pixels, about a third lighter), PNG as fallback.
+  // display: contents keeps the <img> as the only box, so layout is unchanged.
   return (
-    <img
-      src={src}
-      alt={alt || ""}
-      width={size}
-      height={size}
-      draggable={false}
-      style={{
-        width: size,
-        height: size,
-        objectFit: "contain",
-        imageRendering: "auto",
-      }}
-    />
+    <picture style={{ display: "contents" }}>
+      {webp && <source srcSet={webp} type="image/webp" />}
+      <img
+        src={src}
+        alt={alt || ""}
+        width={size}
+        height={size}
+        draggable={false}
+        style={{
+          width: size,
+          height: size,
+          objectFit: "contain",
+          imageRendering: "auto",
+        }}
+      />
+    </picture>
   );
 }
 

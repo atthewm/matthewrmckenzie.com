@@ -7,7 +7,7 @@ import { useDesktop } from "@/hooks/useDesktopStore";
 import { getPantherIcon } from "./PantherIcons";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackLink } from "@/lib/analytics";
 
 // ============================================================================
 // DOCK - Mac OS X 10.3 Panther Style Launcher
@@ -117,7 +117,7 @@ function DockIcon({
 
       {/* The button carries the app name. */}
       <div aria-hidden="true"
-        className="relative flex items-center justify-center [&>img]:max-h-[90%] [&>img]:max-w-[90%] [&>svg]:max-h-[90%] [&>svg]:max-w-[90%]"
+        className="relative flex items-center justify-center [&_img]:max-h-[90%] [&_img]:max-w-[90%] [&>svg]:max-h-[90%] [&>svg]:max-w-[90%]"
         style={{
           width: iconBox,
           height: iconBox,
@@ -259,14 +259,15 @@ export default function Dock({ onStickiesToggle, stickiesActive }: DockProps = {
   );
 
   const handleClick = useCallback((item: FSItem) => {
-    trackEvent("app_opened", { app: item.id, source: "dock" });
     // Stickies: toggle floating stickies instead of opening a window
     if (item.id === "stickies" && onStickiesToggle) {
+      trackEvent("app_opened", { app: item.id, source: "dock" });
       onStickiesToggle();
       return;
     }
     // If link, open externally
     if (item.type === "link" && item.href) {
+      trackLink(item.href);
       window.open(item.href, "_blank", "noopener,noreferrer");
       return;
     }
@@ -281,7 +282,7 @@ export default function Dock({ onStickiesToggle, stickiesActive }: DockProps = {
       return;
     }
     // Open new
-    openItem(item);
+    openItem(item, "dock");
   }, [state.windows, openItem, focusWindow, restoreWindow, onStickiesToggle]);
 
   return (

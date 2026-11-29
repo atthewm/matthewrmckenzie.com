@@ -155,36 +155,49 @@ describe("GET /api/guestbook?view=admin", () => {
 });
 
 describe("POST /api/guestbook (sign the book)", () => {
-  const sign = () =>
+  let address = 20;
+  /** Each test signs from its own address so one test's count never reaches another. */
+  const nextAddress = () => `203.0.113.${++address}`;
+  const sign = (from: string, headers: Record<string, string> = {}) =>
     new Request("https://matthewrmckenzie.com/api/guestbook", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-forwarded-for": "203.0.113.20" },
-      body: JSON.stringify({ name: "Ada", message: "Hello" }),
+      headers: { "Content-Type": "application/json", "x-forwarded-for": from, ...headers },
+      body: JSON.stringify({ name: " Ada ", message: " Hello " }),
     });
 
-  test("counts recent entries with the service role key, which can see pending ones, and inserts with the anon key", async () => {
-    result = { count: 0, error: null };
-    const response = await POST(sign());
+  test("inserts with the anon key and writes only the columns the table has", async () => {
+    result = { error: null };
+    const response = await POST(sign(nextAddress()));
 
     expect(response.status).toBe(201);
-    expect(queries.map((q) => q.client)).toEqual(["service", "anon"]);
-    expect(queries[0].calls.find((c) => c.method === "select")?.args[1]).toEqual({ count: "exact", head: true });
-    expect(queries[1].calls.find((c) => c.method === "insert")?.args[0]).toMatchObject({ approved: false });
-  });
-
-  test("stops a sixth entry within the hour", async () => {
-    result = { count: 5, error: null };
-    const response = await POST(sign());
-    expect(response.status).toBe(429);
     expect(queries).toHaveLength(1);
+    expect(queries[0].client).toBe("anon");
+    // guestbook_entries has id, name, message, approved and created_at. An
+    // extra key such as ip_address makes the insert fail for every visitor.
+    expect(queries[0].calls).toEqual([{ method: "insert", args: [{ name: "Ada", message: "Hello", approved: false }] }]);
   });
 
-  test("falls back to the anon key for the count when the service role key is missing", async () => {
+  test("stops a sixth entry within the hour from one address without asking the database", async () => {
+    result = { error: null };
+    const from = nextAddress();
+    for (let i = 0; i < 5; i++) expect((await POST(sign(from))).status).toBe(201);
+    const refused = await POST(sign(from));
+    expect(refused.status).toBe(429);
+    expect(Number(refused.headers.get("retry-after"))).toBeGreaterThan(0);
+    expect(queries).toHaveLength(5);
+  });
+
+  test("refuses a post from another site", async () => {
+    const response = await POST(sign(nextAddress(), { origin: "https://example.com" }));
+    expect(response.status).toBe(403);
+    expect(queries).toHaveLength(0);
+  });
+
+  test("works without the service role key", async () => {
     serviceConfigured = false;
-    result = { count: 0, error: null };
-    const response = await POST(sign());
-    expect(response.status).toBe(201);
-    expect(queries.map((q) => q.client)).toEqual(["anon", "anon"]);
+    result = { error: null };
+    expect((await POST(sign(nextAddress()))).status).toBe(201);
+    expect(queries.map((q) => q.client)).toEqual(["anon"]);
   });
 });
 

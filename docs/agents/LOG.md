@@ -1,5 +1,27 @@
 # Session log
 
+## 2026-11-29, Claude, Fable 5.2, skills pass
+
+Matthew's November 29 prompt asked for a baseline, one audit skill per concern, then the top 8 fixes shipped. The scoreboard is `docs/agents/baseline-nov-29.md` and the plan is `docs/agents/plan-nov-29.md`.
+
+What the audits found. Production is healthy: 13 pages checked at phone and desktop size in both themes with zero overflow and zero page errors, all 31 phone launcher apps, 20 dock items and 6 desktop icons open, and every reading page link lands where it says. Role copy names Menlo Equities as current and Civitas Capital Group in the past tense everywhere. The gaps were smaller things, listed with evidence in the baseline.
+
+What shipped without a visual change:
+
+* Reading pages no longer download the 92 KB desktop script. The header link to the desktop prefetched the home page from every reading page.
+* 43 of the 48 desktop icons now ship as lossless WebP with the PNG as fallback, 37.5 percent lighter with the same pixels. Five icons carry a gamma chunk that browsers apply to the PNG, so they stay PNG only.
+* Search, feed and share text describe the current role. The old "growth strategy" wording is gone from the /contact and /work descriptions, feed.xml and the share image alt text, and the chat assistant no longer offers visitors the owner-only health app.
+* `app_opened` is sent once per open with the app and where it was opened from. It was sent twice from desktop icons and the dock.
+* Signing the guestbook works again. The route wrote an `ip_address` column that the `guestbook_entries` table never had, so every insert failed and the app said "Failed to submit". The table has zero rows ever. The route now writes only real columns and limits signing in memory, five an hour per address. Found from the database catalog; not tested by signing in production, because this pass submits no production forms.
+* Three new events with no personal data: `contact_link_clicked` (kind: email, phone or schedule), `vcard_downloaded` and `profile_link_clicked` (site: linkedin, github, instagram, menlo or mckm), each with the page path.
+* /api/contact refuses posts from other sites, has a honeypot field and allows five messages an hour per address. /api/chat refuses posts from other sites, keeps ten messages a minute per address and has a daily cap of 200 calls for all visitors together, counted in KV with a memory fallback.
+* The Contact and Guestbook forms announce errors to screen readers and mark required fields.
+* A base Content-Security-Policy header: base-uri, object-src, frame-ancestors and form-action. No script policy, since that needs a nonce per request and would make the static pages dynamic.
+
+The built-in code-review, simplify and security-review skills need the session folder to be a git repository, which it was not, so those three reviews were done by hand against the full diff. One real catch: the dock sized its icon with a direct child selector, which the new `picture` wrapper would have broken. Fixed before the first build check and confirmed by comparing the position and size of every icon against production.
+
+Left for Matthew in a design PR on branch `claude/n29-role-copy-design`: the visible copy that still carries the old positioning (the Resume app header, the Writing and Essays intros, the article share image line and the Contact app categories).
+
 ## 2026-11-28, Claude, Fable 5.2, all-sites pass
 
 Checked items 35 to 38 of Matthew's November 28 prompt against production at main `c535a4f`. Robots, the sitemap, the six retired paths, the server-rendered introduction, the phone number and address rules, the gate and the title lengths were already true. The production crawl covered 40 sitemap pages with zero long titles, long descriptions, missing Open Graph fields or noindex entries. The full local build has 59 client script files and the only phone number in them is the public office line. No PDF ships.
