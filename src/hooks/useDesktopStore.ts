@@ -185,6 +185,12 @@ export function desktopReducer(state: DesktopState, action: DesktopAction): Desk
     }
 
     case "FOCUS_WINDOW": {
+      // Already focused and on top: keep the same state object, so asking
+      // again does not re-render the desktop.
+      const target = state.windows.find((w) => w.id === action.payload.id);
+      if (state.focusedWindowId === action.payload.id && target?.zIndex === state.nextZIndex - 1) {
+        return state;
+      }
       return {
         ...state,
         windows: state.windows.map((w) =>
