@@ -7,14 +7,14 @@ import EmptyContent from "@/components/ui/EmptyContent";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Reach Matthew McKenzie about capital formation, investor partnerships, or growth strategy. Schedule a call or send a message.",
+  description: "Reach Matthew McKenzie about capital formation, private wealth partnerships, and real estate investing. Schedule a call or send an email.",
   alternates: { canonical: "https://matthewrmckenzie.com/contact" },
   openGraph: {
     type: "website",
     url: "https://matthewrmckenzie.com/contact",
     images: ["/opengraph-image"],
     title: "Contact | Matthew McKenzie",
-    description: "Reach Matthew McKenzie about capital formation, investor partnerships, or growth strategy. Schedule a call or send a message.",
+    description: "Reach Matthew McKenzie about capital formation, private wealth partnerships, and real estate investing. Schedule a call or send an email.",
   },
 };
 

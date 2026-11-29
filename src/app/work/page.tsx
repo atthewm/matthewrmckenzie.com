@@ -6,14 +6,14 @@ import EmptyContent from "@/components/ui/EmptyContent";
 
 export const metadata: Metadata = {
   title: "Work",
-  description: "Capital formation for funds and direct investments, investor relations for family offices and institutions, and growth strategy for real asset businesses.",
+  description: "Matthew McKenzie leads private wealth capital formation at Menlo Equities and builds durable partnerships between investors and real estate operators.",
   alternates: { canonical: "https://matthewrmckenzie.com/work" },
   openGraph: {
     type: "website",
     url: "https://matthewrmckenzie.com/work",
     images: ["/opengraph-image"],
     title: "Work | Matthew McKenzie",
-    description: "Capital formation for funds and direct investments, investor relations for family offices and institutions, and growth strategy for real asset businesses.",
+    description: "Matthew McKenzie leads private wealth capital formation at Menlo Equities and builds durable partnerships between investors and real estate operators.",
   },
 };
 
