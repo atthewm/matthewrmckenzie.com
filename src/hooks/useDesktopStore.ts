@@ -133,6 +133,11 @@ function getBoardWindowGeometry() {
 // Reducer
 // ---------------------------------------------------------------------------
 
+/** The id of the window in front, or null when none is open. */
+function topWindowId(windows: WindowState[]): string | null {
+  return windows.length > 0 ? windows.reduce((a, b) => (a.zIndex > b.zIndex ? a : b)).id : null;
+}
+
 export function desktopReducer(state: DesktopState, action: DesktopAction): DesktopState {
   switch (action.type) {
     case "OPEN_WINDOW": {
@@ -176,15 +181,17 @@ export function desktopReducer(state: DesktopState, action: DesktopAction): Desk
         ...state,
         windows: filtered,
         focusedWindowId:
-          state.focusedWindowId === action.payload.id
-            ? filtered.length > 0
-              ? filtered.reduce((a, b) => (a.zIndex > b.zIndex ? a : b)).id
-              : null
-            : state.focusedWindowId,
+          state.focusedWindowId === action.payload.id ? topWindowId(filtered) : state.focusedWindowId,
       };
     }
 
     case "FOCUS_WINDOW": {
+      // Already focused and on top: keep the same state object, so asking
+      // again does not re-render the desktop.
+      const target = state.windows.find((w) => w.id === action.payload.id);
+      if (state.focusedWindowId === action.payload.id && target?.zIndex === state.nextZIndex - 1) {
+        return state;
+      }
       return {
         ...state,
         windows: state.windows.map((w) =>
@@ -355,10 +362,14 @@ const STORAGE_KEY = "mmck-desktop-state";
 export function saveState(state: DesktopState) {
   if (typeof window === "undefined") return;
   try {
+    // The Browser address is kept in memory only, so a restored Browser
+    // window would come back empty. Save the desktop without it.
+    const windows = state.windows.filter((w) => w.fsItemId !== "browser");
+    const focusKept = windows.some((w) => w.id === state.focusedWindowId);
     const serializable = {
-      windows: state.windows,
+      windows,
       nextZIndex: state.nextZIndex,
-      focusedWindowId: state.focusedWindowId,
+      focusedWindowId: focusKept ? state.focusedWindowId : topWindowId(windows),
       theme: state.theme,
       resolvedTheme: state.resolvedTheme,
     };

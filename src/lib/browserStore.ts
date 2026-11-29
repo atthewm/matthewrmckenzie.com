@@ -2,14 +2,16 @@
 // BROWSER URL STORE
 // ============================================================================
 // Lightweight external store for cross-app communication. When an app wants
-// to open a URL in the in-OS Browser window, it calls setBrowserUrl() and
-// then opens/focuses the Browser window via openItem(). The BrowserApp
-// subscribes via useSyncExternalStore to pick up URL changes.
+// to open a URL in the in-OS Browser window, it calls the function from
+// useOpenInBrowser(), which sets the URL and opens or focuses the Browser
+// window. The BrowserApp subscribes via useSyncExternalStore to pick up URL
+// changes.
 // ============================================================================
 
-import { useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore, type Dispatch } from "react";
 import { findFSItem } from "@/data/fs";
-import { useDesktop } from "@/hooks/useDesktopStore";
+import { useDesktop, type DesktopAction } from "@/hooks/useDesktopStore";
+import { trackLink } from "@/lib/analytics";
 
 // ---------------------------------------------------------------------------
 // Store state
@@ -58,17 +60,47 @@ export function useBrowserUrl(): BrowserState {
 }
 
 // ---------------------------------------------------------------------------
-// Helper hook: open a URL in the in-OS Browser window
+// Open a URL in the in-OS Browser window
 // ---------------------------------------------------------------------------
 
-export function useOpenInBrowser() {
-  const { openItem } = useDesktop();
+/**
+ * Sets the address and opens or focuses the Browser window. One app opening
+ * the Browser is a followed link, not a second app open: the event, if the
+ * address is a contact or profile link, comes from trackLink.
+ */
+export function openBrowserWindow(dispatch: Dispatch<DesktopAction>, url: string, title?: string) {
+  setBrowserUrl(url, title);
+  const browserItem = findFSItem("browser");
+  if (browserItem) {
+    dispatch({ type: "OPEN_WINDOW", payload: { fsItem: browserItem } });
+  }
+  trackLink(url);
+}
 
-  return (url: string, title?: string) => {
-    setBrowserUrl(url, title);
-    const browserItem = findFSItem("browser");
-    if (browserItem) {
-      openItem(browserItem);
-    }
-  };
+/**
+ * For an app with no screen of its own (Schedule): close that app's window,
+ * then open the address in the Browser. Closing first lets the Browser take
+ * the spot a direct open would get, and leaves no empty window behind.
+ */
+export function handOffToBrowser(
+  dispatch: Dispatch<DesktopAction>,
+  ownWindowId: string,
+  url: string,
+  title?: string
+) {
+  dispatch({ type: "CLOSE_WINDOW", payload: { id: ownWindowId } });
+  openBrowserWindow(dispatch, url, title);
+}
+
+/**
+ * The returned function keeps its identity between renders, so an effect or
+ * a memo that depends on it does not run again on every desktop state change.
+ */
+export function useOpenInBrowser() {
+  const { dispatch } = useDesktop();
+
+  return useCallback(
+    (url: string, title?: string) => openBrowserWindow(dispatch, url, title),
+    [dispatch]
+  );
 }

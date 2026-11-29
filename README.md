@@ -69,7 +69,6 @@ src/
 │   ├── about.md
 │   ├── contact.md
 │   ├── essays.md
-│   ├── projects.md
 │   ├── readme.md
 │   ├── resume.md
 │   ├── work.md
