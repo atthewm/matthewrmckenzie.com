@@ -142,3 +142,75 @@ Branch `claude/n29-role-copy-design` from main after the merge. Resume app heade
 - Ruling: this file is the ledger. The executing-plans workspace scripts were not used, to stay inside the worker's turn budget. Cost if wrong: no per-task machine record beyond the commits.
 - Ruling: the final review was done by hand against the full diff (correctness, project rules, reuse and simplification, security of new input handling). The built-in code-review, simplify and security-review skills need the session folder to be a git repository, and a worker may not start a reviewer agent. Cost if wrong: an author review is weaker than a fresh one. Matthew decides whether that is enough.
 - ContactApp keeps its two older event names (`contact_schedule_clicked`, `contact_email_copied`). Deferred minor: fold them into `contact_link_clicked` later.
+
+---
+
+# Nov 29 afternoon: the next batch
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task by task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Stop the Schedule app from crashing the desktop, make the goal events for booking a meeting accurate, put the open list and the December 1 step on record, and open two design pull requests for the visible leftovers.
+
+**Architecture:** The crash is an update loop between an effect and the window reducer. Fix it at both ends: a stable callback from `useOpenInBrowser`, and a reducer that returns the same state when asked to focus the window that is already in front. Opening the in-OS Browser from another app counts as following a link, not as a second app open.
+
+**Tech Stack:** Next.js 15, React 19, TypeScript, Vitest 5 (node environment, no DOM), headless Chromium from the shared Playwright copy for the real reproduction.
+
+**Spec:** `docs/agents/open-nov-29.md` (items O1, O7, O8, O9, O10, O14, O15), Matthew's November 29 afternoon prompt (steps 4, 5 and 9) and the batch brief.
+
+## Global Constraints
+
+- The Global Constraints of the morning plan above still hold: no em or en dashes, no new dependency, public pages stay Static or SSG, no new claims or numbers, commit subjects end in `[skip actions]` until December 1, 2026.
+- Design PR 33 and design PR 36 are open. Do not edit `src/app/globals.css`, `DesktopProvider.tsx`, `MobileView.tsx`, `MenuBar.tsx`, line 14 of `ContactApp.tsx` or line 27 of `ResumeApp.tsx`.
+- A change a visitor can see goes in a design PR that stays open, except a fix to a page that does not work at all (the Schedule crash).
+- No production form is submitted, no event reaches Vercel Web Analytics from a check, at most 150 requests to the production host.
+
+## Review Focus
+
+1. A visitor opens Schedule twice in one visit (closes Browser, opens Schedule again from the Work folder): Browser must open again with the calendar.
+2. A visitor clicks inside the window that is already in front: nothing may break, and a click on a window behind must still bring it forward.
+3. A visitor uses the Schedule button inside the Contact app while Browser is already open on another address: the calendar must load and Browser must come to the front.
+4. An address that is not a contact or profile link (none today) opened in the in-OS Browser: no event, no error.
+5. A phone visitor opens Schedule from the launcher: one `app_opened`, Browser shows the calendar, Back returns to the launcher.
+
+Lines 1, 3 and 5 are checked in headless Chromium on the local build (Task 1, last step). Lines 2 and 4 have unit tests in Task 1.
+
+### Task 11 (O1): Schedule no longer crashes the desktop
+
+**Files:** Modify `src/hooks/useDesktopStore.ts` (`FOCUS_WINDOW`), `src/lib/browserStore.ts`. Tests `src/hooks/useDesktopStore.test.ts` (add), `src/lib/browserStore.test.ts` (new).
+
+**Interfaces (produced):**
+- `desktopReducer(state, { type: "FOCUS_WINDOW", payload: { id } })` returns the same `state` object when `state.focusedWindowId === id` and that window's `zIndex === state.nextZIndex - 1`. Otherwise unchanged behavior.
+- `openBrowserWindow(dispatch: Dispatch<DesktopAction>, url: string, title?: string): void` in `browserStore.ts`: sets the browser address, dispatches one `OPEN_WINDOW` for the `browser` item, calls `trackLink(url)`. Sends no `app_opened`.
+- `useOpenInBrowser(): (url: string, title?: string) => void` returns a `useCallback` over `dispatch`, so its identity is stable between renders.
+
+- [ ] Reproduce first on the local production build of main, headless Chromium 1440x900: Spotlight, type Schedule, Enter. Expected: React error 185 and dozens of `app_opened` events.
+- [ ] Tests first. Reducer: with Schedule and Browser open and Browser in front, `OPEN_WINDOW` for Browser returns the same object (`toBe`); focusing the window behind still raises it (Review Focus 2). `openBrowserWindow`: one dispatch of `OPEN_WINDOW` with `fsItem.id === "browser"`, `getBrowserState()` equals the address and title, no `app_opened` sent, `contact_link_clicked {kind: "schedule"}` sent for the calendar address, nothing sent for `https://example.com/` (Review Focus 4). Source check: `useOpenInBrowser` uses `useCallback`. Run `npx vitest run src/hooks/useDesktopStore.test.ts src/lib/browserStore.test.ts`. Expected: FAIL.
+- [ ] Implement. Expected: PASS. Full suite green.
+- [ ] Reproduce again on the fixed build: Schedule from Spotlight, from `/?open=schedule`, from the Work folder pin, at 1440x900 and 951x620, and from the phone launcher at 390x844. Expected: 0 page errors, one `app_opened {app: "schedule"}`, one `contact_link_clicked {kind: "schedule"}`, the Browser window shows the calendar frame. Then Review Focus 1, 3 and 5.
+
+### Task 12 (O14): one name for contact link events in the Contact app
+
+**Files:** Modify `src/components/apps/ContactApp.tsx` (the Schedule and Email buttons in the action bar only). Test `src/components/apps/public-copy.test.ts` or a new `contact-events.test.ts`.
+
+- [ ] Test first: the Contact app source has no `contact_schedule_clicked` and no `contact_email_copied`, and the Email button calls `trackLink` with a `mailto:` address. Expected: FAIL.
+- [ ] The Schedule button calls only `openInBrowser` (Task 11 sends `contact_link_clicked {kind: "schedule"}`); the Email button calls `trackLink("mailto:" + email)` (kind email, no address in the event). Expected: PASS.
+
+### Task 13 (O9, no-visual half): remove the dead projects content file
+
+**Files:** Delete `src/content/projects.md`. No route, loader or test reads it.
+
+- [ ] `grep -rn "projects.md" src scripts` returns nothing, delete, full suite and build stay green.
+
+### Task 14 (O7, O15, docs)
+
+**Files:** Create `docs/agents/open-nov-29.md`. Modify `docs/agents/HANDOFF.md` (the December 1 line first, stale Schedule note corrected), `baseline-nov-29.md` (after numbers measured today, December 29, 2026 kept), `LOG.md`, `DECISIONS.md`.
+
+- [ ] Production check at 382x618, 669x902, 951x620, 390x844 and 1440x900 before and after the merge, recorded in the baseline.
+
+### Task 15 (O8): design pull request, visible focus ring on Contact and Guestbook fields. Waits for Matthew.
+
+Branch `claude/n29pm-focus-ring` from main after the merge. The six fields in `ContactApp.tsx` and `GuestbookApp.tsx` keep the border color change and gain a 2 px focus-visible outline in the accent color. Tailwind classes on the fields only. Screenshots before and after, five sizes, light and dark, into `~/screenshots/approvals-nov-29/matthewrmckenzie/`.
+
+### Task 16 (O9 visible half, O10): design pull request, leftover wording. Waits for Matthew.
+
+Branch `claude/n29pm-work-wording` from main after the merge. Start Here: Work reads `Resume and professional overview` (from the Work folder description). Work Overview description: `Capabilities, experience and principles.` (the headings of work.md). Resume app skills: `AI Tooling` in place of `AI Operations` (resume.md). What's New history is left as written.
