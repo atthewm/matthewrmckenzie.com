@@ -117,7 +117,7 @@ function DockIcon({
 
       {/* The button carries the app name. */}
       <div aria-hidden="true"
-        className="relative flex items-center justify-center [&>img]:max-h-[90%] [&>img]:max-w-[90%] [&>svg]:max-h-[90%] [&>svg]:max-w-[90%]"
+        className="relative flex items-center justify-center [&_img]:max-h-[90%] [&_img]:max-w-[90%] [&>svg]:max-h-[90%] [&>svg]:max-w-[90%]"
         style={{
           width: iconBox,
           height: iconBox,

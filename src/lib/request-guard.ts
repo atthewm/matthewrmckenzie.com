@@ -43,7 +43,7 @@ export interface WindowLimiter {
   take(key: string, now?: number): WindowCheck;
 }
 
-interface Window {
+interface Slot {
   readonly count: number;
   readonly endsAt: number;
 }
@@ -57,12 +57,12 @@ const DEFAULT_MAX_TRACKED = 5000;
  */
 export function createWindowLimiter(options: WindowLimitOptions): WindowLimiter {
   const maxTracked = options.maxTracked ?? DEFAULT_MAX_TRACKED;
-  const windows = new Map<string, Window>();
+  const windows = new Map<string, Slot>();
 
   function makeRoom(now: number) {
     if (windows.size < maxTracked) return;
-    for (const [key, window] of windows) {
-      if (window.endsAt <= now) windows.delete(key);
+    for (const [key, slot] of windows) {
+      if (slot.endsAt <= now) windows.delete(key);
     }
     // Still full: drop the oldest. Map keeps insertion order.
     while (windows.size >= maxTracked) {
