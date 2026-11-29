@@ -37,6 +37,10 @@ const nextConfig: NextConfig = {
           { key: "X-DNS-Prefetch-Control", value: "on" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
+          // Base policy only: no injected <base>, no plugins, no framing, forms post
+          // to this site. A script policy would need a nonce on every request, which
+          // would make the static pages dynamic.
+          { key: "Content-Security-Policy", value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'" },
         ],
       },
       {
