@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type { FSItem } from "@/data/fs";
-import { desktopReducer, initialDesktopState } from "./useDesktopStore";
+import { desktopReducer, initialDesktopState, saveState } from "./useDesktopStore";
 
 const item: FSItem = {
   id: "trash", name: "Trash", type: "app", icon: "Trash2",
@@ -67,4 +67,27 @@ test("a focused window that is not on top is still raised", () => {
   const lowered = { ...state, windows: state.windows.map((w) => (w.id === front.id ? { ...w, zIndex: 0 } : w)) };
   const next = desktopReducer(lowered, { type: "FOCUS_WINDOW", payload: { id: front.id } });
   expect(next.windows.find((w) => w.id === front.id)!.zIndex).toBe(lowered.nextZIndex);
+});
+
+// The Browser address lives in memory only. A Browser window restored on the
+// next visit would be empty ("No page loaded"), so it is not saved.
+test("the saved desktop leaves out the Browser window and keeps the rest", () => {
+  const stored: Record<string, string> = {};
+  const state = scheduleThenBrowser();
+  vi.stubGlobal("localStorage", { setItem: (key: string, value: string) => { stored[key] = value; } });
+  saveState(state);
+  const saved = JSON.parse(Object.values(stored)[0]);
+  expect(saved.windows.map((w: { fsItemId: string }) => w.fsItemId)).toEqual(["schedule"]);
+  expect(saved.focusedWindowId).toBe(saved.windows[0].id);
+  expect(saved.theme).toBe(state.theme);
+});
+
+test("a desktop with only the Browser open saves no window and no focus", () => {
+  const stored: Record<string, string> = {};
+  vi.stubGlobal("window", { innerWidth: 1440, innerHeight: 900 });
+  vi.stubGlobal("localStorage", { setItem: (key: string, value: string) => { stored[key] = value; } });
+  saveState(desktopReducer(initialDesktopState, { type: "OPEN_WINDOW", payload: { fsItem: browser } }));
+  const saved = JSON.parse(Object.values(stored)[0]);
+  expect(saved.windows).toEqual([]);
+  expect(saved.focusedWindowId).toBeNull();
 });

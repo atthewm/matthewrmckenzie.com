@@ -15,7 +15,10 @@ import { trackLink } from "@/lib/analytics";
 export default function LinkClickTracker() {
   useEffect(() => {
     function onClick(event: MouseEvent) {
-      const target = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      // The Browser app's "Open in new tab" link repeats an address that was
+      // already counted when it was handed to the Browser.
+      const target =
+        event.target instanceof Element ? event.target.closest("a[href]:not([data-handed-off])") : null;
       const href = target?.getAttribute("href");
       if (href) trackLink(href);
     }

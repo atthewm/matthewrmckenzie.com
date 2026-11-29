@@ -229,6 +229,7 @@ function EmbedFallback({ url, title }: { url: string; title: string }) {
         <a
           href={url}
           target="_blank"
+          data-handed-off
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded text-[12px] font-medium
                      bg-desktop-accent text-white hover:opacity-90 transition-opacity"

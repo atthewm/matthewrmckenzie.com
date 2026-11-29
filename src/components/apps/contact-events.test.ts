@@ -22,5 +22,14 @@ test("the Email button counts as an email contact link and passes no address", (
 
 test("the Schedule button leaves its event to the Browser hand-off", () => {
   const button = app.slice(app.indexOf("{/* Action bar */}"));
-  expect(button).toMatch(/onClick=\{\(\) => openInBrowser\("https:\/\/cal\.com\/mattmck\/site", "Schedule"\)\}/);
+  expect(button).toMatch(/onClick=\{\(\) => openInBrowser\(profile\.scheduleUrl, "Schedule"\)\}/);
+});
+
+// The hand-off to the in-OS Browser already counts the followed link. When the
+// site refuses to be framed, the Browser shows an "Open in new tab" link for
+// the same address; counting that click too would count one visit twice.
+test("the Browser fallback link is not counted a second time", () => {
+  const read = (file: string) => fs.readFileSync(path.join(process.cwd(), "src", file), "utf8");
+  expect(read("components/apps/BrowserApp.tsx")).toMatch(/target="_blank"\s+data-handed-off/);
+  expect(read("components/ui/LinkClickTracker.tsx")).toContain('closest("a[href]:not([data-handed-off])")');
 });

@@ -5,9 +5,10 @@ import path from "path";
 const track = vi.hoisted(() => vi.fn());
 vi.mock("@vercel/analytics/react", () => ({ track }));
 
+import { profile } from "@/config/profile";
 import { getBrowserState, openBrowserWindow } from "./browserStore";
 
-const CALENDAR = "https://cal.com/mattmck/site";
+const CALENDAR = profile.scheduleUrl;
 
 beforeEach(() => {
   track.mockClear();

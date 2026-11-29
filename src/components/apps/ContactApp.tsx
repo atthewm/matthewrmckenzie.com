@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Send, Calendar, Mail, Link2 } from "lucide-react";
+import { profile } from "@/config/profile";
 import { useOpenInBrowser } from "@/lib/browserStore";
 import { trackEvent, trackLink } from "@/lib/analytics";
 
@@ -220,7 +221,7 @@ export default function ContactApp() {
         style={{ borderColor: "var(--desktop-border)", background: "var(--desktop-surface-raised)" }}
       >
         <button
-          onClick={() => openInBrowser("https://cal.com/mattmck/site", "Schedule")}
+          onClick={() => openInBrowser(profile.scheduleUrl, "Schedule")}
           className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded text-[10px] font-medium
                      text-desktop-text hover:bg-desktop-border/50 transition-colors"
           style={{ border: "1px solid var(--desktop-border)" }}

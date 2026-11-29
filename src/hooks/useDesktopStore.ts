@@ -361,10 +361,18 @@ const STORAGE_KEY = "mmck-desktop-state";
 export function saveState(state: DesktopState) {
   if (typeof window === "undefined") return;
   try {
+    // The Browser address is kept in memory only, so a restored Browser
+    // window would come back empty. Save the desktop without it.
+    const windows = state.windows.filter((w) => w.fsItemId !== "browser");
+    const focusKept = windows.some((w) => w.id === state.focusedWindowId);
     const serializable = {
-      windows: state.windows,
+      windows,
       nextZIndex: state.nextZIndex,
-      focusedWindowId: state.focusedWindowId,
+      focusedWindowId: focusKept
+        ? state.focusedWindowId
+        : windows.length > 0
+          ? windows.reduce((a, b) => (a.zIndex > b.zIndex ? a : b)).id
+          : null,
       theme: state.theme,
       resolvedTheme: state.resolvedTheme,
     };

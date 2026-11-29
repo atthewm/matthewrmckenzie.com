@@ -78,9 +78,23 @@ export function openBrowserWindow(dispatch: Dispatch<DesktopAction>, url: string
 }
 
 /**
- * The returned function keeps its identity between renders. The Schedule app
- * calls it from an effect; a new function on every render made that effect
- * run again each time the desktop state changed.
+ * For an app with no screen of its own (Schedule): close that app's window,
+ * then open the address in the Browser. Closing first lets the Browser take
+ * the spot a direct open would get, and leaves no empty window behind.
+ */
+export function handOffToBrowser(
+  dispatch: Dispatch<DesktopAction>,
+  ownWindowId: string,
+  url: string,
+  title?: string
+) {
+  dispatch({ type: "CLOSE_WINDOW", payload: { id: ownWindowId } });
+  openBrowserWindow(dispatch, url, title);
+}
+
+/**
+ * The returned function keeps its identity between renders, so an effect or
+ * a memo that depends on it does not run again on every desktop state change.
  */
 export function useOpenInBrowser() {
   const { dispatch } = useDesktop();
