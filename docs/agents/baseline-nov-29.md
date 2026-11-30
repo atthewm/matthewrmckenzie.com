@@ -115,9 +115,29 @@ Measured on local production builds (`next start`) in headless Chromium, before 
 
 Goal events after this batch: "Follows a contact link" now also counts the Contact app's Schedule and Email buttons and every Schedule open (the hand-off to the in-OS Browser sends `contact_link_clicked` with kind schedule). "Follows a profile link" now also counts mckm.at and Instagram opened in the in-OS Browser from the Contact, Photos and menu bar entries. A page load of `/?open=schedule` counts as a contact link, since it opens the calendar.
 
+## November 30, 2026: the approved design PRs are live
+
+Matthew approved the gallery on November 30 ("All. Proceed"). [PR 36](https://github.com/atthewm/matthewrmckenzie.com/pull/36), [PR 39](https://github.com/atthewm/matthewrmckenzie.com/pull/39), [PR 40](https://github.com/atthewm/matthewrmckenzie.com/pull/40) and [PR 33](https://github.com/atthewm/matthewrmckenzie.com/pull/33) merged between 01:39:30 and 01:39:41 UTC; production is commit `e6a4f25` (deployment `dpl_7P7jLV13pePSumrEmTg9kBUr7Wie`, READY at 01:40:20 UTC). Traffic, search and conversion counts are unchanged from the tables above: re-measure December 29, 2026.
+
+| Check | Before (main `3b1c00b`) | Now live (main `e6a4f25`, production 01:41 to 01:51 UTC) |
+|---|---|---|
+| Phone home page, first paint | The server sent a light text intro; the dark launcher replaced it once scripts ran | The server HTML carries the launcher: one h1 with the name, the role line "Senior Vice President, Capital Formation at Menlo Equities", 31 tiles, every icon loads at 382, 390 and 669 wide |
+| Reading pages | Warm paper and graphite, device theme only | Slate and gold, light and dark follow the device; the appearance choice is saved and shared with the desktop |
+| /card and the 404 page, axe (WCAG 2.2 AA) | /card failed contrast at 3.08 to 1 (serious, both themes); 404 link at 4.35 to 1 | 0 violations on /, /card and the 404 page at all five sizes, and on /gate at 390 and 1440 wide |
+| Focused Contact and Guestbook field | no visible indicator | solid 2 pixel accent outline, measured at all five sizes |
+| Visible role copy | Resume app header "Capital Formation & Growth Strategy", Writing intro "growth strategy, AI operations", Contact categories "Founder or Operator", "AI and Operations" | Resume app header "Capital Formation and Private Wealth", Writing intro "Longer form thinking on capital formation and investor partnerships.", categories Investor or Advisor, Sponsor or Operator, Press or Speaking, General |
+| "Projects" wording in app copy | Start Here "Projects and case studies", Work Overview "Professional work, projects, and case studies.", Resume app "AI Operations" | "Resume and work overview", "Capabilities and experience.", "AI Tooling" |
+| Views at 382x618, 390x844, 669x902, 951x620, 1440x900 | 10 views checked before PR 38, all clean | 50 views (home, /card, /about, /work, /writing, /contact, Resume app, Contact app, Schedule, a missing URL): 200 (404 for the missing URL), 0 sideways scroll, 0 broken images, 0 page errors |
+| Schedule | fixed in PR 38 | still opens the calendar with 0 page errors from `/?open=schedule` at all five sizes, from Spotlight and from the Work pin |
+| Crawl basics | 40 sitemap URLs, 26 robots groups, one Sitemap line | the same; 10 key pages answer 200 with index, follow and their own canonical |
+| Unit tests | 44 files, 390 tests | 46 files, 414 tests |
+| Vercel runtime logs, 30 minutes after the deployment | 0 errors in 7 days before | 01:39 to 02:10 UTC: 0 error, 0 warning, 0 info, 0 fatal |
+
+Not measured on November 30: mobile Lighthouse on production. The home page now paints the launcher from the server on a phone, so its LCP element changed; item 6 below asks for the run.
+
 ## Ranked findings
 
-The full list with evidence is `~/code/wt/n29-shared/findings/matthewrmckenzie-all.md` on Matthew's Mac. Shipped in PR 35: M12 guestbook, M1 prefetch, M2 icons, M3 metadata copy, M4 and M5 events, M6 and M7 endpoint guards, M8 form announcements, M10 base Content-Security-Policy. Waiting for Matthew: M9 visible role copy (design PR 36), M11 focus rings (design PR 39, opened in the afternoon batch).
+The full list with evidence is `~/code/wt/n29-shared/findings/matthewrmckenzie-all.md` on Matthew's Mac. Shipped in PR 35: M12 guestbook, M1 prefetch, M2 icons, M3 metadata copy, M4 and M5 events, M6 and M7 endpoint guards, M8 form announcements, M10 base Content-Security-Policy. Approved by Matthew and merged on November 30: M9 visible role copy (PR 36) and M11 focus rings (PR 39).
 
 ## Re-measure on December 29, 2026
 
@@ -126,4 +146,4 @@ The full list with evidence is `~/code/wt/n29-shared/findings/matthewrmckenzie-a
 3. Mobile Lighthouse on production for /, /about, /recipes and /writing/how-capital-formation-actually-works. Expect / near 690 KB with LCP near 0.9 s, and /about near 250 KB.
 4. Row counts in `contact_submissions` and `guestbook_entries` in the mckm-at Supabase project. A first guestbook row proves the fix.
 5. Vercel runtime logs for /api/contact, /api/chat and /api/guestbook: any 403 or 429 that a real visitor would not cause.
-6. Whether design PR 33, PR 36, PR 39 and PR 40 were approved. If PR 33 merged, re-run axe on /card and the 404 page (expect 0) and check that the home page LCP stays near 0.9 s.
+6. PR 33, PR 36, PR 39 and PR 40 were approved and merged on November 30, and axe on /card and the 404 page found 0 violations that day. Still to do: mobile Lighthouse on production for the home page, to check that its LCP stays near 0.9 s now that a phone paints the launcher from the server HTML.

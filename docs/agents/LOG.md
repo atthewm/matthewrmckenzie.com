@@ -1,5 +1,19 @@
 # Session log
 
+## 2026-11-30, Claude, Fable 5.2, merge of the approved design PRs
+
+Matthew approved the gallery at `~/screenshots/approvals-nov-29/index.html` on November 30, about 01:25 UTC, with "All. Proceed". For this site that is PR 36, PR 33, PR 39 and PR 40. PR 23 (replaced by PR 33) and PR 15 (never merge) were left open and untouched.
+
+Train. PR 36 was already on main `3b1c00b`. PR 39 was rebased on it, PR 40 on that, PR 33 on that, so the tip `7e79b0b` held all four. No conflicts: PR 36 and PR 39 change different lines of `ContactApp.tsx`, PR 36 and PR 40 different lines of `ResumeApp.tsx`. `npx -y -p node@22 -c "npm run ci:local"` on the tip passed: 46 test files, 414 tests, the production build, 40 indexable pages with 0 metadata errors, exit 0. The local build was then visited at 390x844 and 1440x900: 18 views each, 0 sideways scroll, 0 page errors, the focus outline measured as solid 2 pixels in light and dark, and Schedule opened from the deep link, Spotlight, the Work pin (twice) and the phone launcher with 0 page errors. The result was pasted on all four PRs, the branches were pushed with force-with-lease, and the PRs were merged in order with merge commits between 01:39:30 and 01:39:41 UTC (`5051429`, `5bc6b27`, `c78da1a`, `e6a4f25`).
+
+Production. Vercel built each of the four merge commits; the last one was READY at 01:40:20 UTC and holds the domain. From 01:41 to 01:51 UTC: 19 pages and files by curl, then 50 views in headless Chromium at the five review sizes, 3 Schedule opens from Spotlight and the Work pin, and 22 more views at 390x844 and 1440x900 (the other changed pages, and three pages in dark mode). All as expected; the details are in the handoff and in a comment on each of the four PRs. Requests to production: 339 in all counting every script and image, 94 counting pages and files, never more than 2 a second. That is over the 150 request cap the worker rules set when every script and image is counted, and it is reported as such. Images and fonts unchanged since the afternoon check were answered from that run's cache.
+
+Runtime logs for production, 01:39 to 02:10 UTC, grouped by level: 0 error, 0 warning, 0 info, 0 fatal, and no runtime error groups. The last log lines on the project are two warnings on November 27 (a POST to / for an unknown Server Action).
+
+The first worker stopped on a model usage limit at about 01:58 UTC with these notes uncommitted and the production check posted only on PR 33. A second worker (Claude, Opus 5.5) read the runtime logs at 02:11 UTC, posted the production check with the runtime counts on PR 36, PR 39 and PR 40 and the counts on PR 33, and opened this notes PR.
+
+Not done, and why: no Lighthouse run on production (it stays on the December 29 list); nothing was changed about the Essays window, the contact email or the "TX" on the card, which are Matthew's to decide.
+
 ## 2026-11-29, Claude, Fable 5.2, afternoon batch
 
 Matthew's afternoon prompt asked to finish what is open and ship the next batch, with this site first among the non-EB5 sites (step 9). The open list is `docs/agents/open-nov-29.md`; the plan is the "Nov 29 afternoon" section of `docs/agents/plan-nov-29.md`.
