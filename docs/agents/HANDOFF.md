@@ -4,6 +4,39 @@ GitHub Actions minutes reset on December 1, 2026: on or after that date, turn ev
 
 The line above is the first thing to do on or after December 1, 2026. This repo paused no workflow and no schedule; the steps are under "Next step, on or after December 1, 2026" below.
 
+## Nov 30 merges, where it ended (November 30, 2026)
+
+Bottom line: the four design PRs Matthew approved from the gallery are merged and live, production was checked as a visitor at the five review sizes, and nothing is broken. His words, November 30, 2026, about 01:25 UTC: "All. Proceed". PR 23 and PR 15 stay open and untouched.
+
+### Merged, in this order, each with a merge commit
+
+* [PR 36](https://github.com/atthewm/matthewrmckenzie.com/pull/36) at 01:39:30 UTC, merge commit `5051429`: the current role in the Resume app header, the Writing and Essays intros, the article share image line and the Contact app categories.
+* [PR 39](https://github.com/atthewm/matthewrmckenzie.com/pull/39) at 01:39:33 UTC, merge commit `5bc6b27`: a 2 pixel accent outline on a focused Contact or Guestbook field.
+* [PR 40](https://github.com/atthewm/matthewrmckenzie.com/pull/40) at 01:39:37 UTC, merge commit `c78da1a`: Start Here and the Work Overview description without projects wording, AI Tooling in the Resume app.
+* [PR 33](https://github.com/atthewm/matthewrmckenzie.com/pull/33) at 01:39:41 UTC, merge commit `e6a4f25`: the phone launcher painted from the server HTML, slate and gold reading pages, the saved appearance, and the /card, 404 and gate contrast fixes.
+* The four were stacked as one train on main `3b1c00b`, with no conflicts. The local release checks ran once on the tip `7e79b0b` (Node 22.23.5, 46 test files, 414 tests, the production build, the metadata audit and the public build check, exit 0) and the result is a comment on each PR. Main after the merges has the same tree as the checked tip.
+* Vercel built all four merge commits. The deployment of `e6a4f25` (`dpl_7P7jLV13pePSumrEmTg9kBUr7Wie`) was READY at 01:40:20 UTC and serves matthewrmckenzie.com.
+
+### Production after the merges (01:41 to 01:51 UTC)
+
+Headless Chromium at 382x618, 390x844, 669x902, 951x620 and 1440x900, analytics answered locally, nothing posted. The same check is a comment on each of the four PRs.
+
+* The home page (phone launcher on the three narrow sizes, desktop on the two wide ones), /card, /about, /work, /writing, /contact, the Resume app, the Contact app, Schedule from `/?open=schedule` and a missing URL: 50 views, every page answers 200 (the missing URL 404), 0 sideways scroll, 0 broken images, 0 page errors.
+* At 390x844 and 1440x900 also: /gate, /recipes, a recipe, the capital formation essay, the Work folder, Start Here, the Essays window and the Guestbook app, and the home page, /card and /about with the device in dark mode. Same result. Reading pages and /card follow the device theme; the phone launcher stays dark in both, as approved.
+* Schedule opens the calendar with 0 page errors from the deep link at all five sizes, from Spotlight at 1440x900 and from the Work pin at 1440x900 and 951x620.
+* Role: "Senior Vice President, Capital Formation at Menlo Equities" on the launcher, /about and /work; /card and the Resume app say "Senior Vice President, Capital Formation" with Menlo Equities under it. Civitas Capital Group is past tense: "Before joining Menlo in 2026", "Previously, 2016 to 2026", "December 2022 to 2026". The office address on /card and in its JSON-LD is still 510 Baylor Street, Austin, TX 78703.
+* No "open to conversations", no "relocating" and no projects section or visible "projects" wording on any view. The Contact categories read Investor or Advisor, Sponsor or Operator, Press or Speaking, General. A focused Contact or Guestbook field shows the solid 2 pixel outline. Start Here says "Resume and work overview" and the Work Overview card says "Capabilities and experience."
+* Accessibility scan (axe, WCAG 2.2 AA) on the home page, /card and the 404 page at all five sizes, and on /gate at two: 0 violations. Before PR 33, /card failed contrast at 3.08 to 1.
+* Crawl basics: /, /card, /about, /work, /writing, /contact, /now, /privacy, /recipes and the capital formation essay answer 200 with index, follow and their own canonical. The sitemap has 40 URLs, robots.txt has 26 groups and one Sitemap line, /projects answers 308 to /work, an unknown path answers 404 with noindex, llms.txt and feed.xml answer 200. The links out to mckm.at and the calendar answer 200.
+* Vercel runtime logs for production, 01:39 to 02:10 UTC (the 30 minutes after the merges), read at 02:11 UTC: 0 error, 0 warning, 0 info and 0 fatal lines, and no runtime error groups. The last log lines on this project are two warnings on November 27 (a POST to / for an unknown Server Action), from before these merges.
+
+### Still open
+
+* [PR 23](https://github.com/atthewm/matthewrmckenzie.com/pull/23) is replaced by PR 33, which is now on main. Whether to close it is Matthew's call. [PR 15](https://github.com/atthewm/matthewrmckenzie.com/pull/15) stays open: never merge or close it.
+* Known and not changed, for Matthew to decide: the Essays window (`/?open=essays`) says "No content found for Essays", because the `essays` item in `src/data/fs.ts` has no content file, so the new Essays intro line from PR 36 is not shown anywhere yet. /contact, the Contact app and the Resume app show the personal mac.com address while /card shows the Menlo Equities address. The card writes "Austin, TX 78703"; Matthew wrote Texas.
+* Not measured here: mobile Lighthouse on production after PR 33 (the home page LCP was 0.92 s before it). It is on the December 29 list in `docs/agents/baseline-nov-29.md`.
+* Everything under "Matthew must decide" in the next section still stands.
+
 ## Nov 29 afternoon batch, where it ended (November 29, 2026)
 
 Bottom line: opening Schedule no longer crashes the desktop, the step 9 checks all pass on main and on production at the five review sizes, and four design PRs wait for Matthew. The open list for this pass is `docs/agents/open-nov-29.md`.
@@ -21,6 +54,8 @@ Bottom line: opening Schedule no longer crashes the desktop, the step 9 checks a
 * Nothing broken: every view answers 200 with 0 sideways scroll, 0 broken images (31 launcher icons on the three phone sizes, 26 desktop images on the two wide sizes) and 0 page errors. The one break was Schedule, fixed in PR 38.
 
 ### Waits for Matthew
+
+Update, November 30: Matthew approved PR 36, PR 39, PR 40 and PR 33 and all four are merged (see the section above). The notes below are kept as they were written; only PR 23 and PR 15 are still open.
 
 Approve or decline from `~/screenshots/approvals-nov-29/index.html` under matthewrmckenzie.
 
