@@ -8,7 +8,7 @@ The line above is the first thing to do on or after December 1, 2026. This repo 
 
 * [PR 42](https://github.com/atthewm/matthewrmckenzie.com/pull/42) fixes open item O16: the Essays window (`/?open=essays`) said "No content found for Essays" because the `essays` item in `src/data/fs.ts` had no content file. It now reads `src/content/essays.md`: the intro line from PR 36, the two essays with the same titles, links and summaries as the Writing page, and the Writing page's LinkedIn line.
 * No new words. The one sentence dropped is "New essays are in the works. In the meantime, shorter observations are on LinkedIn", which no longer fits once the window lists two essays; the Writing page's line "Shorter observations are on LinkedIn." takes its place.
-* It changes how the window looks, so it stays open for Matthew with before and after screenshots in the gallery. The checks result is in the PR.
+* It changes how the window looks, so it stays open for Matthew with before-and-after screenshots in the gallery. The checks result is in the PR.
 
 ## Nov 30 merges, where it ended (November 30, 2026)
 
