@@ -30,7 +30,7 @@ export const fileSystem: FSItem[] = [
     { id: "resume", name: "Resume", type: "app", icon: "FileText", appComponent: "ResumeApp", contentPath: "resume.md", description: "Professional resume and experience.", defaultSize: { width: 560, height: 640 } },
   ]},
   { id: "writing", name: "Writing", type: "folder", icon: "PenTool", staticRoute: "/writing", hidden: true, description: "Essays, notes, and long-form writing.", children: [
-    { id: "essays", name: "Essays", type: "document", icon: "BookOpen", description: "Collected essays and reflections.", defaultSize: { width: 640, height: 560 } },
+    { id: "essays", name: "Essays", type: "document", icon: "BookOpen", contentPath: "essays.md", description: "Collected essays and reflections.", defaultSize: { width: 640, height: 560 } },
   ]},
   { id: "now", name: "Now", type: "document", icon: "Zap", contentPath: "now.md", description: "What I'm up to right now.", defaultSize: { width: 520, height: 440 } },
   { id: "trash", name: "Trash", type: "app", icon: "Trash2", appComponent: "TrashApp", description: "Open the filled wastebasket.", defaultSize: { width: 520, height: 550 } },
