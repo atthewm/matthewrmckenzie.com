@@ -304,36 +304,48 @@
    ============================================================================ */
 
 .site {
-  --site-bg: #f4f2ee;
-  --site-surface: #fbfaf8;
-  --site-ink: #1c1d20;
-  --site-muted: #5d5f66;
-  --site-rule: #dcd8d0;
-  --site-gold: #846729;
-  --site-gold-soft: rgba(154, 122, 60, 0.12);
-  --site-link: #2e4a6b;
+  --site-bg: #e2e6e8;
+  --site-surface: #eef1f2;
+  --site-ink: #2f3a40;
+  --site-muted: #4e5a61;
+  --site-rule: #bbc5c9;
+  --site-gold: #735c1b;
+  --site-gold-soft: rgba(195, 161, 75, 0.12);
+  --site-link: #735c1b;
   background: var(--site-bg);
   color: var(--site-ink);
   font-family: var(--font-inter), "Helvetica Neue", Helvetica, Arial, sans-serif;
   min-height: 100vh;
 }
 
+/* Dark slate. A saved choice (data-appearance on <html>, set before paint by
+   src/lib/appearance.ts) wins over the device setting; "system" follows it. */
+html[data-appearance="dark"] .site {
+  --site-bg: #1c2329;
+  --site-surface: #29333a;
+  --site-ink: #e8ecee;
+  --site-muted: #9aa7ad;
+  --site-rule: #46525a;
+  --site-gold: #d9be6b;
+  --site-gold-soft: rgba(217, 190, 107, 0.12);
+  --site-link: #d9be6b;
+}
 @media (prefers-color-scheme: dark) {
-  .site {
-    --site-bg: #151619;
-    --site-surface: #1c1d21;
-    --site-ink: #ecebe7;
-    --site-muted: #a3a4aa;
-    --site-rule: #2e3036;
-    --site-gold: #cfae6b;
-    --site-gold-soft: rgba(207, 174, 107, 0.12);
-    --site-link: #a9c3e2;
+  html:not([data-appearance="light"]) .site {
+    --site-bg: #1c2329;
+    --site-surface: #29333a;
+    --site-ink: #e8ecee;
+    --site-muted: #9aa7ad;
+    --site-rule: #46525a;
+    --site-gold: #d9be6b;
+    --site-gold-soft: rgba(217, 190, 107, 0.12);
+    --site-link: #d9be6b;
   }
 }
 
 /* Home intro (HomeIntro.tsx): the first paint of "/", in a fixed layer that the
-   desktop replaces once it mounts. */
-.home-intro { position: fixed; inset: 0; overflow-y: auto; }
+   desktop or the phone home replaces once it mounts. Its phone and desktop
+   layouts are in src/styles/phone-home.css. */
 html[data-desktop-ready] .home-intro { display: none; }
 
 .site-display { font-family: var(--font-display), Georgia, serif; font-weight: 400; }

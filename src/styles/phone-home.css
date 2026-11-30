@@ -1,0 +1,166 @@
+/* ============================================================================
+   PHONE HOME (src/components/home/PhoneHome.tsx)
+   ============================================================================
+   One markup, two places: the server's first paint of "/" (#home-intro) and
+   the phone launcher that replaces it (MobileView). Below 768px both draw the
+   same dark slate launcher, so the swap is invisible. At 768px and up the
+   first paint is laid out as the reading intro that the desktop covers.
+   Dark slate in either appearance, with the gold from the reading pages.
+   ============================================================================ */
+
+.phone-home {
+  --ph-bg: #1c2329;
+  --ph-ink: #e8ecee;
+  --ph-muted: #9aa7ad;
+  --ph-gold: #d9be6b;
+  --ph-line: rgba(232, 236, 238, 0.14);
+  --ph-tile: rgba(232, 236, 238, 0.06);
+  --ph-tile-line: rgba(232, 236, 238, 0.1);
+  --ph-action: rgba(232, 236, 238, 0.04);
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  background: var(--ph-bg);
+  color: var(--ph-ink);
+}
+.phone-home-inner {
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: calc(2.5rem + env(safe-area-inset-top, 0px)) max(1.25rem, env(safe-area-inset-right, 0px)) calc(2.5rem + env(safe-area-inset-bottom, 0px)) max(1.25rem, env(safe-area-inset-left, 0px));
+}
+.phone-home-eyebrow,
+.phone-home-oshead p {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.phone-home-eyebrow { color: var(--ph-gold); }
+.phone-home-name {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1.05;
+  margin-top: 0.75rem;
+}
+.phone-home-role { margin-top: 0.5rem; font-size: 15px; line-height: 1.375; color: var(--ph-muted); }
+
+.phone-home-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-top: 1.5rem; }
+.phone-home-actions a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: 4rem;
+  border: 1px solid var(--ph-line);
+  border-radius: 0.75rem;
+  background: var(--ph-action);
+  color: var(--ph-ink);
+  font-size: 12px;
+  transition: transform 150ms ease;
+}
+.phone-home-actions a:active { transform: scale(0.98); }
+
+.phone-home-oshead { display: flex; align-items: baseline; justify-content: space-between; margin-top: 2.25rem; }
+.phone-home-oshead p { color: var(--ph-muted); }
+.phone-home-oshead a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -14px;
+  font-size: 12px;
+  color: var(--ph-muted);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.phone-home-apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem 0.5rem; margin-top: 1rem; }
+.phone-home-app { display: flex; flex-direction: column; align-items: center; gap: 0.375rem; min-width: 0; color: var(--ph-ink); }
+.phone-home-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 1px solid var(--ph-tile-line);
+  border-radius: 1rem;
+  background: var(--ph-tile);
+  transition: transform 150ms ease;
+}
+.phone-home-icon img { width: 36px; height: 36px; object-fit: contain; }
+.phone-home-app:active .phone-home-icon { transform: scale(0.95); }
+.phone-home-label { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; line-height: 1.25; text-align: center; }
+
+.phone-home-bio { margin-top: 2.25rem; padding-top: 1.25rem; border-top: 1px solid var(--ph-line); font-size: 14px; line-height: 1.65; color: var(--ph-muted); }
+.phone-home-sections { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: 0.5rem; font-size: 14px; }
+.phone-home-sections a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ph-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--ph-gold);
+  text-underline-offset: 3px;
+}
+.phone-home :focus-visible { outline: 2px solid var(--ph-gold); outline-offset: 2px; border-radius: 3px; }
+
+/* The first paint carries .site for the wide layout. On a phone it keeps the
+   launcher's own type, so the swap to the interactive launcher moves nothing. */
+@media (max-width: 767px) {
+  .home-intro.phone-home { font-family: inherit; }
+}
+
+/* Wide screens: the first paint is the reading intro, in the reading tokens. */
+@media (min-width: 768px) {
+  .home-intro.phone-home {
+    --ph-ink: var(--site-ink);
+    --ph-muted: var(--site-muted);
+    --ph-gold: var(--site-gold);
+    --ph-line: var(--site-rule);
+    background: var(--site-bg);
+    color: var(--site-ink);
+  }
+  .home-intro .phone-home-inner { max-width: 560px; padding: 16vh 1.5rem 3rem; }
+  .home-intro .phone-home-eyebrow { letter-spacing: 0.14em; }
+  .home-intro .phone-home-actions,
+  .home-intro .phone-home-oshead,
+  .home-intro .phone-home-apps { display: none; }
+  .home-intro .phone-home-bio { margin-top: 1.5rem; padding-top: 0; border-top: 0; font-size: 15px; line-height: 1.7; color: var(--site-ink); }
+  .home-intro .phone-home-sections { gap: 0 1.25rem; margin-top: 1rem; font-size: 15px; }
+  .home-intro .phone-home-sections a { color: var(--site-link); text-decoration-color: var(--site-rule); }
+}
+
+/* Appearance picker (src/components/ui/AppearancePicker.tsx): reading footer and Settings. */
+.appearance-picker { display: inline-flex; align-items: center; gap: 0.65rem; font-size: 13px; color: var(--site-muted, var(--desktop-text-secondary)); }
+.appearance-picker select {
+  min-height: 44px;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--site-rule, var(--desktop-border));
+  border-radius: 0.4rem;
+  background-color: var(--site-surface, var(--desktop-surface));
+  color: var(--site-ink, var(--desktop-text));
+}
+
+/* Startup sound button on the boot screen. The chime plays only when pressed. */
+.boot-chime {
+  position: absolute;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #717078;
+  border-radius: 0.45rem;
+  background: #f8f7f5;
+  color: #292a31;
+  font-size: 14px;
+}
+.boot-chime:focus-visible { outline: 2px solid #225f9e; outline-offset: 3px; }
+
+/* Graphite appearance on the desktop: slate wallpaper and a slate boot screen. */
+.dark .desktop-gradient { background: radial-gradient(ellipse at 20% 10%, #59606b, transparent 65%), linear-gradient(145deg, #353b45, #20242c 75%) !important; }
+.dark .boot-sequence { background: #b9bdc2 !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-home *, .boot-chime { animation: none !important; transition: none !important; }
+}
