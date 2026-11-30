@@ -24,3 +24,30 @@ describe("Links and GitHub app copy", () => {
     expect(github).not.toMatch(/projects\./i);
   });
 });
+
+// The same decision for the last three places: the Work folder holds a resume
+// and an overview, not projects or case studies, and the Resume app lists the
+// same skill names as the resume page.
+describe("Start Here, Work Overview and Resume app copy", () => {
+  test("Start Here describes Work by what the folder holds", () => {
+    const startHere = read("components/apps/StartHereApp.tsx");
+    const descriptions = [...startHere.matchAll(/desc: "([^"]*)"/g)].map((m) => m[1]);
+    expect(descriptions.join(" ")).not.toMatch(/projects|case studies/i);
+    expect(startHere).toContain('{ id: "work", label: "Work", desc: "Resume and work overview" }');
+  });
+
+  test("the Work Overview description names what the page covers", () => {
+    const overview = read("data/fs.ts").split("\n").find((line) => line.includes('id: "work-overview"')) ?? "";
+    const description = overview.match(/description: "([^"]*)"/)?.[1] ?? "";
+    expect(description).not.toMatch(/projects|case studies/i);
+    expect(overview).toContain('description: "Capabilities and experience."');
+    expect(read("content/work.md")).toMatch(/^## Capabilities$/m);
+    expect(read("content/work.md")).toMatch(/^## Experience$/m);
+  });
+
+  test("the Resume app lists AI Tooling, as the resume page does", () => {
+    expect(read("content/resume.md")).toContain("AI Tooling");
+    expect(read("components/apps/ResumeApp.tsx")).toContain("AI Tooling");
+    expect(read("components/apps/ResumeApp.tsx")).not.toContain("AI Operations");
+  });
+});
