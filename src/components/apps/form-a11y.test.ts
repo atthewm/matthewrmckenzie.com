@@ -20,3 +20,18 @@ describe("desktop form announcements", () => {
     expect(count(guestbook, /aria-required="true"/g)).toBe(2);
   });
 });
+
+// WCAG 2.2, 2.4.7 Focus Visible: the fields drop the browser outline, so they
+// must draw their own. A 1 px border color change alone is easy to miss.
+describe("form fields show where the keyboard is", () => {
+  test.each([
+    ["components/apps/ContactApp.tsx", 4],
+    ["components/apps/GuestbookApp.tsx", 2],
+  ])("%s gives each field a visible focus outline", (file, fields) => {
+    const source = fs.readFileSync(path.join(process.cwd(), "src", file), "utf8");
+    const ring = /focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-desktop-accent/g;
+    expect(source.match(/outline-none/g) ?? []).toHaveLength(0);
+    expect(source.match(ring) ?? []).toHaveLength(fields);
+    expect(source.match(/focus:border-desktop-accent/g) ?? []).toHaveLength(fields);
+  });
+});
