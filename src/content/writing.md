@@ -1,11 +1,11 @@
 ---
 title: Writing
-updated: 2026-04-05
+updated: 2026-11-29
 ---
 
 # Writing
 
-Longer form thinking on capital formation, growth strategy, and building durable businesses.
+Longer form thinking on capital formation and investor partnerships.
 
 ## Essays
 

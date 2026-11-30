@@ -24,3 +24,32 @@ describe("role copy in metadata", () => {
     expect(read("app/api/chat/route.ts")).not.toMatch(/apps like[^\n]*Health/);
   });
 });
+
+// The same holds for copy a visitor reads: the Resume app, the Writing and
+// Essays intros, the article share image and the Contact app categories.
+const VISIBLE_FILES = [
+  "components/apps/ResumeApp.tsx",
+  "content/writing.md",
+  "content/essays.md",
+  "app/writing/[slug]/opengraph-image.tsx",
+];
+
+describe("role copy a visitor reads", () => {
+  test.each(VISIBLE_FILES)("%s has no growth strategy or AI operations positioning", (file) => {
+    // The resume keeps "Growth Strategy" in its skills list. Only the header line is positioning.
+    const text = file.endsWith("ResumeApp.tsx") ? read(file).split("EXPERIENCE")[0] : read(file);
+    expect(text).not.toMatch(/growth strategy/i);
+    expect(text).not.toMatch(/AI operations/i);
+  });
+
+  test("the Resume app header matches the resume page", () => {
+    expect(read("content/resume.md")).toContain("Capital Formation and Private Wealth");
+    expect(read("components/apps/ResumeApp.tsx")).toContain("Capital Formation and Private Wealth");
+  });
+
+  test("the Contact app offers the audiences the contact page names", () => {
+    const app = read("components/apps/ContactApp.tsx");
+    expect(app).toContain('["Investor or Advisor", "Sponsor or Operator", "Press or Speaking", "General"]');
+    expect(app).not.toMatch(/AI and Operations|Founder or Operator/);
+  });
+});
