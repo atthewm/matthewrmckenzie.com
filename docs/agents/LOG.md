@@ -2,7 +2,7 @@
 
 ## 2026-11-30, Claude, Opus 5.5, the Essays window (open item O16)
 
-Matthew answered "proceed" on November 30 to the question about removing PR 169's change from the EB5Status City Square guides. That answer is about EB5Status; it approves no change here. The orchestrator's brief for this pass asked for one PR on this site that waits for him: make the Essays window show the approved Essays intro from PR 36 and the essays the site already has, with copy already on main.
+Matthew answered "proceed" on November 30 to the question about removing PR 169's change from the EB5Status city guides. That answer is about EB5Status; it approves no change here. The orchestrator's brief for this pass asked for one PR on this site that waits for him: make the Essays window show the approved Essays intro from PR 36 and the essays the site already has, with copy already on main.
 
 Checked first: PR 36 (merged November 30, merge commit `5051429`) changed `src/content/essays.md` to "Longer pieces on capital formation and investor partnerships.", and that line is on main. The window drew nothing because the `essays` item had no `contentPath`, so the home page never loaded the file into the windows' content.
 
