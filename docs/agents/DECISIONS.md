@@ -32,3 +32,4 @@
 * 2026-11-29, afternoon. GitHub Actions minutes reset on December 1, 2026. Before that date, the restore step is the first line of `docs/agents/HANDOFF.md`.
 * 2026-11-30. Matthew approved the design and content PRs in the gallery at `~/screenshots/approvals-nov-29/index.html`: "All. Proceed". For this site that means PR 36, PR 33, PR 39 and PR 40 merge. Where a PR left a design choice open, the choice shown in the gallery is the approved one. Not approved: anything outside those PRs. PR 15 is still never merged and no PR is closed.
 * 2026-11-30. Matthew's "proceed" (about removing PR 169's change from the EB5Status city guides) changes nothing in this repo. The Essays window fix for open item O16 is PR 42 and waits for his approval from the gallery.
+* 2026-12-01. Matthew requested a fix for the Google Fonts build on PR 42 with the existing appearance preserved. The PR stays open for review.

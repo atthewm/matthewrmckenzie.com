@@ -1,5 +1,9 @@
 # Session log
 
+## 2026-12-01, font build on PR 42
+
+The hosted build failed in the Google Fonts loader. Both layouts now use the exact WOFF2 files already served by the site. The font faces keep their weights, character ranges, swap behavior and fallback metrics. The local build passed with Google Fonts disabled and all 15 files matched production byte for byte.
+
 ## 2026-11-30, Claude, Opus 5.5, the Essays window (open item O16)
 
 Matthew answered "proceed" on November 30 to the question about removing PR 169's change from the EB5Status city guides. That answer is about EB5Status; it approves no change here. The orchestrator's brief for this pass asked for one PR on this site that waits for him: make the Essays window show the approved Essays intro from PR 36 and the essays the site already has, with copy already on main.

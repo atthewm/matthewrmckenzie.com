@@ -276,7 +276,7 @@
 
 /* ============================================================================
    FONT LOADING
-   Inter is loaded via next/font/google in src/app/layout.tsx.
+   The bundled Inter faces are declared in src/styles/fonts.css.
    The --font-inter CSS variable is exposed on <html> for any component that
    opts in via var(--font-inter).
    ============================================================================ */

@@ -4,6 +4,10 @@ GitHub Actions minutes reset on December 1, 2026: on or after that date, turn ev
 
 The line above is the first thing to do on or after December 1, 2026. This repo paused no workflow and no schedule; the steps are under "Next step, on or after December 1, 2026" below.
 
+## Dec 1, font build fix on PR 42
+
+The root and contact card layouts use the production copies of Inter, Marcellus and Space Mono from `public/fonts/`. The four Latin preload links in the root layout match the files in `src/styles/fonts.css`. Each filename includes its content hash for immutable caching. The local production build passed with Google Fonts disabled. [PR 42 and hosted checks](https://github.com/atthewm/matthewrmckenzie.com/pull/42/checks)
+
 ## Nov 30, the Essays window (PR 42), waits for Matthew
 
 * [PR 42](https://github.com/atthewm/matthewrmckenzie.com/pull/42) fixes open item O16: the Essays window (`/?open=essays`) said "No content found for Essays" because the `essays` item in `src/data/fs.ts` had no content file. It now reads `src/content/essays.md`: the intro line from PR 36, the two essays with the same titles, links and summaries as the Writing page, and the Writing page's LinkedIn line.

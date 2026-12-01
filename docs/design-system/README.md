@@ -98,7 +98,7 @@ appears 326 times across the tree.
 | Sans stack | `Inter, SF Pro Display, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif` (`tailwind.config.ts:13-21`) |
 | Mono stack | `JetBrains Mono, SF Mono, Fira Code, monospace` (`tailwind.config.ts:22-27`) |
 | Body default | `"Lucida Grande", "Lucida Sans Unicode", "Helvetica Neue", Helvetica, Arial, sans-serif` (`globals.css:61-63`) |
-| Inter loader | `next/font/google` exposed as `--font-inter` (`globals.css:271-275` comment) |
+| Inter loader | Bundled WOFF2 faces exposed as `--font-inter` in `src/styles/fonts.css` |
 | User overrides | `--user-font-family`, `--user-font-size` (default 13px), `--user-line-height` (default 1.5) — applied in `SettingsProvider.tsx` |
 
 Body deliberately renders Lucida Grande to honor the Panther aesthetic.
