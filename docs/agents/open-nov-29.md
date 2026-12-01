@@ -4,6 +4,8 @@ Built by a read-only check at 19:20 to 19:40 UTC. Updated at 21:05 UTC by the af
 
 Updated on November 30 at 02:12 UTC: Matthew approved the gallery ("All. Proceed", about 01:25 UTC). PR 36, PR 39, PR 40 and PR 33 merged between 01:39:30 and 01:39:41 UTC and are live; their rows moved to Done. Production was checked at the five review sizes afterward, see `docs/agents/HANDOFF.md`.
 
+Updated on November 30 at about 12:00 UTC: O16 (the empty Essays window) is fixed in [PR 42](https://github.com/atthewm/matthewrmckenzie.com/pull/42), which waits for Matthew.
+
 * Main read: `bdad8d2b5110e106568f7ad7131838a03d5969bf` (PR 37, docs only). Vercel production is the same commit (deployment `dpl_2UTZFPKuj2YWjCpkhEbuQHwPTk85`, READY).
 * Read on main: docs/agents/HANDOFF.md, DECISIONS.md, LOG.md, plan-nov-29.md, baseline-nov-29.md. Also the morning pass summary, findings/matthewrmckenzie-all.md, state/mrm.md and verify/visit-small.md (15:00 to 15:26 UTC).
 * Production checked 19:20 to 19:40 UTC: 19 pages and files by curl, then headless Chromium with analytics answered locally, no POST sent and third-party hosts blocked. 143 requests to matthewrmckenzie.com in all, at most 2 a second. One read-only count query on the mckm-at Supabase project.
@@ -37,7 +39,7 @@ Updated on November 30 at 02:12 UTC: Matthew approved the gallery ("All. Proceed
 | O11 | /card/vcard is public and carries a mobile line | HANDOFF | Production vCard has a TEL CELL line, so OWNER_MOBILE_E164 is set. Number not printed here | low | small | no | yes, keep or remove (a Vercel env change) |
 | O12 | www.matthewrmckenzie.com does not resolve | HANDOFF | NXDOMAIN at 1.1.1.1 and 8.8.8.8 | low | small | no | yes, DNS change |
 | O13 | HSTS has no includeSubDomains or preload | HANDOFF | Production header: strict-transport-security max-age=63072000 | low | small | no | yes, browsers remember it for two years |
-| O16 | The Essays window (`/?open=essays`) says "No content found for Essays" | Rebase check of PR 36, November 29; seen on production November 30 at 390x844 and 1440x900 | The `essays` item in src/data/fs.ts has no contentPath, so src/content/essays.md (with the intro line PR 36 rewrote) is drawn nowhere. The two essays are linked from /writing | low | small | yes | yes, give the window its content file or remove the item |
+| O16 | The Essays window (`/?open=essays`) says "No content found for Essays" | Rebase check of PR 36, November 29; seen on production November 30 at 390x844 and 1440x900 | The `essays` item in src/data/fs.ts has no contentPath, so src/content/essays.md (with the intro line PR 36 rewrote) is drawn nowhere. The two essays are linked from /writing. November 30: fixed in [PR 42](https://github.com/atthewm/matthewrmckenzie.com/pull/42), open, which gives the window its content file with the intro and the two essays in the Writing page's words | low | small | yes | yes, approve PR 42 from the gallery |
 | O17 | /card writes the office as "Austin, TX 78703"; Matthew wrote "Austin, Texas 78703" | HANDOFF, afternoon batch | Production /card and its JSON-LD (addressRegion TX) on November 30. Left as is | low | small | yes | yes, TX or Texas |
 
 ## Needs Matthew
@@ -49,7 +51,7 @@ Updated on November 30 at 02:12 UTC: Matthew approved the gallery ("All. Proceed
 5. How to hear about a contact message, since no alert is sent (O6).
 6. Keep or drop the llms.txt sentence about software he builds, and reword or keep the old "Projects" release notes in What's New, under "No projects section" (O9).
 7. Keep or remove the mobile line in the public vCard (O11), a www DNS record (O12), and HSTS includeSubDomains or preload (O13).
-8. The Essays window shows no content (O16), and whether the card should say TX or Texas (O17).
+8. Approve PR 42 from the gallery, which makes the Essays window show its intro and the two essays (O16), and decide whether the card should say TX or Texas (O17).
 
 ## Done (checked against main and production)
 

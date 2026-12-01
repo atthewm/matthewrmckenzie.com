@@ -1,3 +1,5 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, test } from "vitest";
 import {
   dockItemIds,
@@ -70,5 +72,39 @@ describe("the Work folder", () => {
     expect(hrefs.filter((h) => h.toLowerCase().endsWith(".pdf"))).toEqual([]);
     expect(findFSItem("capital-formation-overview")).toBeUndefined();
     expect(findFSItem("working-with")).toBeUndefined();
+  });
+});
+
+describe("document windows", () => {
+  const contentDir = path.join(process.cwd(), "src/content");
+  const read = (file: string) => readFileSync(path.join(contentDir, file), "utf8");
+
+  test("every document has a content file, so no window says No content found", () => {
+    const missing = flattenFS()
+      .filter((i) => i.type === "document")
+      .filter((i) => !i.contentPath || !existsSync(path.join(contentDir, i.contentPath)))
+      .map((i) => i.id);
+    expect(missing).toEqual([]);
+  });
+
+  test("the Essays window shows the Essays intro from PR 36", () => {
+    expect(findFSItem("essays")?.contentPath).toBe("essays.md");
+    expect(read("essays.md")).toContain("\nLonger pieces on capital formation and investor partnerships.\n");
+  });
+
+  test("the Essays window links every essay on the site", () => {
+    const slugs = readdirSync(path.join(contentDir, "essays"))
+      .filter((f) => f.endsWith(".md"))
+      .map((f) => f.replace(/\.md$/, ""));
+    expect(slugs.length).toBeGreaterThan(0);
+    for (const slug of slugs) expect(read("essays.md")).toContain(`](/writing/${slug})`);
+  });
+
+  test("the Essays window lists the essays in the Writing page's own words", () => {
+    // The Writing page's list sits between its "## Essays" heading and the LinkedIn line.
+    const writing = read("writing.md").split("## Essays\n")[1]?.split("Shorter observations")[0]?.trim() ?? "";
+    expect(writing).toContain("](/writing/");
+    expect(read("essays.md")).toContain(writing);
+    expect(read("essays.md")).toContain("Shorter observations are on [LinkedIn](https://www.linkedin.com/in/mrmckenzie/).");
   });
 });

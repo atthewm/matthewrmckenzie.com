@@ -1,5 +1,21 @@
 # Session log
 
+## 2026-12-01, font build on PR 42
+
+The hosted build failed in the Google Fonts loader. Both layouts now use the exact WOFF2 files already served by the site. The font faces keep their weights, character ranges, swap behavior and fallback metrics. The local build passed with Google Fonts disabled and all 15 files matched production byte for byte.
+
+## 2026-11-30, Claude, Opus 5.5, the Essays window (open item O16)
+
+Matthew answered "proceed" on November 30 to the question about removing PR 169's change from the EB5Status city guides. That answer is about EB5Status; it approves no change here. The orchestrator's brief for this pass asked for one PR on this site that waits for him: make the Essays window show the approved Essays intro from PR 36 and the essays the site already has, with copy already on main.
+
+Checked first: PR 36 (merged November 30, merge commit `5051429`) changed `src/content/essays.md` to "Longer pieces on capital formation and investor partnerships.", and that line is on main. The window drew nothing because the `essays` item had no `contentPath`, so the home page never loaded the file into the windows' content.
+
+Tests first: four tests in `src/data/fs.test.ts` (every document has a content file; the Essays item reads essays.md and the intro is there; every file in `src/content/essays` is linked; the list matches the Writing page word for word). All four failed on main `0a14028` and pass on the branch. The fix is one `contentPath` and the list in `essays.md`, copied from `src/content/writing.md`.
+
+Local production builds of main and the branch, visited in headless Chromium at 382x618, 669x902, 951x620, 390x844 and 1440x900 in light and dark: main shows "No content found" in all 10 views; the branch shows the intro and both essay links in all 10, with 0 sideways scroll and 0 page errors. Each essay link opens its page (200) at 390x844 and 1440x900. Screenshots: `~/screenshots/approvals-nov-29/matthewrmckenzie/pr-42/`.
+
+Not changed: how a phone visit returns from an essay. Back lands on the launcher, not the Essays window, the same as every link from a window since phone visits start on the home screen.
+
 ## 2026-11-30, Claude, Fable 5.2, merge of the approved design PRs
 
 Matthew approved the gallery at `~/screenshots/approvals-nov-29/index.html` on November 30, about 01:25 UTC, with "All. Proceed". For this site that is PR 36, PR 33, PR 39 and PR 40. PR 23 (replaced by PR 33) and PR 15 (never merge) were left open and untouched.

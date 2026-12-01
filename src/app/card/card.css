@@ -21,7 +21,7 @@
   --c-gold-2: #f0dda0;
   --c-gold-tint: rgba(217, 190, 107, 0.14);
 
-  --c-serif: var(--font-marcellus), "Cormorant Garamond", Georgia, serif;
+  --c-serif: var(--font-display), "Cormorant Garamond", Georgia, serif;
   --c-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
   --c-mono: ui-monospace, "SF Mono", Menlo, monospace;
 

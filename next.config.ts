@@ -50,6 +50,12 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/fonts/:file.woff2",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
         source: "/icons/:path*",
         headers: [
           { key: "Cache-Control", value: "public, max-age=31536000, immutable" },

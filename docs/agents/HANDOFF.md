@@ -4,6 +4,16 @@ GitHub Actions minutes reset on December 1, 2026: on or after that date, turn ev
 
 The line above is the first thing to do on or after December 1, 2026. This repo paused no workflow and no schedule; the steps are under "Next step, on or after December 1, 2026" below.
 
+## Dec 1, font build fix on PR 42
+
+The root and contact card layouts use the production copies of Inter, Marcellus and Space Mono from `public/fonts/`. The four Latin preload links in the root layout match the files in `src/styles/fonts.css`. Each filename includes its content hash for immutable caching. The local production build passed with Google Fonts disabled. [PR 42 and hosted checks](https://github.com/atthewm/matthewrmckenzie.com/pull/42/checks)
+
+## Nov 30, the Essays window (PR 42), waits for Matthew
+
+* [PR 42](https://github.com/atthewm/matthewrmckenzie.com/pull/42) fixes open item O16: the Essays window (`/?open=essays`) said "No content found for Essays" because the `essays` item in `src/data/fs.ts` had no content file. It now reads `src/content/essays.md`: the intro line from PR 36, the two essays with the same titles, links and summaries as the Writing page, and the Writing page's LinkedIn line.
+* No new words. The one sentence dropped is "New essays are in the works. In the meantime, shorter observations are on LinkedIn", which no longer fits once the window lists two essays; the Writing page's line "Shorter observations are on LinkedIn." takes its place.
+* It changes how the window looks, so it stays open for Matthew with before-and-after screenshots in the gallery. The checks result is in the PR.
+
 ## Nov 30 merges, where it ended (November 30, 2026)
 
 Bottom line: the four design PRs Matthew approved from the gallery are merged and live, production was checked as a visitor at the five review sizes, and nothing is broken. His words, November 30, 2026, about 01:25 UTC: "All. Proceed". PR 23 and PR 15 stay open and untouched.
