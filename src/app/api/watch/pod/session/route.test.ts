@@ -78,3 +78,84 @@ describe("Eight Sleep watch sign-in", () => {
     expect(await response.text()).not.toContain("private upstream details");
   });
 });
+
+const powerBody = JSON.stringify({ ...fixture, readPower: true });
+function loginResponse(userId = "my-side") {
+  return Response.json({ access_token: randomBytes(32).toString("hex"), userId, expires_in: 3600 });
+}
+
+describe("read-only Pod power", () => {
+  test.each(["off", "smart", "smart:bedtime", "smart:initial", "smart:final", "on", "manual", "timeBased"])(
+    "returns only the confirmed boolean for %s", async mode => {
+      const vendor = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(loginResponse()).mockResolvedValueOnce(Response.json({
+        currentState: { type: mode }, currentLevel: 35, privateVendorData: true,
+      }));
+      const response = await POST(post(powerBody));
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ power: mode !== "off" });
+      expect(response.headers.get("cache-control")).toContain("no-store");
+      expect(vendor.mock.calls.map(([url]) => url)).toEqual([
+        "https://auth-api.8slp.net/v1/tokens", "https://app-api.8slp.net/v1/users/my-side/temperature",
+      ]);
+      const [, init] = vendor.mock.calls[1];
+      expect(init).toMatchObject({ method: "GET", redirect: "error", cache: "no-store" });
+      expect(new Headers(init?.headers).get("Authorization")?.startsWith("Bearer ")).toBe(true);
+      expect(init?.body).toBeUndefined();
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
+    });
+
+  test("rejects bad pairing, bad account credentials and exhausted quota before any mattress read", async () => {
+    const vendor = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response(null, { status: 401 }));
+    expect((await POST(post(powerBody, ""))).status).toBe(403);
+    take.mockReturnValueOnce({ allowed: false });
+    expect((await POST(post(powerBody))).status).toBe(429);
+    expect(vendor).not.toHaveBeenCalled();
+    expect((await POST(post(powerBody))).status).toBe(401);
+    expect(vendor).toHaveBeenCalledTimes(1);
+  });
+
+  test("refuses write fields and caller-controlled URLs or user IDs", async () => {
+    const vendor = vi.spyOn(globalThis, "fetch");
+    for (const fields of [{ power: true }, { action: "off" }, { url: "https://example.test" }, { userId: "other" }]) {
+      expect((await POST(post(JSON.stringify({ ...fixture, readPower: true, ...fields })))).status).toBe(400);
+    }
+    expect((await POST(post(JSON.stringify({ ...fixture, readPower: "true" })))).status).toBe(400);
+    expect(vendor).not.toHaveBeenCalled();
+    vendor.mockResolvedValueOnce(loginResponse("../other"));
+    expect((await POST(post(powerBody))).status).toBe(502);
+    expect(vendor).toHaveBeenCalledTimes(1);
+  });
+
+  test("explicit false preserves the original login response without reading power", async () => {
+    const vendor = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(loginResponse());
+    const result = await POST(post(JSON.stringify({ ...fixture, readPower: false })));
+    expect(result.status).toBe(200);
+    expect(Object.keys(await result.json()).sort()).toEqual(["access_token", "expires_in", "userId"]);
+    expect(vendor).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([[401, 502], [403, 502], [500, 502], [429, 429]])("isolates vendor status %s", async (upstream, expected) => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(loginResponse()).mockResolvedValueOnce(new Response("private details", { status: upstream }));
+    const result = await POST(post(powerBody));
+    expect(result.status).toBe(expected);
+    expect(await result.text()).not.toContain("private details");
+  });
+
+  test.each(["not JSON", "{}", '{"currentState":{"type":"smart:unknown"}}'])("does not infer power from an unrecognized response", async payload => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(loginResponse()).mockResolvedValueOnce(new Response(payload));
+    const result = await POST(post(powerBody));
+    expect(result.status).toBe(502);
+    expect(await result.json()).toEqual({ error: "Power unavailable" });
+  });
+
+  test("returns a bounded timeout and distinguishes it from transport failure", async () => {
+    const aborted = AbortSignal.abort(new DOMException("timeout", "TimeoutError"));
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValueOnce(aborted);
+    const vendor = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(loginResponse()).mockRejectedValueOnce(aborted.reason);
+    const result = await POST(post(powerBody));
+    expect(result.status).toBe(504);
+    expect(timeout).toHaveBeenCalledWith(8000);
+    vendor.mockResolvedValueOnce(loginResponse()).mockRejectedValueOnce(new Error("internal transport error"));
+    expect((await POST(post(powerBody))).status).toBe(502);
+  });
+});

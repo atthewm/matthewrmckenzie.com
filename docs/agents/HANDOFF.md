@@ -10,7 +10,7 @@ The watch can request sleep efficiency at `GET /api/watch/whoop/sleep-efficiency
 
 ## Dec 4, Pod Remote sign-in
 
-The Apple Watch app uses `POST /api/watch/pod/session` to exchange its Eight Sleep login for a short-lived vendor session. Configure the paired watch verifier in `POD_WATCH_PAIRING_SHA256`. The endpoint authenticates the watch before it reads the login. The watch contacts Eight Sleep directly to check or change mattress power. It has no need for an active phone connection after setup.
+The Apple Watch app uses `POST /api/watch/pod/session` to exchange its Eight Sleep login for a short-lived vendor session. Configure the paired watch verifier in `POD_WATCH_PAIRING_SHA256`. The endpoint authenticates the watch before it reads the login. The watch normally contacts Eight Sleep directly for power. With an explicit `readPower: true` request the website can check the current power status for the user Eight Sleep authenticated. The reply contains one boolean. Power changes always go from the watch to Eight Sleep. It has no need for an active phone connection after setup.
 
 ## December 4, WHOOP watch feed
 
