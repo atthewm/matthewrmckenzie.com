@@ -32,6 +32,7 @@ Use Vercel project environment settings for deployment and an ignored .env.local
 
 * Vercel production has the app and site settings ANTHROPIC_API_KEY, CRON_SECRET, NEXT_PUBLIC_BASE_URL, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, OWNER_COOKIE_SECRET, OWNER_MOBILE_E164, SITE_LOCK_ADMIN_USER, SITE_LOCK_ADMIN_PASSWORD, SITE_LOCK_COOKIE_VALUE, NOTION_SYNC_SECRET and NOTION_TOKEN.
 * Vercel production has WHOOP_CLIENT_ID, WHOOP_CLIENT_SECRET, WHOOP_ENCRYPTION_KEY, WHOOP_REDIRECT_URI, KV_REST_API_URL, KV_REST_API_TOKEN, KV_REST_API_READ_ONLY_TOKEN, KV_URL and REDIS_URL. These support the optional WHOOP and storage integrations.
+* The private Eight Sleep watch sign-in route uses POD_WATCH_PAIRING_SHA256. The watch sends its Eight Sleep login for each new vendor session.
 * Optional site and Notion overrides in code are NEXT_PUBLIC_SITE_URL, NEXT_PUBLIC_NOTION_RECIPES_URL, NOTION_DB_BOOKS, NOTION_DB_FILMS, NOTION_DB_MEAL_ENTRIES, NOTION_DB_MOVING, NOTION_DB_NUTRITION, NOTION_DB_PEOPLE, NOTION_DB_RECIPES and NOTION_DB_TV. Guest gate variables are SITE_LOCK_GUEST_USER and SITE_LOCK_GUEST_PASSWORD. Configure optional overrides locally or in Vercel for the feature.
 * The media upload script uses R2_S3_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET and optional R2_BACKGROUNDS_PREFIX in its local environment. NEXT_PUBLIC_BACKGROUNDS_BASE_URL selects the public media origin when configured at build time. Vercel supplies VERCEL_ENV and VERCEL_URL. Node supplies NODE_ENV.
 

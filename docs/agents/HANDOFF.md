@@ -4,6 +4,10 @@ GitHub Actions minutes reset on December 1, 2026: on or after that date, turn ev
 
 The line above is the first thing to do on or after December 1, 2026. This repo paused no workflow and no schedule; the steps are under "Next step, on or after December 1, 2026" below.
 
+## Dec 4, Pod Remote sign-in
+
+The Apple Watch app uses `POST /api/watch/pod/session` to exchange its Eight Sleep login for a short-lived vendor session. Configure the paired watch verifier in `POD_WATCH_PAIRING_SHA256`. The endpoint authenticates the watch before it reads the login. The watch contacts Eight Sleep directly to check or change mattress power. It has no need for an active phone connection after setup.
+
 ## December 4, WHOOP watch feed
 
 The local branch `codex/watch-whoop-v2-feed` fixes the missing sleep and recovery scores in the watch feed. It uses WHOOP's v2 relationships for the latest physiological cycle and starts a fresh hourly cache. The existing public field allowlist still applies. The change is ready for review and has not been published.

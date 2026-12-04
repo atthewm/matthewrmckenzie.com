@@ -1,5 +1,9 @@
 # Session log
 
+## 2026-12-04, paired Apple Watch sign-in
+
+Added the owner’s Eight Sleep sign-in endpoint using the pinned account SDK. The route checks watch pairing before reading credentials, caps body size and request frequency, and sends the short-lived vendor session in a private response. Route tests exercise authentication, rate limits, payload size and upstream failures.
+
 ## 2026-12-04, WHOOP watch feed
 
 Prepared a local repair for missing sleep performance and recovery. WHOOP v2 returned scored records for both relationships on the same cycle. The tests cover a later nap, pending scores, zero recovery, cache migration and disconnect, and the existing dashboard response. All 421 tests passed. The production-style build checked 40 indexable pages, 70 public files, 88 rendered files and the permanent media redirect. The local branch awaits review.
