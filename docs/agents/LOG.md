@@ -1,5 +1,9 @@
 # Session log
 
+## 2026-12-04, WHOOP watch feed
+
+Prepared a local repair for missing sleep performance and recovery. WHOOP v2 returned scored records for both relationships on the same cycle. The tests cover a later nap, pending scores, zero recovery, cache migration and disconnect, and the existing dashboard response. All 421 tests passed. The production-style build checked 40 indexable pages, 70 public files, 88 rendered files and the permanent media redirect. The local branch awaits review.
+
 ## 2026-12-01, font build on PR 42
 
 The hosted build failed in the Google Fonts loader. Both layouts now use the exact WOFF2 files already served by the site. The font faces keep their weights, character ranges, swap behavior and fallback metrics. The local build passed with Google Fonts disabled and all 15 files matched production byte for byte.

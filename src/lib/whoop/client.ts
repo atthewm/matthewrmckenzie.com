@@ -10,7 +10,7 @@ import { getValidAccessToken } from "./tokens";
 import { kvGet, kvSet } from "./kv";
 
 // ---------------------------------------------------------------------------
-// Response types (based on official WHOOP API v1 schemas)
+// Response types (official WHOOP Developer API)
 // ---------------------------------------------------------------------------
 
 export interface WhoopProfile {
@@ -55,7 +55,7 @@ export interface WhoopRecoveryScore {
 
 export interface WhoopRecovery {
   cycle_id: number;
-  sleep_id: number;
+  sleep_id: string;
   user_id: number;
   score_state: "SCORED" | "PENDING_SCORE" | "UNSCORABLE";
   score?: WhoopRecoveryScore;
@@ -85,7 +85,7 @@ export interface WhoopSleepScore {
 }
 
 export interface WhoopSleep {
-  id: number;
+  id: string;
   user_id: number;
   start: string;
   end: string;
@@ -211,7 +211,9 @@ async function whoopFetch<T>(
 // Fetch all dashboard data
 // ---------------------------------------------------------------------------
 
-const CACHE_KEY = "whoop:dashboard_cache";
+// Do not reuse a v1 response that cached missing sleep and recovery scores.
+const LEGACY_CACHE_KEY = "whoop:dashboard_cache";
+const CACHE_KEY = `${LEGACY_CACHE_KEY}:v2`;
 
 export async function fetchDashboardData(): Promise<WhoopDataResponse> {
   const accessToken = await getValidAccessToken();
@@ -235,17 +237,12 @@ export async function fetchDashboardData(): Promise<WhoopDataResponse> {
   }
 
   // Fetch all data in parallel
-  const [profile, bodyMeasurement, cyclesResponse, sleepResponse, workoutsResponse] =
+  const [profile, bodyMeasurement, cyclesResponse, workoutsResponse] =
     await Promise.all([
       whoopFetch<WhoopProfile>(WHOOP_ENDPOINTS.profile, accessToken),
       whoopFetch<WhoopBodyMeasurement>(WHOOP_ENDPOINTS.bodyMeasurement, accessToken),
       whoopFetch<PaginatedResponse<WhoopCycle>>(
         WHOOP_ENDPOINTS.cycles,
-        accessToken,
-        { limit: "1" },
-      ),
-      whoopFetch<PaginatedResponse<WhoopSleep>>(
-        WHOOP_ENDPOINTS.sleep,
         accessToken,
         { limit: "1" },
       ),
@@ -256,26 +253,24 @@ export async function fetchDashboardData(): Promise<WhoopDataResponse> {
       ),
     ]);
 
-  // Get recovery from latest cycle
-  let latestRecovery: WhoopRecovery | null = null;
+  // Fetch the main sleep for this cycle. A nap can be the newest item in
+  // the sleep collection, and the previous cycle can already have a score.
   const latestCycle = cyclesResponse?.records?.[0] ?? null;
-  if (latestCycle?.id) {
-    latestRecovery = await whoopFetch<WhoopRecovery>(
-      WHOOP_ENDPOINTS.cycleRecovery(String(latestCycle.id)),
-      accessToken,
-    );
-  }
-
-  const latestSleep = sleepResponse?.records?.find((s) => !s.nap) ?? null;
+  const [sleep, recovery] = latestCycle
+    ? await Promise.all([
+        whoopFetch<WhoopSleep>(WHOOP_ENDPOINTS.cycleSleep(latestCycle.id), accessToken),
+        whoopFetch<WhoopRecovery>(WHOOP_ENDPOINTS.cycleRecovery(latestCycle.id), accessToken),
+      ])
+    : [null, null];
 
   const dashboardData: WhoopDashboardData = {
     connected: true,
     lastSynced: new Date().toISOString(),
     profile,
     bodyMeasurement,
-    latestRecovery,
+    latestRecovery: recovery?.score_state === "SCORED" ? recovery : null,
     latestCycle,
-    latestSleep,
+    latestSleep: sleep?.score_state === "SCORED" && !sleep.nap ? sleep : null,
     recentWorkouts: workoutsResponse?.records ?? [],
   };
 
@@ -295,7 +290,7 @@ export async function fetchDashboardData(): Promise<WhoopDataResponse> {
 export async function clearDashboardCache(): Promise<void> {
   try {
     const { kvDel } = await import("./kv");
-    await kvDel(CACHE_KEY);
+    await kvDel(CACHE_KEY, LEGACY_CACHE_KEY);
   } catch {
     // Non-fatal
   }

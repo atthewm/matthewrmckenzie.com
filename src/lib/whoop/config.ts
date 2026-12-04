@@ -24,9 +24,9 @@ export const WHOOP_SCOPES = [
 export const WHOOP_ENDPOINTS = {
   profile: "/v1/user/profile/basic",
   bodyMeasurement: "/v1/user/body_measurement",
-  cycles: "/v1/cycle",
-  cycleRecovery: (cycleId: string) => `/v1/cycle/${cycleId}/recovery`,
-  sleep: "/v1/activity/sleep",
+  cycles: "/v2/cycle",
+  cycleRecovery: (cycleId: number) => `/v2/cycle/${cycleId}/recovery`,
+  cycleSleep: (cycleId: number) => `/v2/cycle/${cycleId}/sleep`,
   workout: "/v1/activity/workout",
 } as const;
 
