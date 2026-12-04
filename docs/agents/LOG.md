@@ -1,5 +1,9 @@
 # Session log
 
+## 2026-12-04, read-only Pod status fallback
+
+Added an optional power check to the paired watch sign-in route. An explicit request reads only the authenticated user’s temperature-system power state. The response contains one boolean. The GET has an eight-second timeout. The ordinary sign-in response and direct watch controls keep the existing behavior. Covered known modes, pairing, owner sign-in, timeout, upstream errors and attempts to change the target.
+
 ## 2026-12-04, paired-watch sleep efficiency
 
 Added the private, read-only WHOOP sleep-efficiency route. Pod sign-in and WHOOP reads use one timing-safe pairing check. Authorization failures return before any account lookup. The tests check the exact private projection, shared-cache reuse, disconnected accounts, absent scores and both percentage bounds.
