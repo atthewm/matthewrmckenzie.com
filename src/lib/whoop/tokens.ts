@@ -85,12 +85,9 @@ export async function clearTokens(): Promise<void> {
 
 /**
  * Get a valid access token, refreshing if needed.
- * Returns null if not connected or refresh fails.
+ * Returns null if the stored grant cannot be refreshed.
  */
-export async function getValidAccessToken(): Promise<string | null> {
-  const tokens = await getTokens();
-  if (!tokens) return null;
-
+export async function getValidAccessToken(tokens: TokenSet): Promise<string | null> {
   const now = Math.floor(Date.now() / 1000);
   const needsRefresh = tokens.expiresAt - now < TOKEN_REFRESH_BUFFER_SECONDS;
 

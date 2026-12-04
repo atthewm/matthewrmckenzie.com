@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { watchPairingFailure, watchReply as reply } from "@/lib/watch-pairing";
 import { EightSleep, EightSleepError } from "eightsleep-client";
 import { createWindowLimiter } from "@/lib/request-guard";
 import { kvIncr } from "@/lib/whoop/kv";
@@ -10,10 +10,6 @@ export const fetchCache = "force-no-store";
 const MAX_BODY_BYTES = 4096;
 const ATTEMPTS_PER_MINUTE = 8;
 const limit = createWindowLimiter({ limit: ATTEMPTS_PER_MINUTE, windowMs: 60_000, maxTracked: 1 });
-
-function reply(status: number, data: Record<string, unknown>, extra: Record<string, string> = {}) {
-  return Response.json(data, { status, headers: { "Cache-Control": "private, no-store", Vary: "Authorization", ...extra } });
-}
 
 // Older watchOS builds may send a body without Content-Length. Count the actual bytes as well.
 async function readLogin(request: Request): Promise<{ email: string; password: string } | Response> {
@@ -45,12 +41,8 @@ async function readLogin(request: Request): Promise<{ email: string; password: s
 }
 
 export async function POST(request: Request): Promise<Response> {
-  const configured = process.env.POD_WATCH_PAIRING_SHA256;
-  if (!configured || !/^[a-f0-9]{64}$/.test(configured)) return reply(503, { error: "Sign-in unavailable" });
-  const bearer = /^Bearer ([a-f0-9]{64})$/.exec(request.headers.get("authorization") || "");
-  if (!bearer || !timingSafeEqual(createHash("sha256").update(bearer[1], "utf8").digest(), Buffer.from(configured, "hex"))) {
-    return reply(403, { error: "Watch pairing required" });
-  }
+  const failure = watchPairingFailure(request);
+  if (failure) return failure;
 
   // The single paired watch shares a budget across accounts, IPs and serverless instances.
   const retry = () => reply(429, { error: "Try again later" }, { "Retry-After": "60" });
