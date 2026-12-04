@@ -4,6 +4,12 @@ GitHub Actions minutes reset on December 1, 2026: on or after that date, turn ev
 
 The line above is the first thing to do on or after December 1, 2026. This repo paused no workflow and no schedule; the steps are under "Next step, on or after December 1, 2026" below.
 
+## December 4, WHOOP watch feed
+
+The local branch `codex/watch-whoop-v2-feed` fixes the missing sleep and recovery scores in the watch feed. It uses WHOOP's v2 relationships for the latest physiological cycle and starts a fresh hourly cache. The existing public field allowlist still applies. The change is ready for review and has not been published.
+
+On Node 22.23.5, 421 tests passed, TypeScript passed and ESLint reported five existing warnings. The production-style build and the metadata, public build and media redirect checks passed. The test checkout reused the existing dependency tree for the exact lockfile. Review and production rollout are pending.
+
 ## Dec 1, font build fix on PR 42
 
 The root and contact card layouts use the production copies of Inter, Marcellus and Space Mono from `public/fonts/`. The four Latin preload links in the root layout match the files in `src/styles/fonts.css`. Each filename includes its content hash for immutable caching. The local production build passed with Google Fonts disabled. [PR 42 and hosted checks](https://github.com/atthewm/matthewrmckenzie.com/pull/42/checks)
