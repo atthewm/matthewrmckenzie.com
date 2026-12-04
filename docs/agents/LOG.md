@@ -1,5 +1,9 @@
 # Session log
 
+## 2026-12-04, paired-watch sleep efficiency
+
+Added the private, read-only WHOOP sleep-efficiency route. Pod sign-in and WHOOP reads use one timing-safe pairing check. Authorization failures return before any account lookup. The tests check the exact private projection, shared-cache reuse, disconnected accounts, absent scores and both percentage bounds.
+
 ## 2026-12-04, paired Apple Watch sign-in
 
 Added the owner’s Eight Sleep sign-in endpoint using the pinned account SDK. The route checks watch pairing before reading credentials, caps body size and request frequency, and sends the short-lived vendor session in a private response. Route tests exercise authentication, rate limits, payload size and upstream failures.

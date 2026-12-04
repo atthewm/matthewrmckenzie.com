@@ -3,7 +3,8 @@ import { fetchDashboardData, clearDashboardCache } from "./client";
 import { toPublicWhoop } from "./public";
 import { records } from "@/test/session-kv";
 
-vi.mock("./tokens", () => ({ getValidAccessToken: () => Promise.resolve("test-only") }));
+const { account, validToken } = vi.hoisted(() => ({ account: vi.fn(), validToken: vi.fn() }));
+vi.mock("./tokens", () => ({ getTokens: account, getValidAccessToken: validToken }));
 vi.mock("./kv", async () => {
   const store = await import("@/test/session-kv");
   return { ...store, kvGet: async (key: string) => store.records.get(key) ?? null };
@@ -34,7 +35,11 @@ function upstream(sleep: unknown, recoveryForCycle: unknown) {
   return fetchMock;
 }
 
-beforeEach(() => records.clear());
+beforeEach(() => {
+  records.clear();
+  account.mockReset().mockResolvedValue({ accessToken: "test-only", refreshToken: "test-only", expiresAt: 0 });
+  validToken.mockReset().mockResolvedValue("test-only");
+});
 afterEach(() => vi.unstubAllGlobals());
 
 test("uses current-cycle scores even after a nap, with a fresh cache namespace", async () => {
@@ -52,6 +57,10 @@ test("uses current-cycle scores even after a nap, with a fresh cache namespace",
   const calls = fetchMock.mock.calls.length;
   expect(await fetchDashboardData()).toEqual(result);
   expect(fetchMock).toHaveBeenCalledTimes(calls);
+  expect(validToken).toHaveBeenCalledTimes(1);
+  account.mockResolvedValueOnce(null);
+  expect(await fetchDashboardData()).toEqual({ connected: false });
+  expect(validToken).toHaveBeenCalledTimes(1);
   await clearDashboardCache();
   expect(records.size).toBe(0);
 });

@@ -6,7 +6,7 @@
 // ============================================================================
 
 import { WHOOP_API_BASE, WHOOP_ENDPOINTS, CACHE_TTL } from "./config";
-import { getValidAccessToken } from "./tokens";
+import { getTokens, getValidAccessToken } from "./tokens";
 import { kvGet, kvSet } from "./kv";
 
 // ---------------------------------------------------------------------------
@@ -216,8 +216,8 @@ const LEGACY_CACHE_KEY = "whoop:dashboard_cache";
 const CACHE_KEY = `${LEGACY_CACHE_KEY}:v2`;
 
 export async function fetchDashboardData(): Promise<WhoopDataResponse> {
-  const accessToken = await getValidAccessToken();
-  if (!accessToken) {
+  const tokens = await getTokens();
+  if (!tokens) {
     return { connected: false };
   }
 
@@ -235,6 +235,10 @@ export async function fetchDashboardData(): Promise<WhoopDataResponse> {
   } catch {
     // Cache miss or parse error, fetch fresh
   }
+
+  // Cached readings need a connected account but no upstream token refresh.
+  const accessToken = await getValidAccessToken(tokens);
+  if (!accessToken) return { connected: false };
 
   // Fetch all data in parallel
   const [profile, bodyMeasurement, cyclesResponse, workoutsResponse] =
