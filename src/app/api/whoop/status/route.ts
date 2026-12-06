@@ -6,6 +6,7 @@
 // ============================================================================
 
 import { NextResponse } from "next/server";
+import { NO_STORE } from "@/lib/owner";
 import { isConnected } from "@/lib/whoop/tokens";
 
 export const dynamic = "force-dynamic";
@@ -13,8 +14,8 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     const connected = await isConnected();
-    return NextResponse.json({ connected });
+    return NextResponse.json({ connected }, { headers: NO_STORE });
   } catch {
-    return NextResponse.json({ connected: false });
+    return NextResponse.json({ error: "WHOOP status is unavailable" }, { status: 503, headers: NO_STORE });
   }
 }

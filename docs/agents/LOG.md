@@ -1,5 +1,9 @@
 # Session log
 
+## 2026-12-05, WHOOP authorization renewal
+
+Production returned disconnected on the shared feed. The saved access and refresh keys were absent. Added hourly renewal on the existing Vercel project, serialized token rotation, separated temporary failures from disconnects, and updated the remaining data calls to WHOOP v2. The protected refresh route, reconnect, token rotation and public Watch contract have regression coverage.
+
 ## 2026-12-04, read-only Pod status fallback
 
 Added an optional power check to the paired watch sign-in route. An explicit request reads only the authenticated user’s temperature-system power state. The response contains one boolean. The GET has an eight-second timeout. The ordinary sign-in response and direct watch controls keep the existing behavior. Covered known modes, pairing, owner sign-in, timeout, upstream errors and attempts to change the target.

@@ -7,7 +7,6 @@
 
 import { NextResponse } from "next/server";
 import { clearTokens } from "@/lib/whoop/tokens";
-import { clearDashboardCache } from "@/lib/whoop/client";
 import { isOwnerRequest, NO_STORE } from "@/lib/owner";
 
 export async function POST(request: Request) {
@@ -15,7 +14,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403, headers: NO_STORE });
   }
   try {
-    await Promise.all([clearTokens(), clearDashboardCache()]);
+    await clearTokens();
 
     return NextResponse.json({ success: true });
   } catch (error) {

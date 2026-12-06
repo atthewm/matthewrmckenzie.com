@@ -7,7 +7,7 @@
 
 import { WHOOP_API_BASE, WHOOP_ENDPOINTS, CACHE_TTL } from "./config";
 import { getTokens, getValidAccessToken } from "./tokens";
-import { kvGet, kvSet } from "./kv";
+import { kvCommand } from "./kv";
 
 // ---------------------------------------------------------------------------
 // Response types (official WHOOP Developer API)
@@ -100,7 +100,7 @@ export interface WhoopWorkoutScore {
   max_heart_rate: number;
   kilojoule: number;
   percent_recorded: number;
-  zone_duration?: {
+  zone_durations?: {
     zone_zero_milli?: number;
     zone_one_milli?: number;
     zone_two_milli?: number;
@@ -111,7 +111,7 @@ export interface WhoopWorkoutScore {
 }
 
 export interface WhoopWorkout {
-  id: number;
+  id: string;
   user_id: number;
   start: string;
   end: string;
@@ -150,8 +150,13 @@ export type WhoopDataResponse = WhoopDashboardData | WhoopDisconnected;
 // API fetch helper with retry
 // ---------------------------------------------------------------------------
 
-const MAX_RETRIES = 2;
-const RETRY_DELAY_MS = 1000;
+const MAX_RETRY_DELAY_MS = 2000;
+
+class WhoopHttpError extends Error {
+  constructor(readonly status: number) {
+    super(`WHOOP API returned HTTP ${status}`);
+  }
+}
 
 async function whoopFetch<T>(
   endpoint: string,
@@ -159,87 +164,91 @@ async function whoopFetch<T>(
   params?: Record<string, string>,
 ): Promise<T | null> {
   const url = new URL(`${WHOOP_API_BASE}${endpoint}`);
-  if (params) {
-    for (const [k, v] of Object.entries(params)) {
-      url.searchParams.set(k, v);
+  url.search = new URLSearchParams(params).toString();
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url.toString(), {
+      headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    // Individual resources can be absent. Collections instead return empty records.
+    if (res.status === 404 && !params) return null;
+    if (res.ok) {
+      const item = await res.json();
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        throw new Error("WHOOP returned an invalid response");
+      }
+      return item as T;
     }
-  }
-
-  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-    try {
-      const res = await fetch(url.toString(), {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          Accept: "application/json",
-        },
-        cache: "no-store",
-      });
-
-      if (res.status === 429) {
-        // Rate limited; back off
-        const retryAfter = res.headers.get("Retry-After");
-        const waitMs = retryAfter
-          ? parseInt(retryAfter, 10) * 1000
-          : RETRY_DELAY_MS * Math.pow(2, attempt);
-        await new Promise((r) => setTimeout(r, waitMs));
-        continue;
-      }
-
-      if (res.status === 404) {
-        // Resource not found (e.g. no recovery for current cycle)
-        return null;
-      }
-
-      if (!res.ok) {
-        return null;
-      }
-
-      return (await res.json()) as T;
-    } catch {
-      if (attempt < MAX_RETRIES) {
-        await new Promise((r) => setTimeout(r, RETRY_DELAY_MS * Math.pow(2, attempt)));
-        continue;
-      }
-      return null;
+    // Retry a brief rate limit or server error once. Leave longer waits to the next request.
+    const retryAfter = res.headers.get("Retry-After");
+    const delay = retryAfter === null ? 1000 : Number(retryAfter) * 1000;
+    if (attempt > 0 || (res.status !== 429 && res.status < 500) ||
+        !Number.isFinite(delay) || delay < 0 || delay > MAX_RETRY_DELAY_MS) {
+      throw new WhoopHttpError(res.status);
     }
+    await new Promise((resolve) => setTimeout(resolve, delay));
   }
+}
 
+// Read or replace the snapshot only while this connection still owns it. A callback,
+// disconnect or rejected grant clears the same key atomically in the token store.
+const CACHE_FOR_GRANT = `
+  if redis.call('GET', KEYS[1]) ~= 'true' or
+     (redis.call('GET', KEYS[2]) or 'legacy') ~= ARGV[1] then return -1 end
+  if #ARGV == 1 then return redis.call('GET', KEYS[3]) end
+  return redis.call('SET', KEYS[3], ARGV[2], 'EX', ARGV[3])
+`;
+
+async function dashboardCache(generation: string, data?: WhoopDashboardData): Promise<WhoopDashboardData | null> {
+  const args = data ? [JSON.stringify({ generation, data }), CACHE_TTL] : [];
+  const result = await kvCommand("EVAL", CACHE_FOR_GRANT, 3,
+    "whoop:connected", "whoop:grant_generation", "whoop:dashboard_cache:v3", generation, ...args);
+  if (result === -1) throw new Error("WHOOP connection changed during the request");
+  if (data) {
+    if (result !== "OK") throw new Error("WHOOP snapshot write was not acknowledged");
+    return null;
+  }
+  if (typeof result !== "string") return null;
+  try {
+    const cached = JSON.parse(result);
+    const age = (Date.now() - Date.parse(cached.data?.lastSynced)) / 1000;
+    if (cached.generation === generation && cached.data?.connected === true && age >= 0 && age < CACHE_TTL) {
+      return cached.data as WhoopDashboardData;
+    }
+  } catch {
+    // Replace an unreadable snapshot on the next successful upstream read.
+  }
   return null;
 }
 
-// ---------------------------------------------------------------------------
-// Fetch all dashboard data
-// ---------------------------------------------------------------------------
-
-// Do not reuse a v1 response that cached missing sleep and recovery scores.
-const LEGACY_CACHE_KEY = "whoop:dashboard_cache";
-const CACHE_KEY = `${LEGACY_CACHE_KEY}:v2`;
-
 export async function fetchDashboardData(): Promise<WhoopDataResponse> {
   const tokens = await getTokens();
-  if (!tokens) {
-    return { connected: false };
-  }
-
-  // Check cache first
-  try {
-    const cached = await kvGet(CACHE_KEY);
-    if (cached) {
-      const parsed = JSON.parse(cached) as WhoopDashboardData;
-      // Check if cache is still fresh (within TTL)
-      const cacheAge = (Date.now() - new Date(parsed.lastSynced).getTime()) / 1000;
-      if (cacheAge < CACHE_TTL) {
-        return parsed;
-      }
-    }
-  } catch {
-    // Cache miss or parse error, fetch fresh
-  }
+  if (!tokens) return { connected: false };
+  const generation = tokens.generation ?? "legacy";
+  const cached = await dashboardCache(generation);
+  if (cached) return cached;
 
   // Cached readings need a connected account but no upstream token refresh.
   const accessToken = await getValidAccessToken(tokens);
   if (!accessToken) return { connected: false };
 
+  let dashboardData: WhoopDashboardData;
+  try {
+    dashboardData = await readDashboard(accessToken);
+  } catch (error) {
+    if (!(error instanceof WhoopHttpError) || error.status !== 401) throw error;
+    const renewed = await getValidAccessToken({ ...tokens, accessToken }, { forceRefresh: true });
+    if (!renewed) return { connected: false };
+    dashboardData = await readDashboard(renewed);
+  }
+
+  // The token can rotate during a read, but the connection must be the same.
+  await dashboardCache(generation, dashboardData);
+  return dashboardData;
+}
+
+async function readDashboard(accessToken: string): Promise<WhoopDashboardData> {
   // Fetch all data in parallel
   const [profile, bodyMeasurement, cyclesResponse, workoutsResponse] =
     await Promise.all([
@@ -259,7 +268,13 @@ export async function fetchDashboardData(): Promise<WhoopDataResponse> {
 
   // Fetch the main sleep for this cycle. A nap can be the newest item in
   // the sleep collection, and the previous cycle can already have a score.
-  const latestCycle = cyclesResponse?.records?.[0] ?? null;
+  if (!Array.isArray(cyclesResponse?.records) || !Array.isArray(workoutsResponse?.records)) {
+    throw new Error("WHOOP returned an invalid collection");
+  }
+  const latestCycle = cyclesResponse.records[0] ?? null;
+  if (latestCycle && !Number.isSafeInteger(latestCycle.id)) {
+    throw new Error("WHOOP returned an invalid cycle");
+  }
   const [sleep, recovery] = latestCycle
     ? await Promise.all([
         whoopFetch<WhoopSleep>(WHOOP_ENDPOINTS.cycleSleep(latestCycle.id), accessToken),
@@ -267,7 +282,7 @@ export async function fetchDashboardData(): Promise<WhoopDataResponse> {
       ])
     : [null, null];
 
-  const dashboardData: WhoopDashboardData = {
+  return {
     connected: true,
     lastSynced: new Date().toISOString(),
     profile,
@@ -275,27 +290,6 @@ export async function fetchDashboardData(): Promise<WhoopDataResponse> {
     latestRecovery: recovery?.score_state === "SCORED" ? recovery : null,
     latestCycle,
     latestSleep: sleep?.score_state === "SCORED" && !sleep.nap ? sleep : null,
-    recentWorkouts: workoutsResponse?.records ?? [],
+    recentWorkouts: workoutsResponse.records,
   };
-
-  // Cache the result
-  try {
-    await kvSet(CACHE_KEY, JSON.stringify(dashboardData), CACHE_TTL);
-  } catch {
-    // Cache write failure is non-fatal
-  }
-
-  return dashboardData;
-}
-
-/**
- * Clear cached dashboard data (called on disconnect).
- */
-export async function clearDashboardCache(): Promise<void> {
-  try {
-    const { kvDel } = await import("./kv");
-    await kvDel(CACHE_KEY, LEGACY_CACHE_KEY);
-  } catch {
-    // Non-fatal
-  }
 }

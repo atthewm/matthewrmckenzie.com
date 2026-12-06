@@ -37,17 +37,14 @@ export async function GET(request: Request) {
     }
     return ownerScope
       ? NextResponse.json(data, { headers: NO_STORE })
-      : NextResponse.json(toPublicWhoop(data), { headers: PUBLIC_CACHE });
-  } catch (error) {
+      : NextResponse.json(toPublicWhoop(data), { headers: data.connected ? PUBLIC_CACHE : NO_STORE });
+  } catch {
     if (params.get("view") === "day-strain") {
       return NextResponse.json({ dayStrain: null }, { status: 503, headers: NO_STORE });
     }
-    // The detail stays in the server log: it can name configuration.
-    const message = error instanceof Error ? error.message : "Unknown error";
-    console.error("WHOOP data fetch error:", message);
     return NextResponse.json(
-      { connected: false, error: "WHOOP data is unavailable" },
-      { status: 500, headers: NO_STORE },
+      { error: "WHOOP data is unavailable" },
+      { status: 503, headers: NO_STORE },
     );
   }
 }

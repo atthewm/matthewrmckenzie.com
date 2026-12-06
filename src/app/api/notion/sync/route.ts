@@ -22,7 +22,7 @@
 // ============================================================================
 
 import { NextResponse } from "next/server";
-import { safeEqual } from "@/lib/cookies";
+import { isCronRequest } from "@/lib/cron";
 import { isNotionConfigured } from "@/lib/notion/config";
 import {
   getServiceClient,
@@ -42,15 +42,7 @@ export const dynamic = "force-dynamic";
 // Incremental runs finish in seconds.
 export const maxDuration = 300;
 
-const MIN_CRON_SECRET_LENGTH = 16;
 const NO_STORE = { "Cache-Control": "private, no-store" } as const;
-
-/** Vercel's documented cron guard, in constant time, and nothing else. */
-function authorized(req: Request): boolean {
-  const secret = process.env.CRON_SECRET ?? "";
-  if (secret.length < MIN_CRON_SECRET_LENGTH) return false;
-  return safeEqual(req.headers.get("authorization") ?? "", `Bearer ${secret}`);
-}
 
 function json(body: unknown, status = 200) {
   return NextResponse.json(body, { status, headers: NO_STORE });
@@ -72,7 +64,7 @@ async function recordConfigFailure(error: string) {
 }
 
 async function handle(req: Request) {
-  if (!authorized(req)) {
+  if (!isCronRequest(req)) {
     return json({ error: "unauthorized" }, 401);
   }
 
