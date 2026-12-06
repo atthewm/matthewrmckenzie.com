@@ -16,7 +16,7 @@
 // Private: profile (name, email, user id), body measurements, heart rate
 // figures (resting, average, max, HRV), blood oxygen, skin temperature,
 // respiratory rate, sleep stages, durations and need, every WHOOP timestamp
-// (cycle, sleep and workout start and end times), every WHOOP id, sport ids
+// (cycle, sleep and workout start and end times), every WHOOP id, step counts, sport names
 // and heart rate zones.
 // ============================================================================
 
@@ -87,6 +87,7 @@ export function localDay(startIso: string, timezoneOffset?: unknown): string | n
   const start = Date.parse(startIso);
   if (Number.isNaN(start)) return null;
 
+  if (timezoneOffset === "Z") return new Date(start).toISOString().slice(0, 10);
   const match = typeof timezoneOffset === "string" ? OFFSET.exec(timezoneOffset) : null;
   if (match) {
     const minutes = (Number(match[2]) * 60 + Number(match[3])) * (match[1] === "-" ? -1 : 1);
@@ -97,7 +98,7 @@ export function localDay(startIso: string, timezoneOffset?: unknown): string | n
 }
 
 function publicWorkout(workout: WhoopWorkout, index: number): PublicWhoopWorkout | null {
-  const day = localDay(workout.start, (workout as { timezone_offset?: unknown }).timezone_offset);
+  const day = localDay(workout.start, workout.timezone_offset);
   if (!day) return null;
   const score = workout.score;
   return {

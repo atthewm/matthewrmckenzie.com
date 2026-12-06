@@ -251,7 +251,7 @@ export function ActivitySection({
           />
           <StatTile
             label="Sleep"
-            value={activity.sleepMs != null ? msToHm(activity.sleepMs) : fmtPct(activity.sleepPct)}
+            value={activity.sleepMs != null ? msToHm(activity.sleepMs) : "-"}
             sub={activity.sleepPct != null ? `${Math.round(activity.sleepPct)}% performance` : undefined}
           />
         </div>

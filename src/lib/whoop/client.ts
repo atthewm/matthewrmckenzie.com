@@ -37,9 +37,11 @@ export interface WhoopCycle {
   id: number;
   user_id: number;
   start: string;
-  end: string | null;
-  updated_at?: string;
-  timezone_offset?: string;
+  end?: string | null;
+  created_at: string;
+  updated_at: string;
+  timezone_offset: string;
+  step_count?: number | null;
   score_state: "SCORED" | "PENDING_SCORE" | "UNSCORABLE";
   score?: WhoopCycleScore;
 }
@@ -57,6 +59,8 @@ export interface WhoopRecovery {
   cycle_id: number;
   sleep_id: string;
   user_id: number;
+  created_at: string;
+  updated_at: string;
   score_state: "SCORED" | "PENDING_SCORE" | "UNSCORABLE";
   score?: WhoopRecoveryScore;
 }
@@ -86,7 +90,11 @@ export interface WhoopSleepScore {
 
 export interface WhoopSleep {
   id: string;
+  cycle_id: number;
   user_id: number;
+  created_at: string;
+  updated_at: string;
+  timezone_offset: string;
   start: string;
   end: string;
   score_state: "SCORED" | "PENDING_SCORE" | "UNSCORABLE";
@@ -100,22 +108,28 @@ export interface WhoopWorkoutScore {
   max_heart_rate: number;
   kilojoule: number;
   percent_recorded: number;
-  zone_durations?: {
-    zone_zero_milli?: number;
-    zone_one_milli?: number;
-    zone_two_milli?: number;
-    zone_three_milli?: number;
-    zone_four_milli?: number;
-    zone_five_milli?: number;
+  distance_meter?: number;
+  altitude_gain_meter?: number;
+  altitude_change_meter?: number;
+  zone_durations: {
+    zone_zero_milli: number;
+    zone_one_milli: number;
+    zone_two_milli: number;
+    zone_three_milli: number;
+    zone_four_milli: number;
+    zone_five_milli: number;
   };
 }
 
 export interface WhoopWorkout {
   id: string;
   user_id: number;
+  created_at: string;
+  updated_at: string;
+  timezone_offset: string;
   start: string;
   end: string;
-  sport_id: number;
+  sport_name: string;
   score_state: "SCORED" | "PENDING_SCORE" | "UNSCORABLE";
   score?: WhoopWorkoutScore;
 }
@@ -182,7 +196,8 @@ async function whoopFetch<T>(
     }
     // Retry a brief rate limit or server error once. Leave longer waits to the next request.
     const retryAfter = res.headers.get("Retry-After");
-    const delay = retryAfter === null ? 1000 : Number(retryAfter) * 1000;
+    const rateReset = res.status === 429 ? res.headers.get("X-RateLimit-Reset") : null;
+    const delay = Math.max(Number(retryAfter ?? rateReset ?? 1), Number(rateReset ?? 0)) * 1000;
     if (attempt > 0 || (res.status !== 429 && res.status < 500) ||
         !Number.isFinite(delay) || delay < 0 || delay > MAX_RETRY_DELAY_MS) {
       throw new WhoopHttpError(res.status);

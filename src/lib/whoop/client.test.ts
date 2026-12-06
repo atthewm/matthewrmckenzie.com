@@ -116,6 +116,14 @@ test.each([
   expect(records.size).toBe(0);
 });
 
+test("does not retry a rate-limited request before WHOOP's reset window", async () => {
+  const path = "/v2/cycle?limit=1";
+  const rateLimit = new Response(null, { status: 429, headers: { "X-RateLimit-Reset": "60" } });
+  const fetchMock = upstream(mainSleep, recovery, [[path, rateLimit]]);
+  await expect(fetchDashboardData()).rejects.toThrow("429");
+  expect(fetchMock.mock.calls.filter(([url]) => url.endsWith(path))).toHaveLength(1);
+});
+
 test("refreshes once after the data API rejects an access token", async () => {
   const get = upstream(mainSleep, recovery);
   const headers = (options: RequestInit) => new Headers(options.headers).get("authorization");

@@ -4,6 +4,8 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Heart, RefreshCw } from "lucide-react";
 import { findFSItem } from "@/data/fs";
 import { useDesktop } from "@/hooks/useDesktopStore";
+import type { WhoopSleepScore } from "@/lib/whoop/client";
+import { measuredSleepMs } from "@/lib/whoop/display";
 import { useWhoopFeed } from "@/hooks/useWhoopFeed";
 import { useOwnerSession } from "@/hooks/useOwnerSession";
 import { whoopSplits } from "@/data/whoop/splits";
@@ -42,7 +44,7 @@ interface WhoopRaw {
   latestSleep?: {
     score?: {
       sleep_performance_percentage?: number;
-      stage_summary?: { total_in_bed_time_milli?: number; total_awake_time_milli?: number };
+      stage_summary?: Partial<WhoopSleepScore["stage_summary"]>;
     };
   } | null;
   recentWorkouts?: Array<{ start?: string; end?: string; score?: { strain?: number; kilojoule?: number } }>;
@@ -52,12 +54,6 @@ function normalizeWhoop(raw: WhoopRaw): { activity: WhoopActivity; latestWorkout
   const cycle = raw.latestCycle?.score;
   const recovery = raw.latestRecovery?.score;
   const sleep = raw.latestSleep?.score;
-  const stage = sleep?.stage_summary;
-  const sleepMs =
-    stage?.total_in_bed_time_milli != null
-      ? stage.total_in_bed_time_milli - (stage.total_awake_time_milli ?? 0)
-      : null;
-
   const w0 = raw.recentWorkouts?.[0];
   const durationMs =
     w0?.start && w0?.end ? new Date(w0.end).getTime() - new Date(w0.start).getTime() : null;
@@ -69,7 +65,7 @@ function normalizeWhoop(raw: WhoopRaw): { activity: WhoopActivity; latestWorkout
       recovery: recovery?.recovery_score ?? null,
       restingHr: recovery?.resting_heart_rate ?? null,
       sleepPct: sleep?.sleep_performance_percentage ?? null,
-      sleepMs,
+      sleepMs: measuredSleepMs(sleep?.stage_summary),
     },
     latestWorkout: {
       strain: w0?.score?.strain ?? null,

@@ -17,6 +17,7 @@ import {
   whoopReferral,
   type WhoopScreenshot,
 } from "@/data/whoop/dashboard";
+import { workoutDateLabel } from "@/lib/whoop/display";
 import { useWhoopFeed } from "@/hooks/useWhoopFeed";
 import { useOwnerSession } from "@/hooks/useOwnerSession";
 
@@ -88,9 +89,10 @@ interface LiveDashboardData {
     };
   } | null;
   recentWorkouts: Array<{
-    id: number;
-    /** Full payload: when the workout began. */
+    id: string | number;
+    /** Full payload: when the workout began and the recorded local offset. */
     start?: string;
+    timezone_offset?: string;
     /** Public view: the calendar day only, YYYY-MM-DD. */
     day?: string;
     score?: {
@@ -127,15 +129,6 @@ function formatTimeAgo(isoString: string): string {
   if (hrs < 24) return `${hrs}h ago`;
   const days = Math.floor(hrs / 24);
   return `${days}d ago`;
-}
-
-/** "Nov 16" from a full timestamp (owner) or a bare YYYY-MM-DD day (public). */
-function workoutDateLabel(workout: { start?: string; day?: string }): string {
-  const format = (date: Date) => date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  if (workout.start) return format(new Date(workout.start));
-  const [year, month, day] = (workout.day ?? "").split("-").map(Number);
-  // Built from parts so the day is not shifted by the viewer's time zone.
-  return year && month && day ? format(new Date(year, month - 1, day)) : "--";
 }
 
 function metersToFeetInches(m: number): string {
