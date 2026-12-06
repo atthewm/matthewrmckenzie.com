@@ -1,5 +1,9 @@
 # Session log
 
+## 2026-12-05, WHOOP dashboard status
+
+Matthew approved the phone and desktop previews. Checked both dashboards in light and dark, temporary failure and retry, confirmed disconnect, sign-out and overlapping requests.
+
 ## 2026-12-05, WHOOP authorization renewal
 
 Production returned disconnected on the shared feed. The saved access and refresh keys were absent. Added hourly renewal on the existing Vercel project, serialized token rotation, separated temporary failures from disconnects, and updated the remaining data calls to WHOOP v2. The protected refresh route, reconnect, token rotation and public Watch contract have regression coverage.

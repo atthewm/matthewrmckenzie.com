@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Heart, RefreshCw } from "lucide-react";
 import { findFSItem } from "@/data/fs";
 import { useDesktop } from "@/hooks/useDesktopStore";
+import { useWhoopFeed } from "@/hooks/useWhoopFeed";
 import { useOwnerSession } from "@/hooks/useOwnerSession";
 import { whoopSplits } from "@/data/whoop/splits";
 import type { NutritionDay } from "@/data/notion/types";
@@ -36,7 +37,6 @@ import {
 const KJ_TO_KCAL = 0.239006;
 
 interface WhoopRaw {
-  connected?: boolean;
   latestCycle?: { score?: { strain?: number; kilojoule?: number } } | null;
   latestRecovery?: { score?: { recovery_score?: number; resting_heart_rate?: number } } | null;
   latestSleep?: {
@@ -64,7 +64,6 @@ function normalizeWhoop(raw: WhoopRaw): { activity: WhoopActivity; latestWorkout
 
   return {
     activity: {
-      connected: raw.connected === true,
       caloriesBurned: cycle?.kilojoule != null ? cycle.kilojoule * KJ_TO_KCAL : null,
       strain: cycle?.strain ?? null,
       recovery: recovery?.recovery_score ?? null,
@@ -81,49 +80,52 @@ function normalizeWhoop(raw: WhoopRaw): { activity: WhoopActivity; latestWorkout
 }
 
 export default function LifeDashboardApp() {
-  const { openItem } = useDesktop();
   const { owner, ready } = useOwnerSession();
+  if (!owner) {
+    return (
+      <div className="flex h-full items-center justify-center bg-desktop-bg px-6 text-center text-[12px] text-desktop-text-secondary">
+        {ready ? "Life is private." : "Loading..."}
+      </div>
+    );
+  }
 
-  const [whoopLoading, setWhoopLoading] = useState(true);
-  const [activity, setActivity] = useState<WhoopActivity | null>(null);
-  const [latestWorkout, setLatestWorkout] = useState<LatestWorkout | null>(null);
+  return <OwnerLifeDashboard />;
+}
 
+function OwnerLifeDashboard() {
+  const { openItem } = useDesktop();
+  const { feed, refresh } = useWhoopFeed<WhoopRaw>("owner");
+  const data = feed.status === "connected" ? normalizeWhoop(feed.data) : null;
   const [nutritionState, setNutritionState] = useState<NutritionState>("loading");
   const [days, setDays] = useState<NutritionDay[]>([]);
+  const [revision, setRevision] = useState(0);
 
-  const load = useCallback(() => {
-    if (!owner) return;
-    setWhoopLoading(true);
-    fetch("/api/whoop/data?scope=owner")
-      .then((r) => (r.ok ? r.json() : { connected: false }))
-      .catch(() => ({ connected: false }))
-      .then((raw: WhoopRaw) => {
-        const normalized = normalizeWhoop(raw);
-        setActivity(normalized.activity);
-        setLatestWorkout(normalized.latestWorkout);
-      })
-      .finally(() => setWhoopLoading(false));
-
+  useEffect(() => {
+    const controller = new AbortController();
     setNutritionState("loading");
-    fetch("/api/notion/data?dataset=nutrition")
+    fetch("/api/notion/data?dataset=nutrition", { signal: controller.signal })
       .then((r) => {
         if (!r.ok) throw new Error("nutrition feed unavailable");
         return r.json();
       })
       .then((json: { items?: NutritionDay[] }) => {
+        if (controller.signal.aborted) return;
         const items = json.items ?? [];
         setDays(items);
         setNutritionState(items.length ? "ready" : "empty");
       })
       .catch(() => {
+        if (controller.signal.aborted) return;
         setDays([]);
         setNutritionState("error");
       });
-  }, [owner]);
+    return () => controller.abort();
+  }, [revision]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  function load() {
+    void refresh();
+    setRevision(value => value + 1);
+  }
 
   const openById = useCallback(
     (id: string) => {
@@ -132,14 +134,6 @@ export default function LifeDashboardApp() {
     },
     [openItem],
   );
-
-  if (!owner) {
-    return (
-      <div className="flex h-full items-center justify-center bg-desktop-bg px-6 text-center text-[12px] text-desktop-text-secondary">
-        {ready ? "Life is private." : "Loading..."}
-      </div>
-    );
-  }
 
   return (
     <div className="flex h-full flex-col bg-desktop-bg text-desktop-text">
@@ -177,8 +171,8 @@ export default function LifeDashboardApp() {
           </div>
 
           <ActivitySection
-            activity={activity}
-            loading={whoopLoading}
+            activity={data?.activity ?? null}
+            status={feed.status}
             onOpenWhoop={() => openById("whoop-dashboard")}
           />
           <NutritionSection
@@ -188,7 +182,7 @@ export default function LifeDashboardApp() {
           />
           <TrainingSection
             splits={whoopSplits}
-            latestWorkout={latestWorkout}
+            latestWorkout={data?.latestWorkout ?? null}
             onOpenSplit={(slug) => openById(`whoop-split-${slug}`)}
           />
         </div>
