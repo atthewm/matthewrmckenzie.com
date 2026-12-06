@@ -34,3 +34,4 @@
 * 2026-11-30. Matthew's "proceed" (about removing PR 169's change from the EB5Status city guides) changes nothing in this repo. The Essays window fix for open item O16 is PR 42 and waits for his approval from the gallery.
 * 2026-12-01. Matthew requested a fix for the Google Fonts build on PR 42 with the existing appearance preserved. The PR stays open for review.
 * 2026-12-04. Matthew authorized hosting Eight Sleep watch sign-in on his existing personal website.
+* 2026-12-05. Matthew approved publishing the WHOOP status message after reviewing the phone and desktop previews.

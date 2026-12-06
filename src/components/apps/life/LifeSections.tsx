@@ -28,7 +28,6 @@ import type { WhoopSplit } from "@/data/whoop/splits";
 const T = DEFAULT_NUTRITION_TARGETS;
 
 export interface WhoopActivity {
-  connected: boolean;
   caloriesBurned: number | null;
   strain: number | null;
   recovery: number | null;
@@ -205,11 +204,11 @@ function Notice({ text }: { text: string }) {
 
 export function ActivitySection({
   activity,
-  loading,
+  status,
   onOpenWhoop,
 }: {
   activity: WhoopActivity | null;
-  loading: boolean;
+  status: "loading" | "connected" | "disconnected" | "unavailable";
   onOpenWhoop: () => void;
 }) {
   return (
@@ -219,9 +218,11 @@ export function ActivitySection({
         title="Activity"
         action={<OpenLink onClick={onOpenWhoop} label="WHOOP" />}
       />
-      {loading ? (
+      {status === "loading" ? (
         <Skeleton />
-      ) : !activity || !activity.connected ? (
+      ) : status === "unavailable" ? (
+        <Notice text="WHOOP data is temporarily unavailable. Use Refresh to try again." />
+      ) : !activity ? (
         <div className="flex items-center justify-between rounded-lg border border-desktop-border bg-desktop-surface px-3 py-3">
           <span className="flex items-center gap-2 text-[11px] text-desktop-text-secondary">
             <Activity className="h-4 w-4" /> WHOOP is not connected yet.
@@ -250,7 +251,7 @@ export function ActivitySection({
           />
           <StatTile
             label="Sleep"
-            value={activity.sleepMs != null ? msToHm(activity.sleepMs) : fmtPct(activity.sleepPct)}
+            value={activity.sleepMs != null ? msToHm(activity.sleepMs) : "-"}
             sub={activity.sleepPct != null ? `${Math.round(activity.sleepPct)}% performance` : undefined}
           />
         </div>

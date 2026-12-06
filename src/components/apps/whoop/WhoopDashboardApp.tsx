@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Heart,
   Zap,
@@ -17,6 +17,8 @@ import {
   whoopReferral,
   type WhoopScreenshot,
 } from "@/data/whoop/dashboard";
+import { workoutDateLabel } from "@/lib/whoop/display";
+import { useWhoopFeed } from "@/hooks/useWhoopFeed";
 import { useOwnerSession } from "@/hooks/useOwnerSession";
 
 // ============================================================================
@@ -87,9 +89,10 @@ interface LiveDashboardData {
     };
   } | null;
   recentWorkouts: Array<{
-    id: number;
-    /** Full payload: when the workout began. */
+    id: string | number;
+    /** Full payload: when the workout began and the recorded local offset. */
     start?: string;
+    timezone_offset?: string;
     /** Public view: the calendar day only, YYYY-MM-DD. */
     day?: string;
     score?: {
@@ -100,7 +103,6 @@ interface LiveDashboardData {
   }>;
 }
 
-type DashboardResponse = LiveDashboardData | { connected: false };
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -127,15 +129,6 @@ function formatTimeAgo(isoString: string): string {
   if (hrs < 24) return `${hrs}h ago`;
   const days = Math.floor(hrs / 24);
   return `${days}d ago`;
-}
-
-/** "Nov 16" from a full timestamp (owner) or a bare YYYY-MM-DD day (public). */
-function workoutDateLabel(workout: { start?: string; day?: string }): string {
-  const format = (date: Date) => date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  if (workout.start) return format(new Date(workout.start));
-  const [year, month, day] = (workout.day ?? "").split("-").map(Number);
-  // Built from parts so the day is not shifted by the viewer's time zone.
-  return year && month && day ? format(new Date(year, month - 1, day)) : "--";
 }
 
 function metersToFeetInches(m: number): string {
@@ -791,46 +784,21 @@ function StaticDashboard({
 
 export default function WhoopDashboardApp() {
   const [lightboxImg, setLightboxImg] = useState<WhoopScreenshot | null>(null);
-  const [dashData, setDashData] = useState<DashboardResponse | null>(null);
-  const [loading, setLoading] = useState(true);
   const [disconnecting, setDisconnecting] = useState(false);
   const { owner, ready } = useOwnerSession();
-
-  const fetchData = useCallback(async () => {
-    // Wait until we know who is looking: the owner reads the full feed, which
-    // is never cached; everyone else reads the cached public view.
-    if (!ready) return;
-    try {
-      setLoading(true);
-      const res = await fetch(owner ? "/api/whoop/data?scope=owner" : "/api/whoop/data");
-      if (res.ok) {
-        const data: DashboardResponse = await res.json();
-        setDashData(data);
-      } else {
-        setDashData({ connected: false });
-      }
-    } catch {
-      setDashData({ connected: false });
-    } finally {
-      setLoading(false);
-    }
-  }, [owner, ready]);
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+  const { feed, refresh } = useWhoopFeed<LiveDashboardData>(ready ? (owner ? "owner" : "public") : null);
+  const dashData = feed.status === "connected" ? feed.data : null;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     if (params.get("whoop_auth") === "success") {
-      fetchData();
       const url = new URL(window.location.href);
       url.searchParams.delete("whoop_auth");
       url.searchParams.delete("whoop_message");
       window.history.replaceState({}, "", url.toString());
     }
-  }, [fetchData]);
+  }, []);
 
   const handleConnect = () => {
     window.location.href = "/api/whoop/auth/start";
@@ -843,7 +811,7 @@ export default function WhoopDashboardApp() {
         method: "POST",
       });
       if (res.ok) {
-        setDashData({ connected: false });
+        await refresh();
       }
     } catch {
       // Ignore
@@ -851,8 +819,6 @@ export default function WhoopDashboardApp() {
       setDisconnecting(false);
     }
   };
-
-  const isConnected = dashData?.connected === true;
 
   return (
     <div className="flex flex-col h-full">
@@ -876,17 +842,19 @@ export default function WhoopDashboardApp() {
           WHOOP Dashboard
         </span>
         <div className="flex items-center gap-2">
-          {!loading && isConnected && (
+          {(dashData || feed.status === "unavailable") && (
             <button
-              onClick={() => fetchData()}
+              onClick={refresh}
+              aria-label={feed.status === "unavailable" ? "Retry" : "Refresh data"}
               className="flex items-center gap-1 px-1.5 py-0.5 rounded
                          text-desktop-text-secondary hover:bg-desktop-accent/10 transition-colors"
               title="Refresh data"
             >
               <RefreshCw size={10} />
+              {feed.status === "unavailable" && "Retry"}
             </button>
           )}
-          {!loading && isConnected ? (
+          {owner && dashData ? (
             <button
               onClick={handleDisconnect}
               disabled={disconnecting}
@@ -896,7 +864,7 @@ export default function WhoopDashboardApp() {
             >
               {disconnecting ? "Disconnecting..." : "Disconnect"}
             </button>
-          ) : !loading ? (
+          ) : owner && feed.status === "disconnected" ? (
             <button
               onClick={handleConnect}
               className="flex items-center gap-1 px-2 py-0.5 rounded
@@ -927,23 +895,22 @@ export default function WhoopDashboardApp() {
                 WHOOP Dashboard
               </h1>
               <p className="text-[11px] text-desktop-text-secondary">
-                {isConnected &&
-                (dashData as LiveDashboardData).profile
-                  ? `${(dashData as LiveDashboardData).profile!.first_name} ${(dashData as LiveDashboardData).profile!.last_name}`
+                {dashData?.profile
+                  ? `${dashData.profile.first_name} ${dashData.profile.last_name}`
                   : "@atthewm"}
               </p>
             </div>
           </div>
 
           {/* Main content */}
-          {loading ? (
+          {feed.status === "loading" || feed.status === "unavailable" ? (
             <div className="flex items-center justify-center py-16">
               <span className="text-[12px] text-desktop-text-secondary">
-                Loading WHOOP data...
+                {feed.status === "loading" ? "Loading WHOOP data..." : "WHOOP data is temporarily unavailable."}
               </span>
             </div>
-          ) : isConnected ? (
-            <LiveDashboard data={dashData as LiveDashboardData} />
+          ) : dashData ? (
+            <LiveDashboard data={dashData} />
           ) : (
             <StaticDashboard
               onSelectScreenshot={(s) => setLightboxImg(s)}

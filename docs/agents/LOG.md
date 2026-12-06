@@ -1,5 +1,11 @@
 # Session log
 
+## 2026-12-05, WHOOP dashboard status
+
+Matthew approved the phone and desktop previews. Checked both dashboards in light and dark, temporary failure and retry, confirmed disconnect, sign-out and overlapping requests.
+
+Compared the production client's six data routes, six read scopes and both OAuth URLs with [WHOOP's published OpenAPI specification](https://api.prod.whoop.com/developer/doc/openapi.json). The client uses v2 throughout. Private cycle results can include a nullable step count. The public feed retains its existing allowlist. Workout dates use the recorded time zone, and the private sleep duration sums the measured stages. Rate-limited data calls honor WHOOP’s reset interval.
+
 ## 2026-12-05, WHOOP authorization renewal
 
 Production returned disconnected on the shared feed. The saved access and refresh keys were absent. Added hourly renewal on the existing Vercel project, serialized token rotation, separated temporary failures from disconnects, and updated the remaining data calls to WHOOP v2. The protected refresh route, reconnect, token rotation and public Watch contract have regression coverage.

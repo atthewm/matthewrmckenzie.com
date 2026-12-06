@@ -19,6 +19,9 @@ const OWNER_SECRET = "owner-secret-owner-secret-owner-secret-00";
  * round numbers), never anyone's real data. The private values are also
  * distinct from the public ones, so the leak test below can tell them apart.
  */
+const SLEEP_ID = "10000000-0000-4000-8000-000000000202";
+const WORKOUT_ID = "10000000-0000-4000-8000-000000000303";
+const timestamps = { created_at: "2026-11-17T08:00:00.000Z", updated_at: "2026-11-17T09:00:00.000Z" };
 const FULL = {
   connected: true,
   lastSynced: "2026-11-17T11:00:00.000Z",
@@ -26,7 +29,8 @@ const FULL = {
   bodyMeasurement: { height_meter: 1.5, weight_kilogram: 50, max_heart_rate: 200 },
   latestRecovery: {
     cycle_id: 101,
-    sleep_id: 202,
+    ...timestamps,
+    sleep_id: SLEEP_ID,
     user_id: 1000,
     score_state: "SCORED",
     score: { user_calibrating: false, recovery_score: 70, resting_heart_rate: 40, hrv_rmssd_milli: 60, spo2_percentage: 95, skin_temp_celsius: 30 },
@@ -35,12 +39,17 @@ const FULL = {
     id: 101,
     user_id: 1000,
     start: "2026-11-17T05:00:00.000Z",
-    end: null,
+    ...timestamps,
+    timezone_offset: "-06:00",
+    step_count: 5432,
     score_state: "SCORED",
     score: { strain: 10, kilojoule: 8000, average_heart_rate: 65, max_heart_rate: 150 },
   },
   latestSleep: {
-    id: 202,
+    ...timestamps,
+    id: SLEEP_ID,
+    cycle_id: 101,
+    timezone_offset: "-06:00",
     user_id: 1000,
     start: "2026-11-16T04:00:00.000Z",
     end: "2026-11-16T12:00:00.000Z",
@@ -66,21 +75,25 @@ const FULL = {
   },
   recentWorkouts: [
     {
-      id: 303,
+      ...timestamps,
+      id: WORKOUT_ID,
       user_id: 1000,
       start: "2026-11-17T01:00:00.000Z",
       end: "2026-11-17T02:00:00.000Z",
       timezone_offset: "-06:00",
-      sport_id: 1,
+      sport_name: "running",
       score_state: "SCORED",
-      score: { strain: 8, average_heart_rate: 120, max_heart_rate: 170, kilojoule: 2000, percent_recorded: 100 },
+      score: {
+        strain: 8, average_heart_rate: 120, max_heart_rate: 170, kilojoule: 2000, percent_recorded: 100,
+        zone_durations: { zone_zero_milli: 0, zone_one_milli: 600000, zone_two_milli: 3000000, zone_three_milli: 0, zone_four_milli: 0, zone_five_milli: 0 },
+      },
     },
   ],
-} as unknown as WhoopDashboardData;
+} satisfies WhoopDashboardData;
 
 /** Every value in the payload that only the owner may see (0 and false are left out: too common). */
 const PRIVATE_VALUES: unknown[] = [
-  "test@example.com", "Test", "User", 1000, 1.5, 50, 200, 101, 202, 303, 1,
+  "test@example.com", "Test", "User", 1000, 1.5, 50, 200, 101, SLEEP_ID, WORKOUT_ID, 5432, "running", timestamps.created_at, timestamps.updated_at, 3000000,
   40, 60, 95, 30, 65, 150, 28800000, 1800000, 14400000, 5400000, 7200000, 4, 12,
   27000000, 600000, 300000, 15, 80, 120, 170, 100,
   "2026-11-17T05:00:00.000Z", "2026-11-16T04:00:00.000Z", "2026-11-16T12:00:00.000Z",
