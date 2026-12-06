@@ -7,7 +7,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { WHOOP_TOKEN_URL, getEnvVar } from "@/lib/whoop/config";
-import { storeTokens, type TokenSet } from "@/lib/whoop/tokens";
+import { storeTokens, readProviderTokens } from "@/lib/whoop/tokens";
 import { kvTake } from "@/lib/whoop/kv";
 import { activeGateSession, ownerFlowBinding } from "@/lib/gate-session";
 
@@ -43,6 +43,8 @@ export async function GET(request: NextRequest) {
 
     const tokenRes = await fetch(WHOOP_TOKEN_URL, {
       method: "POST",
+      cache: "no-store",
+      signal: AbortSignal.timeout(8_000),
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
         grant_type: "authorization_code",
@@ -58,21 +60,7 @@ export async function GET(request: NextRequest) {
       return redirectWithMessage("Failed to exchange authorization code for tokens", "error");
     }
 
-    const tokenData = await tokenRes.json();
-
-    const now = Math.floor(Date.now() / 1000);
-    const tokens: TokenSet = {
-      accessToken: tokenData.access_token,
-      refreshToken: tokenData.refresh_token,
-      expiresAt: now + (tokenData.expires_in || 3600),
-    };
-
-    if (!tokens.accessToken) {
-      return redirectWithMessage("No access token received from WHOOP", "error");
-    }
-
-    // Encrypt and store
-    await storeTokens(tokens);
+    await storeTokens(await readProviderTokens(tokenRes));
 
     return redirectWithMessage("WHOOP connected successfully!", "success");
   } catch (error) {

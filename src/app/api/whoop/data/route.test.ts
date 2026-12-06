@@ -187,18 +187,18 @@ describe("GET /api/whoop/data (public view)", () => {
   test("says so when WHOOP is not connected", async () => {
     vi.mocked(fetchDashboardData).mockResolvedValue({ connected: false });
     const response = await GET(get("/api/whoop/data"));
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(await response.json()).toEqual({ connected: false });
   });
 
   test("does not cache a failure or echo its detail", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
     vi.mocked(fetchDashboardData).mockRejectedValue(new Error("Missing required environment variable: KV_REST_API_TOKEN"));
 
     const response = await GET(get("/api/whoop/data"));
 
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(503);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
-    expect(await response.json()).toEqual({ connected: false, error: "WHOOP data is unavailable" });
+    expect(await response.json()).toEqual({ error: "WHOOP data is unavailable" });
   });
 });
 

@@ -18,9 +18,12 @@ function kvToken(): string {
   return getEnvVar("KV_REST_API_TOKEN");
 }
 
-async function kvFetch(path: string): Promise<unknown> {
+async function kvFetch(path: string, body?: string): Promise<unknown> {
   const res = await fetch(`${kvUrl()}${path}`, {
-    headers: { Authorization: `Bearer ${kvToken()}` },
+    method: body ? "POST" : "GET",
+    headers: { Authorization: `Bearer ${kvToken()}`, ...(body && { "Content-Type": "application/json" }) },
+    body,
+    ...(body && { signal: AbortSignal.timeout(3_000) }),
     cache: "no-store",
   });
   if (!res.ok) {
@@ -29,6 +32,11 @@ async function kvFetch(path: string): Promise<unknown> {
   const json = await res.json();
   if (!json || json.error || !("result" in json)) throw new Error("KV command failed");
   return json.result;
+}
+
+/** Send commands containing private values in the request body. */
+export function kvCommand(...args: (string | number)[]): Promise<unknown> {
+  return kvFetch("", JSON.stringify(args));
 }
 
 /** Get a string value by key. Returns null if not found. */

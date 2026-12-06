@@ -38,7 +38,7 @@ Use Vercel project environment settings for deployment and an ignored .env.local
 
 ## Data and services
 
-The local Supabase URL references project `uqnsrangpdzbzxqtqvvk`. src/lib/notion/ connects nutrition, films, TV and audiobooks. The Vercel cron requests /api/notion/sync daily at 12:00 UTC. src/lib/whoop/ reads activity, workouts and recovery. The Life app is for the owner cookie only. Treat the historical public dashboard plan as superseded.
+The local Supabase URL references project `uqnsrangpdzbzxqtqvvk`. src/lib/notion/ connects nutrition, films, TV and audiobooks. The Vercel cron requests /api/notion/sync daily at 12:00 UTC. At minute 17 of every hour, the same Vercel project calls /api/whoop/refresh with CRON_SECRET to renew the saved WHOOP authorization. A 409 means owner consent is needed. A 503 means retry. src/lib/whoop/ reads activity, workouts and recovery. The Life app is for the owner cookie only. Treat the historical public dashboard plan as superseded.
 
 The dedicated Cloudflare R2 bucket is matthewrmckenzie-backgrounds. Its public custom domain is media.matthewrmckenzie.com. The upload script selects the bucket with R2_BUCKET. NEXT_PUBLIC_BACKGROUNDS_BASE_URL names the public backgrounds directory. Vercel stages the 34 source videos outside public/ and serves the old video paths with a permanent redirect. An ordinary local build or development session restores the source videos.
 

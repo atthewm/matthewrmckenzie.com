@@ -22,12 +22,12 @@ export const WHOOP_SCOPES = [
 
 // API endpoint paths (relative to WHOOP_API_BASE)
 export const WHOOP_ENDPOINTS = {
-  profile: "/v1/user/profile/basic",
-  bodyMeasurement: "/v1/user/body_measurement",
+  profile: "/v2/user/profile/basic",
+  bodyMeasurement: "/v2/user/measurement/body",
   cycles: "/v2/cycle",
   cycleRecovery: (cycleId: number) => `/v2/cycle/${cycleId}/recovery`,
   cycleSleep: (cycleId: number) => `/v2/cycle/${cycleId}/sleep`,
-  workout: "/v1/activity/workout",
+  workout: "/v2/activity/workout",
 } as const;
 
 // Cache TTL in seconds (1 hour)

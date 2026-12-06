@@ -4,6 +4,10 @@ GitHub Actions minutes reset on December 1, 2026: on or after that date, turn ev
 
 The line above is the first thing to do on or after December 1, 2026. This repo paused no workflow and no schedule; the steps are under "Next step, on or after December 1, 2026" below.
 
+## December 5, WHOOP renewal on the existing host
+
+Vercel checks the WHOOP authorization hourly. Website and Apple Watch requests share the same renewal lock. A temporary provider or storage error returns an uncached 503. A confirmed invalid grant or missing authorization requires owner consent. To reconnect, sign in at /gate, open /?open=whoop-dashboard and select Connect WHOOP in the same browser. The private renewal endpoint returns only a connection status.
+
 ## December 4, paired-watch sleep efficiency
 
 The watch can request sleep efficiency at `GET /api/watch/whoop/sleep-efficiency` with the same bearer pairing used by Pod Remote. The private response contains the percentage and the dashboard sync time. Pairing is checked before any WHOOP access. A cache hit reads the connected account's stored dashboard without refreshing the upstream token. Unscored sleep and naps have no efficiency reading. Public WHOOP responses keep the existing allowlist.
