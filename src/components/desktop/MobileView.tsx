@@ -39,7 +39,10 @@ export default function MobileView({ contentMap }: MobileViewProps) {
     // Owner-only apps cannot be opened by link.
     if (item && !item.ownerOnly) {
       openItem(item);
-      window.history.replaceState({}, "", "/");
+      // Leave OAuth outcomes for the dashboard to consume after it opens.
+      const url = new URL(window.location.href);
+      url.searchParams.delete("open");
+      window.history.replaceState({}, "", url.toString());
     }
   }, [dispatch, openItem]);
 

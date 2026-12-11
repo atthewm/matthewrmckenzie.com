@@ -1,5 +1,9 @@
 # Session log
 
+## 2026-12-10, WHOOP live dashboard hotfix
+
+Reproduced the production screenshot fallback with no stored connection. Replaced it with an honest disconnected state and owner reconnect; the OAuth callback opens the dashboard on success and error. The public and Watch contracts are unchanged.
+
 ## 2026-12-05, WHOOP dashboard status
 
 Matthew approved the phone and desktop previews. Checked both dashboards in light and dark, temporary failure and retry, confirmed disconnect, sign-out and overlapping requests.

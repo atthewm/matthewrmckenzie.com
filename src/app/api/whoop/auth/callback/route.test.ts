@@ -34,7 +34,9 @@ async function begin() {
 }
 test("the originating session completes its continuation once with its Lax gate cookie", async () => {
   const request = await begin();
-  expect((await finish(request)).headers.get("location")).toContain("whoop_auth=success");
+  const success = new URL((await finish(request)).headers.get("location")!);
+  expect(success.searchParams.get("open")).toBe("whoop-dashboard");
+  expect(success.searchParams.get("whoop_auth")).toBe("success");
   expect(storeTokens).toHaveBeenCalledOnce();
   expect((await finish(request)).headers.get("location")).toContain("whoop_auth=error");
   expect(fetch).toHaveBeenCalledOnce();
@@ -42,7 +44,9 @@ test("the originating session completes its continuation once with its Lax gate 
 test("sign-out retires a pending owner continuation before any provider call", async () => {
   const request = await begin();
   await revokeGateSessions(request);
-  expect((await finish(request)).headers.get("location")).toContain("whoop_auth=error");
+  const failure = new URL((await finish(request)).headers.get("location")!);
+  expect(failure.searchParams.get("open")).toBe("whoop-dashboard");
+  expect(failure.searchParams.get("whoop_auth")).toBe("error");
   expect(fetch).not.toHaveBeenCalled();
 });
 
