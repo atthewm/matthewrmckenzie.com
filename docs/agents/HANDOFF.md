@@ -4,6 +4,10 @@ GitHub Actions minutes reset on December 1, 2026: on or after that date, turn ev
 
 The line above is the first thing to do on or after December 1, 2026. This repo paused no workflow and no schedule; the steps are under "Next step, on or after December 1, 2026" below.
 
+## December 10, WHOOP live dashboard hotfix
+
+Reproduced Health → WHOOP Dashboard serving the February screenshot fallback on the live site. The live service currently reports no stored WHOOP connection. This narrow branch removes the archived fallback, provides an owner reconnect path, and returns both OAuth outcomes to the actual dashboard without displaying arbitrary URL strings. No provider permissions, private/public payloads, Watch routes or infrastructure are changed. Confirm owner consent, a numeric live Day Strain and fresh data on the Watch separately before calling the integration fixed.
+
 ## December 5, WHOOP dashboard status
 
 The website and the private Life dashboard distinguish a disconnected account from a temporary failure. Use Retry or Refresh after a temporary failure. The owner can reconnect from WHOOP Dashboard when consent is needed.

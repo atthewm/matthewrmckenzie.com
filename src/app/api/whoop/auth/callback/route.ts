@@ -72,7 +72,8 @@ export async function GET(request: NextRequest) {
 
 function redirectWithMessage(message: string, status: "success" | "error"): NextResponse {
   const base = process.env.NEXT_PUBLIC_BASE_URL || "https://matthewrmckenzie.com";
-  const url = new URL(base);
+  const url = new URL("/", base);
+  url.searchParams.set("open", "whoop-dashboard");
   url.searchParams.set("whoop_auth", status);
   url.searchParams.set("whoop_message", message);
   return NextResponse.redirect(url.toString());

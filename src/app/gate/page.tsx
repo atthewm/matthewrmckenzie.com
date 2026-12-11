@@ -42,7 +42,8 @@ export default function GatePage() {
         body: JSON.stringify({ username, password }),
       });
       if (res.ok) {
-        finishGateChange("/");
+        const open = new URLSearchParams(window.location.search).get("open");
+        finishGateChange(open === "whoop-dashboard" ? "/?open=whoop-dashboard" : "/");
       } else if (res.status === 503) {
         setError("Sign-in is unavailable. Try again later.");
       } else if (res.status === 429) {

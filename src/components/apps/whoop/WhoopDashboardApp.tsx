@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import {
   Heart,
   Zap,
@@ -10,13 +11,8 @@ import {
   ExternalLink,
   RefreshCw,
 } from "lucide-react";
-import {
-  whoopStats,
-  whoopScreenshots,
-  statGroups,
-  whoopReferral,
-  type WhoopScreenshot,
-} from "@/data/whoop/dashboard";
+import { whoopReferral } from "@/data/whoop/dashboard";
+import { whoopAuthError } from "@/lib/whoop/auth-feedback";
 import { workoutDateLabel } from "@/lib/whoop/display";
 import { useWhoopFeed } from "@/hooks/useWhoopFeed";
 import { useOwnerSession } from "@/hooks/useOwnerSession";
@@ -244,121 +240,6 @@ function DetailCard({ children }: { children: React.ReactNode }) {
       }}
     >
       {children}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Lightbox
-// ---------------------------------------------------------------------------
-
-function Lightbox({
-  src,
-  alt,
-  onClose,
-}: {
-  src: string;
-  alt: string;
-  onClose: () => void;
-}) {
-  return (
-    <div
-      className="fixed inset-0 z-modal flex items-center justify-center bg-black/60 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div
-        className="relative max-w-[90vw] max-h-[90vh]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          onClick={onClose}
-          className="absolute -top-8 right-0 text-[11px] text-white/80 hover:text-white transition-colors"
-        >
-          Close
-        </button>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={src}
-          alt={alt}
-          className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl"
-        />
-      </div>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Screenshot collage (static fallback)
-// ---------------------------------------------------------------------------
-
-function ScreenshotCollage({
-  screenshots,
-  onSelect,
-}: {
-  screenshots: WhoopScreenshot[];
-  onSelect: (s: WhoopScreenshot) => void;
-}) {
-  const [loadErrors, setLoadErrors] = useState<Set<string>>(new Set());
-
-  return (
-    <div className="grid grid-cols-5 gap-1.5">
-      {screenshots.map((s) => (
-        <button
-          key={s.id}
-          onClick={() => onSelect(s)}
-          className="relative aspect-[9/16] overflow-hidden rounded-md border
-                     hover:border-desktop-accent hover:shadow-sm transition-all"
-          title={s.label}
-          style={{ borderColor: "var(--desktop-border)" }}
-        >
-          {!loadErrors.has(s.id) ? (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img
-              src={s.path}
-              alt={s.label}
-              className="w-full h-full object-cover object-top"
-              onError={() =>
-                setLoadErrors((prev) => new Set(prev).add(s.id))
-              }
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-[9px] text-desktop-text-secondary">
-              {s.label}
-            </div>
-          )}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Static stat row
-// ---------------------------------------------------------------------------
-
-function StatRow({
-  label,
-  value,
-  unit,
-}: {
-  label: string;
-  value: string;
-  unit?: string;
-}) {
-  return (
-    <div
-      className="flex justify-between items-baseline px-3 py-[5px]"
-      style={{ borderBottom: "1px solid var(--desktop-border)" }}
-    >
-      <span className="text-[12px] text-desktop-text-secondary">{label}</span>
-      <span className="text-[12px] font-semibold text-desktop-text">
-        {value}
-        {unit && (
-          <span className="font-normal text-desktop-text-secondary ml-1">
-            {unit}
-          </span>
-        )}
-      </span>
     </div>
   );
 }
@@ -730,60 +611,11 @@ function LiveDashboard({ data }: { data: LiveDashboardData }) {
 }
 
 // ---------------------------------------------------------------------------
-// Static fallback
-// ---------------------------------------------------------------------------
-
-function StaticDashboard({
-  onSelectScreenshot,
-}: {
-  onSelectScreenshot: (s: WhoopScreenshot) => void;
-}) {
-  return (
-    <>
-      {/* Screenshots */}
-      <SectionHeader>Screenshots</SectionHeader>
-      <ScreenshotCollage
-        screenshots={whoopScreenshots}
-        onSelect={onSelectScreenshot}
-      />
-      <p className="text-[9px] text-desktop-text-secondary text-center mt-1.5 mb-1">
-        Click to enlarge
-      </p>
-
-      {/* Stat Groups */}
-      {statGroups.map((group) => {
-        const stats = whoopStats.filter((s) => s.group === group.key);
-        if (stats.length === 0) return null;
-        return (
-          <div key={group.key}>
-            <SectionHeader>{group.label}</SectionHeader>
-            <DetailCard>
-              {stats.map((stat) => (
-                <StatRow
-                  key={stat.label}
-                  label={stat.label}
-                  value={stat.value}
-                  unit={stat.unit}
-                />
-              ))}
-            </DetailCard>
-          </div>
-        );
-      })}
-
-      <p className="text-[9px] text-desktop-text-secondary text-center pt-3 pb-4">
-        Snapshot from WHOOP app screenshots, February 2026
-      </p>
-    </>
-  );
-}
-
-// ---------------------------------------------------------------------------
 // Main Dashboard
 // ---------------------------------------------------------------------------
 
 export default function WhoopDashboardApp() {
-  const [lightboxImg, setLightboxImg] = useState<WhoopScreenshot | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [disconnecting, setDisconnecting] = useState(false);
   const { owner, ready } = useOwnerSession();
   const { feed, refresh } = useWhoopFeed<LiveDashboardData>(ready ? (owner ? "owner" : "public") : null);
@@ -792,7 +624,10 @@ export default function WhoopDashboardApp() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
-    if (params.get("whoop_auth") === "success") {
+    if (params.has("whoop_auth")) {
+      if (params.get("whoop_auth") === "error") {
+        setAuthError(whoopAuthError(params.get("whoop_message")));
+      }
       const url = new URL(window.location.href);
       url.searchParams.delete("whoop_auth");
       url.searchParams.delete("whoop_message");
@@ -801,6 +636,7 @@ export default function WhoopDashboardApp() {
   }, []);
 
   const handleConnect = () => {
+    setAuthError(null);
     window.location.href = "/api/whoop/auth/start";
   };
 
@@ -822,14 +658,6 @@ export default function WhoopDashboardApp() {
 
   return (
     <div className="flex flex-col h-full">
-      {lightboxImg && (
-        <Lightbox
-          src={lightboxImg.path}
-          alt={lightboxImg.label}
-          onClose={() => setLightboxImg(null)}
-        />
-      )}
-
       {/* Toolbar */}
       <div
         className="shrink-0 h-[28px] flex items-center justify-between px-3 border-b text-[10px]"
@@ -864,14 +692,6 @@ export default function WhoopDashboardApp() {
             >
               {disconnecting ? "Disconnecting..." : "Disconnect"}
             </button>
-          ) : owner && feed.status === "disconnected" ? (
-            <button
-              onClick={handleConnect}
-              className="flex items-center gap-1 px-2 py-0.5 rounded
-                         text-desktop-accent hover:bg-desktop-accent/10 transition-colors"
-            >
-              Connect WHOOP
-            </button>
           ) : null}
         </div>
       </div>
@@ -902,6 +722,10 @@ export default function WhoopDashboardApp() {
             </div>
           </div>
 
+          {owner && authError && feed.status !== "connected" && (
+            <p role="alert" className="mb-3 text-[12px] text-desktop-text">{authError}</p>
+          )}
+
           {/* Main content */}
           {feed.status === "loading" || feed.status === "unavailable" ? (
             <div className="flex items-center justify-center py-16">
@@ -912,9 +736,16 @@ export default function WhoopDashboardApp() {
           ) : dashData ? (
             <LiveDashboard data={dashData} />
           ) : (
-            <StaticDashboard
-              onSelectScreenshot={(s) => setLightboxImg(s)}
-            />
+            <div role="status" className="flex flex-col items-center gap-3 py-12 text-center">
+              <p className="text-[12px] text-desktop-text">WHOOP is not connected. No live readings are available.</p>
+              {owner ? (
+                <button type="button" onClick={handleConnect} className="text-[12px] text-desktop-accent underline">
+                  Connect WHOOP
+                </button>
+              ) : (
+                <Link href="/gate?open=whoop-dashboard" className="text-[12px] text-desktop-accent underline">Owner sign-in</Link>
+              )}
+            </div>
           )}
 
           {/* Referral link */}

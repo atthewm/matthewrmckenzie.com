@@ -82,10 +82,13 @@ export default function Desktop({ contentMap }: DesktopProps) {
       const item = findFSItem(openId);
       // Owner-only apps cannot be opened by link.
       if (item && !item.ownerOnly) {
+        didOpenRef.current = true;
         dispatch({ type: "OPEN_WINDOW", payload: { fsItem: item } });
       }
-      // Clean URL without reload
-      window.history.replaceState({}, "", "/");
+      // Consume only the window target. The app still needs its callback status.
+      const url = new URL(window.location.href);
+      url.searchParams.delete("open");
+      window.history.replaceState({}, "", url.toString());
     }
   }, [dispatch]);
 
