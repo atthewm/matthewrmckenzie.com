@@ -4,12 +4,13 @@ import React, { useRef, useEffect, useState, useCallback } from "react";
 import { useSettings } from "@/hooks/useSettingsStore";
 import { getZenTheme } from "@/config/themes";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { useEra } from "./EraProvider";
 import { Volume2, VolumeX } from "lucide-react";
 
 // ============================================================================
 // ZEN BACKGROUND
 // ============================================================================
-// Renders either a classic gradient (default) or an ambient video loop.
+// Renders either the current era’s wallpaper or an ambient video loop.
 // - Desktop: <video> with WebM (VP9) primary + MP4 fallback
 // - Mobile: static portrait image (no video to save data/battery)
 // - prefers-reduced-motion: uses poster image instead of video
@@ -25,7 +26,7 @@ export default function ZenBackground() {
   const isMobile = useIsMobile();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [soundEnabled, setSoundEnabled] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [fadeKey, setFadeKey] = useState(settings.zenThemeId);
   const [fading, setFading] = useState(false);
   const prevThemeRef = useRef(settings.zenThemeId);
@@ -112,7 +113,7 @@ export default function ZenBackground() {
         style={{ opacity: fading ? 0 : 1 }}
       >
         {isDefault ? (
-          <DefaultGradient />
+          <EraWallpaper still={useStatic} />
         ) : useStatic || videoError ? (
           /* Mobile / reduced-motion / video-error: static image */
           <div
@@ -163,7 +164,7 @@ export default function ZenBackground() {
       {/* Blur overlay */}
       {settings.backgroundBlur > 0 && (
         <div
-          className="absolute inset-0 transition-all duration-500"
+          className="absolute inset-0 transition-[backdrop-filter] duration-500"
           style={{ backdropFilter: `blur(${settings.backgroundBlur}px)` }}
         />
       )}
@@ -186,39 +187,15 @@ export default function ZenBackground() {
   );
 }
 
-// ---------------------------------------------------------------------------
-// Default gradient (classic Mac blue/teal)
-// ---------------------------------------------------------------------------
-
-function DefaultGradient() {
+function EraWallpaper({ still }: { still: boolean }) {
+  const { era } = useEra();
+  const [failed, setFailed] = useState(false);
   return (
-    <>
-      <div
-        className="absolute inset-0 desktop-gradient"
-        style={{
-          background: `
-            radial-gradient(ellipse at 20% 20%, rgba(140, 180, 220, 0.6) 0%, transparent 50%),
-            radial-gradient(ellipse at 80% 80%, rgba(120, 160, 190, 0.4) 0%, transparent 50%),
-            radial-gradient(ellipse at 50% 50%, rgba(160, 195, 215, 0.3) 0%, transparent 70%),
-            var(--desktop-bg)
-          `,
-        }}
-      />
-      <svg className="absolute inset-0 w-full h-full opacity-[0.03]" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <filter id="noise">
-            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" />
-            <feColorMatrix type="saturate" values="0" />
-          </filter>
-        </defs>
-        <rect width="100%" height="100%" filter="url(#noise)" />
-      </svg>
-      <div
-        className="absolute inset-0"
-        style={{
-          background: "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.08) 100%)",
-        }}
-      />
-    </>
+    <div className="os-wallpaper" aria-hidden="true">
+      {era === "panther" && !still && !failed && (
+        <video autoPlay muted loop playsInline poster="/eras/panther.webp"
+          src="/eras/panther.mp4" onError={() => setFailed(true)} />
+      )}
+    </div>
   );
 }

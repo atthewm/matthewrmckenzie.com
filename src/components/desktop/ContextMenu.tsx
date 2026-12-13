@@ -1,17 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef, useCallback } from "react";
-
-// ---------------------------------------------------------------------------
-// Context Menu: Mac OS X Panther-style right-click menu
-// ---------------------------------------------------------------------------
+import React, { useEffect, useLayoutEffect, useRef } from "react";
 
 export interface ContextMenuItem {
   label: string;
   action?: () => void;
   separator?: boolean;
   disabled?: boolean;
-  shortcut?: string; // e.g. "⌘W"
+  shortcut?: string;
 }
 
 interface ContextMenuProps {
@@ -23,114 +19,85 @@ interface ContextMenuProps {
 
 export default function ContextMenu({ items, x, y, onClose }: ContextMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
 
-  // Close on any click outside or Esc
+  useLayoutEffect(() => {
+    const menu = menuRef.current!;
+    previousFocus.current = document.activeElement as HTMLElement | null;
+
+    // Allow the shortcut column, text zoom and the bottom edge to determine the fit.
+    function position() {
+      const { width, height } = menu.getBoundingClientRect();
+      menu.style.left = Math.max(4, Math.min(x, window.innerWidth - width - 4)) + "px";
+      menu.style.top = Math.max(4, Math.min(y, window.innerHeight - height - 4)) + "px";
+    }
+    position();
+    menu.querySelector<HTMLButtonElement>("button:enabled")?.focus({ preventScroll: true });
+    window.addEventListener("resize", position);
+    return () => window.removeEventListener("resize", position);
+  }, [x, y]);
+
   useEffect(() => {
-    function handleClick(e: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        onClose();
-      }
+    function outside(e: PointerEvent) {
+      if (!menuRef.current?.contains(e.target as Node)) onClose();
     }
-    function handleKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    // Use capture to catch clicks before they propagate
-    document.addEventListener("mousedown", handleClick, true);
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("mousedown", handleClick, true);
-      document.removeEventListener("keydown", handleKey);
-    };
+    document.addEventListener("pointerdown", outside, true);
+    return () => document.removeEventListener("pointerdown", outside, true);
   }, [onClose]);
 
-  // Adjust position to keep menu on screen
-  const adjustedX = Math.min(x, (typeof window !== "undefined" ? window.innerWidth : 1024) - 200);
-  const adjustedY = Math.min(y, (typeof window !== "undefined" ? window.innerHeight : 768) - items.length * 28 - 16);
-
-  const handleItemClick = useCallback(
-    (item: ContextMenuItem) => {
-      if (item.disabled || item.separator) return;
-      item.action?.();
+  function handleKey(e: React.KeyboardEvent<HTMLDivElement>) {
+    // Escape belongs to this menu, never to the application window underneath.
+    if (e.key === "Escape" || e.key === "Tab") {
+      if (e.key === "Escape") e.preventDefault();
+      e.stopPropagation();
       onClose();
-    },
-    [onClose]
-  );
+      previousFocus.current?.focus({ preventScroll: true });
+      return;
+    }
+    const choices = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled"));
+    if (!choices.length) return;
+    const current = choices.indexOf(document.activeElement as HTMLButtonElement);
+    let next: number;
+    switch (e.key) {
+      case "ArrowDown": next = (current + 1) % choices.length; break;
+      case "ArrowUp": next = (current + choices.length - 1) % choices.length; break;
+      case "Home": next = 0; break;
+      case "End": next = choices.length - 1; break;
+      default: return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    choices[next].focus();
+  }
 
   return (
     <div
       ref={menuRef}
-      className="fixed z-contextmenu"
-      style={{
-        left: adjustedX,
-        top: adjustedY,
-        minWidth: "180px",
-        background: "rgba(255,255,255,0.95)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-        borderRadius: "6px",
-        border: "1px solid rgba(0,0,0,0.15)",
-        boxShadow: "0 8px 30px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.08)",
-        padding: "4px 0",
-        fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-      }}
+      role="menu"
+      aria-label="Desktop actions"
+      className="desktop-context-menu fixed z-contextmenu"
+      onKeyDown={handleKey}
+      onContextMenu={(e) => e.preventDefault()}
     >
       {items.map((item, i) =>
         item.separator ? (
-          <div
-            key={`sep-${i}`}
-            style={{
-              height: "1px",
-              margin: "4px 8px",
-              background: "rgba(0,0,0,0.1)",
-            }}
-          />
+          <div key={i} role="separator" />
         ) : (
           <button
             key={item.label}
-            onClick={() => handleItemClick(item)}
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
             disabled={item.disabled}
-            className="w-full text-left"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              padding: "4px 16px",
-              fontSize: "12px",
-              color: item.disabled ? "rgba(0,0,0,0.3)" : "#1a1a1a",
-              cursor: item.disabled ? "default" : "pointer",
-              background: "transparent",
-              border: "none",
-              borderRadius: "3px",
-              margin: "0 4px",
-              width: "calc(100% - 8px)",
-              transition: "background 0.1s",
-            }}
-            onMouseEnter={(e) => {
-              if (!item.disabled) {
-                (e.currentTarget as HTMLElement).style.background =
-                  "var(--desktop-accent, #4a90d9)";
-                (e.currentTarget as HTMLElement).style.color = "white";
+            onClick={() => { item.action?.(); onClose(); }}
+            onPointerMove={(e) => {
+              if (e.pointerType === "mouse" && document.activeElement !== e.currentTarget) {
+                e.currentTarget.focus({ preventScroll: true });
               }
-            }}
-            onMouseLeave={(e) => {
-              (e.currentTarget as HTMLElement).style.background = "transparent";
-              (e.currentTarget as HTMLElement).style.color = item.disabled
-                ? "rgba(0,0,0,0.3)"
-                : "#1a1a1a";
             }}
           >
             <span>{item.label}</span>
-            {item.shortcut && (
-              <span
-                style={{
-                  fontSize: "11px",
-                  opacity: 0.5,
-                  marginLeft: "20px",
-                }}
-              >
-                {item.shortcut}
-              </span>
-            )}
+            {item.shortcut && <span className="desktop-context-key">{item.shortcut}</span>}
           </button>
         )
       )}

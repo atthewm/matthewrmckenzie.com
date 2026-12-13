@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useState, useRef } from "react";
+import { profile } from "@/config/profile";
 import type { FSItem } from "@/data/fs";
 import { useDesktop } from "@/hooks/useDesktopStore";
 import { useSettings } from "@/hooks/useSettingsStore";
@@ -17,12 +18,13 @@ import { Z_INDEX } from "@/lib/z-index";
 
 interface DesktopIconProps {
   item: FSItem;
+  onContextMenu: React.MouseEventHandler;
   x: number;
   y: number;
   onDragEnd: (id: string, x: number, y: number) => void;
 }
 
-export default function DesktopIcon({ item, x, y, onDragEnd }: DesktopIconProps) {
+export default function DesktopIcon({ item, x, y, onDragEnd, onContextMenu }: DesktopIconProps) {
   const { openItem } = useDesktop();
   const { settings } = useSettings();
   const [selected, setSelected] = useState(false);
@@ -42,6 +44,7 @@ export default function DesktopIcon({ item, x, y, onDragEnd }: DesktopIconProps)
   }, [item, openItem]);
 
   const handlePointerDown = useCallback((e: React.PointerEvent) => {
+    if (e.button !== 0) return;
     setSelected(true);
     didDrag.current = false;
     dragOffset.current = { x: e.clientX - x, y: e.clientY - y };
@@ -81,7 +84,7 @@ export default function DesktopIcon({ item, x, y, onDragEnd }: DesktopIconProps)
   return (
     <button
       className={`
-        absolute flex flex-col items-center gap-1 p-1.5 rounded w-[80px]
+        desktop-alias absolute flex flex-col items-center gap-1 p-1.5 rounded w-[96px]
         focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white focus-visible:ring-2 focus-visible:ring-black
         transition-shadow duration-100 group
         ${dragging ? "opacity-80" : ""}
@@ -94,10 +97,14 @@ export default function DesktopIcon({ item, x, y, onDragEnd }: DesktopIconProps)
         cursor: dragging ? "grabbing" : "default",
         touchAction: "none",
       }}
+      data-alias={item.id}
+      data-selected={selected}
+      onContextMenu={onContextMenu}
       onDoubleClick={handleOpen}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
+          didDrag.current = false;
           handleOpen();
         }
       }}
@@ -106,37 +113,25 @@ export default function DesktopIcon({ item, x, y, onDragEnd }: DesktopIconProps)
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      aria-label={`Open ${item.name}`}
+      onPointerCancel={() => { setDragging(false); setDragPos(null); }}
+      aria-label={item.id === "card" ? undefined : `Open ${item.name}`}
       title={item.description || item.name}
     >
-      {/* Panther PNG icon */}
-      <div
-        aria-hidden="true"
-        className="relative flex items-center justify-center group-hover:scale-105 transition-transform duration-150"
-        style={{
-          width: boxSize,
-          height: boxSize,
-          filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.2))",
-        }}
-      >
-        <PantherIcon itemId={item.id} size={boxSize} />
-      </div>
-
-      {/* Label */}
-      <span
-        className={`
-          text-[12px] font-semibold text-center leading-tight line-clamp-2 px-1.5 py-0.5 rounded
-          ${selected
-            ? "bg-desktop-accent text-white"
-            : "bg-[rgba(28,35,41,0.78)] text-white"
-          }
-        `}
-        style={{
-          textShadow: "none",
-        }}
-      >
-        {item.name}
-      </span>
+      {item.id === "card" ? (
+        <span className="contact-alias">
+          <span className="os-portrait" />
+          <span>
+            <b>{profile.fullName}</b>
+            <span className="contact-role">{profile.title}</span>
+            <strong>{profile.company} · {profile.primaryCity}</strong>
+          </span>
+        </span>
+      ) : (
+        <span aria-hidden="true" className="alias-picture" style={{ width: boxSize, height: boxSize }}>
+          <PantherIcon itemId={item.id} size={boxSize} alt="" />
+        </span>
+      )}
+      <span className="alias-label">{item.name}</span>
     </button>
   );
 }

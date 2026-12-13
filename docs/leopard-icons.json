@@ -1,0 +1,190 @@
+[
+  {
+    "local": "time-machine",
+    "url": "https://guis.org/icons/macos/applications/time-machine/105@3x.png"
+  },
+  {
+    "local": "finder",
+    "url": "https://guis.org/icons/macos/applications/finder/103@3x.png"
+  },
+  {
+    "local": "textedit",
+    "url": "https://guis.org/icons/macos/applications/textedit/105@3x.png"
+  },
+  {
+    "local": "safari",
+    "url": "https://guis.org/icons/macos/applications/safari/105@3x.png"
+  },
+  {
+    "local": "system-preferences",
+    "url": "https://guis.org/icons/macos/applications/system-settings/105@3x.png"
+  },
+  {
+    "local": "stickies",
+    "url": "https://guis.org/icons/macos/applications/stickies/100@3x.png"
+  },
+  {
+    "local": "mail",
+    "url": "https://guis.org/icons/macos/applications/mail/105@3x.png"
+  },
+  {
+    "local": "address-book",
+    "url": "https://guis.org/icons/macos/applications/contacts/105@3x.png"
+  },
+  {
+    "local": "ical",
+    "url": "https://guis.org/icons/macos/applications/calendar/103@3x.png"
+  },
+  {
+    "local": "ichat",
+    "url": "https://guis.org/icons/macos/applications/ichat/105@3x.png"
+  },
+  {
+    "local": "photo-booth",
+    "url": "https://guis.org/icons/macos/applications/photo-booth/104@3x.png"
+  },
+  {
+    "local": "chess",
+    "url": "https://guis.org/icons/macos/applications/chess/105@3x.png"
+  },
+  {
+    "local": "calculator",
+    "url": "https://guis.org/icons/macos/applications/calculator/105@3x.png"
+  },
+  {
+    "local": "itunes-3",
+    "url": "https://guis.org/icons/macos/applications/itunes/105@3x.png"
+  },
+  {
+    "local": "preview",
+    "url": "https://guis.org/icons/macos/applications/preview/105@3x.png"
+  },
+  {
+    "local": "dvd-player",
+    "url": "https://guis.org/icons/macos/applications/dvd-player/105@3x.png"
+  },
+  {
+    "local": "quicktime-player",
+    "url": "https://guis.org/icons/macos/applications/quicktime-player/104@3x.png"
+  },
+  {
+    "local": "dictionary",
+    "url": "https://guis.org/icons/macos/applications/dictionary/105@3x.png"
+  },
+  {
+    "local": "dashboard",
+    "url": "https://guis.org/icons/macos/applications/dashboard/105@3x.png"
+  },
+  {
+    "local": "terminal",
+    "url": "https://guis.org/icons/macos/utilities/terminal/105@3x.png"
+  },
+  {
+    "local": "network",
+    "url": "https://guis.org/icons/macos/utilities/network-utility/105@3x.png"
+  },
+  {
+    "local": "disk-utility",
+    "url": "https://guis.org/icons/macos/utilities/disk-utility/105@3x.png"
+  },
+  {
+    "local": "activity-monitor",
+    "url": "https://guis.org/icons/macos/utilities/activity-monitor/105@3x.png"
+  },
+  {
+    "local": "image-capture",
+    "url": "https://guis.org/icons/macos/utilities/image-capture/105@3x.png"
+  },
+  {
+    "local": "help",
+    "url": "https://guis.org/icons/macos/system/help/100@3x.png"
+  },
+  {
+    "local": "clock",
+    "url": "https://guis.org/icons/macos/system/clock/105@3x.png"
+  },
+  {
+    "local": "trash-full",
+    "url": "https://guis.org/icons/macos/system/trash-full/100@3x.png"
+  },
+  {
+    "local": "trash-empty",
+    "url": "https://guis.org/icons/macos/system/trash-empty/100@3x.png"
+  },
+  {
+    "local": "spaces",
+    "url": "https://guis.org/icons/macos/system/spaces/105@3x.png"
+  },
+  {
+    "local": "macosx",
+    "url": "https://guis.org/images/os/macos105@3x.png"
+  },
+  {
+    "local": "applications-folder",
+    "url": "https://guis.org/icons/macos/folders/applications/105@2x.png"
+  },
+  {
+    "local": "desktop",
+    "url": "https://guis.org/icons/macos/folders/desktop/105@2x.png"
+  },
+  {
+    "local": "movies-folder",
+    "url": "https://guis.org/icons/macos/folders/movies/105@2x.png"
+  },
+  {
+    "local": "folder",
+    "url": "https://guis.org/icons/macos/folders/generic/105@2x.png"
+  },
+  {
+    "local": "library-folder",
+    "url": "https://guis.org/icons/macos/folders/library/105@2x.png"
+  },
+  {
+    "local": "smart-folder",
+    "url": "https://guis.org/icons/macos/folders/smart/105@2x.png"
+  },
+  {
+    "local": "music-folder",
+    "url": "https://guis.org/icons/macos/folders/music/105@2x.png"
+  },
+  {
+    "local": "pictures-folder",
+    "url": "https://guis.org/icons/macos/folders/pictures/105@2x.png"
+  },
+  {
+    "local": "home-folder",
+    "url": "https://guis.org/icons/macos/folders/home/105@2x.png"
+  },
+  {
+    "local": "documents-folder",
+    "url": "https://guis.org/icons/macos/folders/documents/105@2x.png"
+  },
+  {
+    "local": "documents",
+    "url": "https://guis.org/icons/macos/documents/generic/105@2x.png"
+  },
+  {
+    "local": "generic-application",
+    "url": "https://guis.org/icons/macos/documents/application/105@2x.png"
+  },
+  {
+    "local": "macintosh-hd",
+    "url": "https://guis.org/icons/macos/drives/internal-hard-disk/100@3x.png"
+  },
+  {
+    "local": "cd",
+    "url": "https://guis.org/icons/macos/drives/cd/105@3x.png"
+  },
+  {
+    "local": "dvd",
+    "url": "https://guis.org/icons/macos/drives/dvd/105@3x.png"
+  },
+  {
+    "local": "iphoto",
+    "url": "https://guis.org/icons/macos/apple-apps/iphoto/105@3x.png"
+  },
+  {
+    "local": "imovie-hd",
+    "url": "https://guis.org/icons/macos/apple-apps/imovie/105@3x.png"
+  }
+]

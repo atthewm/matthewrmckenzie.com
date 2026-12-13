@@ -1,5 +1,9 @@
 # Session log
 
+## 2026-12-12, Panther and Leopard desktop review
+
+Polished the phone launcher and desktop, made board notes legible and reachable, repaired the short File menu, context menu Escape and repeated New Sticky Note, and implemented the Time Machine switch. Preserved public content, reading routes and existing board actions. The [audit](../desktop-audit.md) covers the local production build, 500 passing tests, 38 browser flows per era, ten round trips, 180 current accessibility scans, Lighthouse and remaining cautions. Local screenshots and recording await review. No publication.
+
 ## 2026-12-10, WHOOP live dashboard hotfix
 
 Reproduced the production screenshot fallback with no stored connection. Replaced it with an honest disconnected state and owner reconnect; the OAuth callback opens the dashboard on success and error. The public and Watch contracts are unchanged.

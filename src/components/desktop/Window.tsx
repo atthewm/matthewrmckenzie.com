@@ -103,7 +103,7 @@ export default function Window({ windowState, children }: WindowProps) {
   // -- DRAG --
   const handleDragStart = useCallback(
     (e: React.PointerEvent) => {
-      if (windowState.isMaximized) return;
+      if (windowState.isMaximized || (e.target as Element).closest("button")) return;
       isDragging.current = true;
       dragOffset.current = { x: e.clientX - windowState.x, y: e.clientY - windowState.y };
       (e.target as HTMLElement).setPointerCapture(e.pointerId);
@@ -120,7 +120,7 @@ export default function Window({ windowState, children }: WindowProps) {
         payload: {
           id: windowState.id,
           x: e.clientX - dragOffset.current.x,
-          y: Math.max(0, e.clientY - dragOffset.current.y),
+          y: Math.max(MENU_BAR_HEIGHT, e.clientY - dragOffset.current.y),
         },
       });
     },
@@ -214,7 +214,7 @@ export default function Window({ windowState, children }: WindowProps) {
       setIsMinimizing(false);
       minimizeWindow(windowState.id);
     }, 350);
-  }, [minimizeWindow, windowState.id]);
+  }, [minimizeWindow, windowState.id, settings.uiSoundsEnabled]);
 
   // Detect restore (was minimized, now isn't)
   useEffect(() => {
@@ -236,7 +236,7 @@ export default function Window({ windowState, children }: WindowProps) {
   };
 
   // Panther Aqua shadows
-  const focusedShadow = "0 8px 32px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.10)";
+  const focusedShadow = "0 14px 34px rgba(0,0,0,0.30), 0 3px 9px rgba(0,0,0,0.22)";
   const unfocusedShadow = "0 2px 12px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04)";
 
   // Title bar gradient from CSS vars
@@ -253,7 +253,7 @@ export default function Window({ windowState, children }: WindowProps) {
       tabIndex={-1}
       onKeyDown={handleKeyDown}
       className={`
-        fixed select-none flex flex-col overflow-hidden outline-none
+        os-window fixed select-none flex flex-col overflow-hidden outline-none
         ${windowState.isMaximized ? "rounded-none" : ""}
         ${isClosing ? "animate-window-close" : isMinimizing ? "animate-window-minimize" : isRestoring ? "animate-window-restore" : "animate-window-open"}
       `}
@@ -280,7 +280,7 @@ export default function Window({ windowState, children }: WindowProps) {
           height: "auto",
         }),
         zIndex: windowState.zIndex,
-        borderRadius: windowState.isMaximized ? 0 : 10,
+        borderRadius: windowState.isMaximized ? 0 : "8px 8px 5px 5px",
         boxShadow: isFocused ? focusedShadow : unfocusedShadow,
         border: `0.5px solid ${isFocused ? "rgba(0,0,0,0.35)" : "rgba(0,0,0,0.15)"}`,
       }}
@@ -310,7 +310,7 @@ export default function Window({ windowState, children }: WindowProps) {
       {/* TITLE BAR - Panther Aqua brushed metal */}
       <div
         className={`
-          flex items-center ${isMobile ? "h-titlebar-mobile" : "h-titlebar"} px-2 shrink-0
+          os-titlebar flex items-center ${isMobile ? "h-titlebar-mobile" : "h-titlebar"} px-2 shrink-0
           ${windowState.isMaximized ? "" : "cursor-grab active:cursor-grabbing"}
         `}
         style={{
@@ -333,7 +333,7 @@ export default function Window({ windowState, children }: WindowProps) {
 
         {/* Title */}
         <div
-          className="flex-1 text-center text-title font-semibold truncate pointer-events-none"
+          className="os-window-title flex-1 text-center text-title font-semibold truncate pointer-events-none"
           style={{
             color: isFocused ? "var(--window-title-text, rgba(0,0,0,0.85))" : "var(--window-title-text-inactive, rgba(0,0,0,0.35))",
             textShadow: isFocused ? "0 1px 0 rgba(255,255,255,0.5)" : "none",

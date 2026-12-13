@@ -1,19 +1,19 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { FSItem } from "@/data/fs";
 import { getRootItems } from "@/data/fs";
 import { useDesktop } from "@/hooks/useDesktopStore";
 import { useOwnerSession } from "@/hooks/useOwnerSession";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useBoardCamera, zoomAround, type Camera } from "@/hooks/useBoardCamera";
-import { BOARD_MARGIN, buildGroups, cardKind, computeLayout, hashString } from "@/lib/boardLayout";
+import { buildGroups, cardKind } from "@/lib/boardLayout";
 import { packItem } from "@/lib/boardExport";
 import { clearSaved, readSaved, writeSaved, type Point } from "@/lib/boardStorage";
-import { getBoardTheme, PIN_COLORS } from "@/config/boards";
+import { getBoardTheme } from "@/config/boards";
 import BoardCard from "./BoardCard";
 import Backpack from "./Backpack";
-import BoardToolbar from "./BoardToolbar";
+import BoardToolbar, { ZoomControls } from "./BoardToolbar";
 
 // ============================================================================
 // BOARD VIEW
@@ -68,16 +68,16 @@ export default function BoardView({ item: board, contentMap, windowId, onOpen }:
   const { owner } = useOwnerSession();
   const reducedMotion = useReducedMotion();
   const theme = getBoardTheme(board.id);
+  const shortcutsId = useId();
 
   // Owner-only items (Nutrition in Health) appear only once the owner is confirmed.
   const groups = useMemo(() => buildGroups(board, owner), [board, owner]);
-  const layout = useMemo(() => computeLayout(groups), [groups]);
   const items = useMemo(() => groups.flatMap((g) => g.items), [groups]);
   const itemById = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const backpackRef = useRef<HTMLDivElement>(null);
-  const { camera, cameraRef, setCamera, fit, reset, zoomBy, panBy } = useBoardCamera(viewportRef, layout, BOARD_MARGIN);
+  const { layout, camera, cameraRef, setCamera, fit, reset, zoomBy, panBy } = useBoardCamera(viewportRef, groups);
 
   const [positions, setPositions] = useState<Record<string, Point>>({});
   const positionsRef = useRef(positions);
@@ -304,6 +304,16 @@ export default function BoardView({ item: board, contentMap, windowId, onOpen }:
     e.preventDefault();
   };
 
+  // The board pans with transforms. Tab must reveal notes beyond its clipped edge.
+  const revealNote = (event: React.FocusEvent<HTMLDivElement>) => {
+    if (!event.target.matches("[data-card-id]:focus-visible")) return;
+    const note = event.target.getBoundingClientRect();
+    const view = event.currentTarget.getBoundingClientRect();
+    const dx = Math.max(0, view.left + 8 - note.left) + Math.min(0, view.right - 8 - note.right);
+    const dy = Math.max(0, view.top + 8 - note.top) + Math.min(0, view.bottom - 8 - note.bottom);
+    if (dx || dy) panBy(dx, dy);
+  };
+
   const tidyUp = () => {
     clearSaved(board.id);
     setPositions({});
@@ -319,22 +329,12 @@ export default function BoardView({ item: board, contentMap, windowId, onOpen }:
   const boards = getRootItems().filter((i) => i.type === "folder");
 
   return (
-    <div className="board flex flex-col h-full" data-surface={theme.surface}>
-      <BoardToolbar
-        boards={boards}
-        currentId={board.id}
-        tagline={theme.tagline}
-        scale={camera.scale}
-        onSwitch={switchBoard}
-        onZoomIn={() => zoomBy(1.2)}
-        onZoomOut={() => zoomBy(1 / 1.2)}
-        onFit={fit}
-        onTidy={tidyUp}
-      />
+    <div className={`board flex flex-col h-full ${reducedMotion ? "reduce-motion" : ""}`} data-surface={theme.surface}>
+      <BoardToolbar boards={boards} currentId={board.id} tagline={theme.tagline} onSwitch={switchBoard} />
 
       <div
         ref={viewportRef}
-        className={`board-viewport ${isPanning ? "is-panning" : ""} ${reducedMotion ? "reduce-motion" : ""}`}
+        className={`board-viewport ${isPanning ? "is-panning" : ""}`}
         style={
           {
             "--board-x": `${camera.x}px`,
@@ -350,16 +350,9 @@ export default function BoardView({ item: board, contentMap, windowId, onOpen }:
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onKeyDown={handleViewportKey}
+        onFocus={revealNote}
       >
-        <svg width="0" height="0" className="absolute" aria-hidden>
-          <defs>
-            <radialGradient id="board-pin-shine" cx="0.35" cy="0.3" r="0.8">
-              <stop offset="0" stopColor="rgba(255,255,255,0.35)" />
-              <stop offset="1" stopColor="rgba(0,0,0,0.25)" />
-            </radialGradient>
-          </defs>
-        </svg>
-
+        <span id={shortcutsId} hidden>Press Enter to open, D to download, arrow keys to move.</span>
         <div
           className="board-world"
           style={{
@@ -377,11 +370,10 @@ export default function BoardView({ item: board, contentMap, windowId, onOpen }:
             </div>
           ))}
 
-          {items.map((child) => {
+          {items.map((child, index) => {
             const kind = cardKind(child);
             const base = layout.cards[child.id];
             const pos = positions[child.id] ?? base;
-            const h = hashString(child.id);
             return (
               <BoardCard
                 key={child.id}
@@ -389,10 +381,10 @@ export default function BoardView({ item: board, contentMap, windowId, onOpen }:
                 kind={kind}
                 x={pos.x}
                 y={pos.y}
-                rotation={base.rotation}
+                index={index}
+                shortcutsId={shortcutsId}
                 z={zOrder.indexOf(child.id) + 2}
-                fastener={theme.fastener}
-                pinColor={PIN_COLORS[h % PIN_COLORS.length]}
+                onOpen={open}
                 isDragging={draggingId === child.id}
                 isOverBackpack={draggingId === child.id && overBackpack}
                 onKeyDown={handleCardKey}
@@ -401,15 +393,23 @@ export default function BoardView({ item: board, contentMap, windowId, onOpen }:
           })}
         </div>
 
-        <Backpack ref={backpackRef} isOpen={draggingId !== null} isHot={overBackpack} isGulping={gulping} packedCount={packedCount} />
-
-        <p className="board-hint" data-board-ui>
-          Scroll to zoom · Drag the board to pan · Drag a card into the backpack to download it
-        </p>
-
         <div className="board-toast" role="status" aria-live="polite" data-visible={toast ? "true" : "false"}>
           {toast}
         </div>
+      </div>
+
+      <div className="board-footer">
+        <ZoomControls
+          scale={camera.scale}
+          onZoomIn={() => zoomBy(1.2)}
+          onZoomOut={() => zoomBy(1 / 1.2)}
+          onFit={fit}
+          onTidy={tidyUp}
+        />
+        <p className="board-hint">
+          Scroll to zoom · Drag the board to pan · Drag a card into the backpack to download it
+        </p>
+        <Backpack ref={backpackRef} isOpen={draggingId !== null} isHot={overBackpack} isGulping={gulping} packedCount={packedCount} />
       </div>
     </div>
   );

@@ -32,6 +32,7 @@ export const fileSystem: FSItem[] = [
   { id: "writing", name: "Writing", type: "folder", icon: "PenTool", staticRoute: "/writing", hidden: true, description: "Essays, notes, and long-form writing.", children: [
     { id: "essays", name: "Essays", type: "document", icon: "BookOpen", contentPath: "essays.md", description: "Collected essays and reflections.", defaultSize: { width: 640, height: 560 } },
   ]},
+  { id: "time-machine", name: "Time Machine", type: "app", icon: "History", appComponent: "TimeMachineApp", description: "Switch between Mac OS X Panther and Leopard.", defaultSize: { width: 650, height: 510 } },
   { id: "now", name: "Now", type: "document", icon: "Zap", contentPath: "now.md", description: "What I'm up to right now.", defaultSize: { width: 520, height: 440 } },
   { id: "trash", name: "Trash", type: "app", icon: "Trash2", appComponent: "TrashApp", description: "Open the filled wastebasket.", defaultSize: { width: 520, height: 550 } },
   { id: "photos", name: "Photos", type: "app", icon: "Image", appComponent: "InstagramApp", description: "Photos currently mirror Instagram.", defaultSize: { width: 480, height: 560 } },
@@ -179,6 +180,7 @@ export const dockItemIds: (string | "|")[] = [
   "linktree",
   "terminal",
   "stickies",
+  "time-machine",
   "settings",
   "|",
   "trash",

@@ -59,7 +59,7 @@ function videoTheme(id: string, slug: string, name: string, description: string)
 }
 
 export const zenThemes: ZenTheme[] = [
-  plainTheme("default", "Default", "Classic gradient background."),
+  plainTheme("default", "Default", "The wallpaper for your Mac OS X version."),
   // ---- Original 4 themes ----
   videoTheme("beach", "zen-beach", "Zen Beach", "Gentle waves on a sandy shore."),
   videoTheme("forest", "zen-forest", "Zen Forest", "Peaceful moonlit forest."),

@@ -4,6 +4,12 @@ GitHub Actions minutes reset on December 1, 2026: on or after that date, turn ev
 
 The line above is the first thing to do on or after December 1, 2026. This repo paused no workflow and no schedule; the steps are under "Next step, on or after December 1, 2026" below.
 
+## December 12, McKenzie OS design review
+
+Local branch `codex/panther-time-machine` starts at `a34cccd`. Panther is the default. Time Machine switches to Leopard and back without resetting the desktop. Boards use sticky notes and keep their actions. See [the audit](../desktop-audit.md) and [icon sources](../leopard-icons.json). Open `~/screenshots/mckenzie-time-machine/index.html` on this Mac for the review gallery and recording.
+
+Await Matthew's visual approval at all five sizes in both appearances. Confirm web use rights for the historical icons and Aurora background or replace them before public distribution. No branch push, PR or deployment. Before merging, rebase on the latest main and run a clean `npm run ci:local` with Node 22 in a checkout with its own dependencies. This review used an existing matching dependency tree through a local symlink and skipped reinstalling it.
+
 ## December 10, WHOOP live dashboard hotfix
 
 Reproduced Health → WHOOP Dashboard serving the February screenshot fallback on the live site. The live service currently reports no stored WHOOP connection. This narrow branch removes the archived fallback, provides an owner reconnect path, and returns both OAuth outcomes to the actual dashboard without displaying arbitrary URL strings. No provider permissions, private/public payloads, Watch routes or infrastructure are changed. Confirm owner consent, a numeric live Day Strain and fresh data on the Watch separately before calling the integration fixed.

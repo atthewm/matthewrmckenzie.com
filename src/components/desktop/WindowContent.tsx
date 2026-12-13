@@ -49,6 +49,7 @@ interface WindowContentProps {
 }
 
 const appComponents: Record<string, React.ComponentType<{ contentHtml?: string; fsItem?: FSItem }>> = {
+  TimeMachineApp: dynamic(() => import("@/components/apps/TimeMachineApp")),
   AboutApp,
   ProjectsApp,
   ContactApp,

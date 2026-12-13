@@ -20,7 +20,6 @@ export interface BoardGroup {
 export interface CardPlacement {
   x: number;
   y: number;
-  rotation: number;
 }
 
 export interface GroupPlacement {
@@ -39,40 +38,25 @@ export interface BoardLayout {
   height: number;
 }
 
+const NOTE = { w: 196, h: 148 };
 export const CARD_SIZES: Record<CardKind, { w: number; h: number }> = {
-  recipe: { w: 264, h: 176 },
-  split: { w: 232, h: 184 },
-  paper: { w: 220, h: 272 },
-  folder: { w: 232, h: 164 },
-  link: { w: 212, h: 136 },
-  polaroid: { w: 184, h: 206 },
+  recipe: { w: NOTE.w, h: 252 },
+  split: NOTE,
+  paper: NOTE,
+  folder: NOTE,
+  link: NOTE,
+  polaroid: NOTE,
 };
 
-/** Gutter between cards. Jitter plus rotation overhang must stay well inside half of it. */
-const GAP = 40;
-const GROUP_GAP = 88;
-const ROW_GAP = 72;
-const LABEL_SPACE = 84;
-/** Empty cork around the content, in world units. The camera anchors to it. */
-export const BOARD_MARGIN = 72;
-const MAX_JITTER = 5;
-const MAX_ROTATION_DEG = 1.5;
-/** Groups stack about this tall (world units) before spilling into another column. */
-const TARGET_GROUP_HEIGHT = 640;
-const MAX_COLS = 6;
-/** Small groups read best as a single row. */
-const SINGLE_ROW_MAX = 3;
-/** Wrap groups onto a new row once a row passes this aspect (width over height). */
-const TARGET_ASPECT = 2;
+const GAP = 18;
+const GROUP_GAP = 32;
+const ROW_GAP = 24;
+const LABEL_SPACE = 46;
+const BOARD_MARGIN = 18;
 
-/** Small stable string hash (FNV-1a) used for jitter and pin colors. */
-export function hashString(input: string): number {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < input.length; i++) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return h >>> 0;
+/** A narrow phone opens with two whole notes across. Reflow a resized window too. */
+export function boardColumns(viewWidth: number): number {
+  return Math.min(6, Math.max(2, Math.floor(viewWidth / 180)));
 }
 
 export function cardKind(item: FSItem): CardKind {
@@ -132,103 +116,47 @@ export function buildGroups(folder: FSItem, isOwner = false): BoardGroup[] {
   return [...groups, ...nested];
 }
 
-function columnsFor(count: number, cellH: number): number {
-  if (count <= SINGLE_ROW_MAX) return count;
-  const rows = Math.max(1, Math.floor((TARGET_GROUP_HEIGHT + GAP) / (cellH + GAP)));
-  return Math.min(MAX_COLS, Math.max(1, Math.ceil(count / rows)));
-}
-
-/** Deterministic value in [-1, 1] from a hash and a bit offset. */
-function unit(h: number, shift: number): number {
-  return (((h >>> shift) % 201) - 100) / 100;
-}
-
-interface GroupBlock {
-  group: BoardGroup;
-  cols: number;
-  cellW: number;
-  cellH: number;
-  width: number;
-  height: number;
-}
-
-function measure(group: BoardGroup): GroupBlock {
-  const sizes = group.items.map((i) => CARD_SIZES[cardKind(i)]);
-  const cellW = Math.max(...sizes.map((s) => s.w));
-  const cellH = Math.max(...sizes.map((s) => s.h));
-  const cols = columnsFor(group.items.length, cellH);
-  const rows = Math.ceil(group.items.length / cols);
-  return {
-    group,
-    cols,
-    cellW,
-    cellH,
-    width: cols * cellW + (cols - 1) * GAP,
-    height: LABEL_SPACE + rows * cellH + (rows - 1) * GAP,
-  };
-}
-
-/** Greedy shelf packing: fill a row left to right, wrap once it gets wider than the target. */
-function packRows(blocks: GroupBlock[]): GroupBlock[][] {
-  const area = blocks.reduce((sum, b) => sum + (b.width + GROUP_GAP) * (b.height + ROW_GAP), 0);
-  const widest = Math.max(...blocks.map((b) => b.width));
-  const targetWidth = Math.max(widest, Math.sqrt(area * TARGET_ASPECT));
-  const rows: GroupBlock[][] = [];
-  let row: GroupBlock[] = [];
-  let rowWidth = 0;
-  for (const block of blocks) {
-    const next = rowWidth + (row.length ? GROUP_GAP : 0) + block.width;
-    if (row.length && next > targetWidth) {
-      rows.push(row);
-      row = [];
-      rowWidth = 0;
-    }
-    rowWidth += (row.length ? GROUP_GAP : 0) + block.width;
-    row.push(block);
-  }
-  if (row.length) rows.push(row);
-  return rows;
-}
-
 /**
- * Lay groups out as tidy grids of cards. Groups flow left to right and wrap
- * into rows so the board stays roughly screen shaped. Each card is pinned at
- * the top center of a fixed cell; jitter and tilt are small enough that cards never touch.
+ * Pack groups in reading order, leaving enough space between papers for
+ * panning by touch. Balance rows so seven notes form four plus three on a Mac.
+ * Dragged positions still use the same unscaled board coordinates.
  */
-export function computeLayout(groups: BoardGroup[]): BoardLayout {
+export function computeLayout(groups: BoardGroup[], columns = 6): BoardLayout {
   const cards: Record<string, CardPlacement> = {};
   const placedGroups: GroupPlacement[] = [];
-  if (groups.length === 0) return { cards, groups: placedGroups, width: BOARD_MARGIN * 2, height: BOARD_MARGIN * 2 };
+  let x = BOARD_MARGIN;
+  let y = BOARD_MARGIN;
+  let right = BOARD_MARGIN;
+  let bottom = BOARD_MARGIN;
+  let used = 0;
 
-  let cursorY = BOARD_MARGIN;
-  let maxRight = 0;
-
-  for (const row of packRows(groups.map(measure))) {
-    let cursorX = BOARD_MARGIN;
-    for (const block of row) {
-      const { group, cols, cellW, cellH, width } = block;
-      placedGroups.push({ id: group.id, label: group.label, count: group.items.length, x: cursorX, y: cursorY, width });
-
-      group.items.forEach((item, index) => {
-        const size = CARD_SIZES[cardKind(item)];
-        const h = hashString(item.id);
-        const col = index % cols;
-        const r = Math.floor(index / cols);
-        const x = cursorX + col * (cellW + GAP) + (cellW - size.w) / 2 + unit(h, 0) * MAX_JITTER;
-        const y = cursorY + LABEL_SPACE + r * (cellH + GAP) + unit(h, 8) * MAX_JITTER;
-        cards[item.id] = { x, y, rotation: unit(h, 16) * MAX_ROTATION_DEG };
-      });
-
-      cursorX += width + GROUP_GAP;
-      maxRight = Math.max(maxRight, cursorX - GROUP_GAP);
+  for (const group of groups) {
+    const count = group.items.length;
+    if (!count) continue;
+    // Keep the dashboard notes alongside the workout splits on wider boards.
+    const limit = group.id === "sub-whoop-splits" ? Math.min(3, columns) : columns;
+    const rows = Math.ceil(count / limit);
+    const cols = Math.ceil(count / rows);
+    if (used + cols > columns) {
+      x = BOARD_MARGIN;
+      y = bottom + ROW_GAP;
+      used = 0;
     }
-    cursorY += Math.max(...row.map((b) => b.height)) + ROW_GAP;
+    const height = Math.max(...group.items.map((item) => CARD_SIZES[cardKind(item)].h));
+    const width = cols * NOTE.w + (cols - 1) * GAP;
+    placedGroups.push({ id: group.id, label: group.label, count, x, y, width });
+    group.items.forEach((item, i) => {
+      cards[item.id] = {
+        x: x + (i % cols) * (NOTE.w + GAP),
+        y: y + LABEL_SPACE + Math.floor(i / cols) * (height + GAP),
+      };
+    });
+
+    right = Math.max(right, x + width);
+    bottom = Math.max(bottom, y + LABEL_SPACE + rows * height + (rows - 1) * GAP);
+    x += width + GROUP_GAP;
+    used += cols;
   }
 
-  return {
-    cards,
-    groups: placedGroups,
-    width: maxRight + BOARD_MARGIN,
-    height: cursorY - ROW_GAP + BOARD_MARGIN,
-  };
+  return { cards, groups: placedGroups, width: right + BOARD_MARGIN, height: bottom + BOARD_MARGIN };
 }
