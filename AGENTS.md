@@ -14,7 +14,7 @@ GitHub repo [atthewm/matthewrmckenzie.com](https://github.com/atthewm/matthewrmc
 
 ## Stack and versions
 
-Next.js 15.5.12 App Router, React 19.2.4 and TypeScript 5.9.3 from the lockfile. Tailwind CSS 3, ESLint 9 with legacy configuration, and Vitest 5.1.0.
+Next.js 15.5.29 App Router, React 19.2.4 and TypeScript 5.9.3 from the lockfile. Tailwind CSS 3, ESLint 9 with legacy configuration, and Vitest 5.1.0.
 
 ## Commands
 

@@ -38,3 +38,4 @@
 
 * 2026-12-12. Polish the personal site and keep its existing functions, including right-click, desktop icons, the app bar and Panther-style video wallpaper. Improve the pinboards and add Time Machine with period icons. Check the work with design and functional audits.
 * 2026-12-13. Matthew instructed publication of the reviewed Panther, Stickies and Time Machine update on the personal website.
+* 2026-12-13. Resolve the dependency advisories, rerun the audits and publish the update without changing design or functionality.

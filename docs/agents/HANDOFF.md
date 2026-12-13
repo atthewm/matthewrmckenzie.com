@@ -4,11 +4,13 @@ GitHub Actions minutes reset on December 1, 2026: on or after that date, turn ev
 
 The line above is the first thing to do on or after December 1, 2026. This repo paused no workflow and no schedule; the steps are under "Next step, on or after December 1, 2026" below.
 
-## December 13, McKenzie OS production release
+## December 13, dependency maintenance
 
-Matthew explicitly requested publication after delivery of the five-size gallery and walkthrough. The reviewed application is commit `5cc0da6` based on `a34cccd`. Ship this release through its own PR to main. The PR records the tested SHA and checks. Verify the production deployment on the public domain, including Time Machine from both launchers and the board links.
+The Panther and Leopard release shipped through PR 50 at `4a3f9eb`. Matthew requested a dependency-only update, a repeat of the audits and production publication. The branch `codex/dec13-dependency-release` keeps all application files, media, CSS and behavior intact.
 
-Panther is the default. Time Machine changes the era while retaining notes and desktop state. See [the design audit](../desktop-audit.md) and [the historical icon sources](../leopard-icons.json). The audit describes the original local review. Its asset licensing question remains open. The gallery and recording are under `~/screenshots/mckenzie-time-machine/` on the review Mac.
+The full npm audit went from 16 findings to zero and the production audit from five to zero. The Next.js and Tailwind Typography overrides resolve two pinned CSS dependencies. Recheck the upstream pins when upgrading those packages. Remove an override only when the clean install and both audits pass without it. The production release uses the reviewed PR on main. The release PR records checks on the tested revision.
+
+Local visual comparisons and repeat checks are under `~/screenshots/mckenzie-dependency-release/`. The [original design review](../desktop-audit.md) remains the historical record for the UI. Asset permissions remain a separate open item.
 
 ## December 10, WHOOP live dashboard hotfix
 

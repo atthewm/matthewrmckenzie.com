@@ -1,5 +1,9 @@
 # Session log
 
+## 2026-12-13, dependency maintenance
+
+Updated the dependency manifests and refreshed the stack version in AGENTS.md. Kept Next.js on 15.5. Both npm audits reached zero after a clean Node 22 install. The build, 500 tests, 40 metadata checks, 76 browser checks, 10 round trips and 180 automated accessibility scans passed. Home page styles matched production. The separate design checker flagged label contrast over video, along with existing landing page assumptions and the local analytics endpoint. No layout or content changes were made.
+
 ## 2026-12-13, McKenzie OS release request
 
 Matthew asked to put the reviewed design live. Confirmed production was serving `a34cccd` and the application changes in `5cc0da6` are based on that revision. Rechecked the release with a separate clean install on Node 22. The release PR carries the final local results and production check status is available through Vercel and GitHub.
