@@ -1,5 +1,9 @@
 # Session log
 
+## 2026-12-13, McKenzie OS release request
+
+Matthew asked to put the reviewed design live. Confirmed production was serving `a34cccd` and the application changes in `5cc0da6` are based on that revision. Rechecked the release with a separate clean install on Node 22. The release PR carries the final local results and production check status is available through Vercel and GitHub.
+
 ## 2026-12-12, Panther and Leopard desktop review
 
 Polished the phone launcher and desktop, made board notes legible and reachable, repaired the short File menu, context menu Escape and repeated New Sticky Note, and implemented the Time Machine switch. Preserved public content, reading routes and existing board actions. The [audit](../desktop-audit.md) covers the local production build, 500 passing tests, 38 browser flows per era, ten round trips, 180 current accessibility scans, Lighthouse and remaining cautions. Local screenshots and recording await review. No publication.

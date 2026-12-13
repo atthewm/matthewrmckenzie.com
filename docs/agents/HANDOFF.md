@@ -4,11 +4,11 @@ GitHub Actions minutes reset on December 1, 2026: on or after that date, turn ev
 
 The line above is the first thing to do on or after December 1, 2026. This repo paused no workflow and no schedule; the steps are under "Next step, on or after December 1, 2026" below.
 
-## December 12, McKenzie OS design review
+## December 13, McKenzie OS production release
 
-Local branch `codex/panther-time-machine` starts at `a34cccd`. Panther is the default. Time Machine switches to Leopard and back without resetting the desktop. Boards use sticky notes and keep their actions. See [the audit](../desktop-audit.md) and [icon sources](../leopard-icons.json). Open `~/screenshots/mckenzie-time-machine/index.html` on this Mac for the review gallery and recording.
+Matthew explicitly requested publication after delivery of the five-size gallery and walkthrough. The reviewed application is commit `5cc0da6` based on `a34cccd`. Ship this release through its own PR to main. The PR records the tested SHA and checks. Verify the production deployment on the public domain, including Time Machine from both launchers and the board links.
 
-Await Matthew's visual approval at all five sizes in both appearances. Confirm web use rights for the historical icons and Aurora background or replace them before public distribution. No branch push, PR or deployment. Before merging, rebase on the latest main and run a clean `npm run ci:local` with Node 22 in a checkout with its own dependencies. This review used an existing matching dependency tree through a local symlink and skipped reinstalling it.
+Panther is the default. Time Machine changes the era while retaining notes and desktop state. See [the design audit](../desktop-audit.md) and [the historical icon sources](../leopard-icons.json). The audit describes the original local review. Its asset licensing question remains open. The gallery and recording are under `~/screenshots/mckenzie-time-machine/` on the review Mac.
 
 ## December 10, WHOOP live dashboard hotfix
 
