@@ -3,8 +3,8 @@
 import { chooseAppearance } from "@/lib/appearance";
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { Sun, Moon, Monitor } from "lucide-react";
-import { useDesktop, type Theme } from "@/hooks/useDesktopStore";
+import { Sun, Moon, Monitor, Search } from "lucide-react";
+import { DESKTOP_DOCK_CLEARANCE, MENU_BAR_HEIGHT, useDesktop, type Theme } from "@/hooks/useDesktopStore";
 import { getRootItems, findFSItem, type FSItem } from "@/data/fs";
 import { useOwnerSession } from "@/hooks/useOwnerSession";
 import { useOpenInBrowser } from "@/lib/browserStore";
@@ -30,6 +30,7 @@ function Clock() {
     function tick() {
       setTime(
         new Date().toLocaleTimeString("en-US", {
+          weekday: "short",
           hour: "numeric",
           minute: "2-digit",
           hour12: true,
@@ -391,7 +392,7 @@ function SubmenuItem({
 // Main MenuBar
 // ---------------------------------------------------------------------------
 
-export default function MenuBar() {
+export default function MenuBar({ onSpotlight }: { onSpotlight: () => void }) {
   const { state, dispatch, openItem, closeWindow, toggleMaximize, minimizeWindow } = useDesktop();
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -525,7 +526,7 @@ export default function MenuBar() {
           const cols = Math.ceil(Math.sqrt(visible.length));
           const rows = Math.ceil(visible.length / cols);
           const w = Math.floor((window.innerWidth - 88) / cols);
-          const h = Math.floor((window.innerHeight - 70) / rows);
+          const h = Math.floor((window.innerHeight - MENU_BAR_HEIGHT - DESKTOP_DOCK_CLEARANCE) / rows);
           visible.forEach((win, i) => {
             const col = i % cols;
             const row = Math.floor(i / cols);
@@ -536,7 +537,7 @@ export default function MenuBar() {
                 width: w - 4,
                 height: h - 4,
                 x: col * w + 2,
-                y: 24 + row * h + 2,
+                y: MENU_BAR_HEIGHT + row * h + 2,
               },
             });
           });
@@ -749,7 +750,7 @@ export default function MenuBar() {
   return (
     <div
       ref={barRef}
-      className="fixed top-0 left-0 right-0 h-menubar z-menubar
+      className="os-menu fixed top-0 left-0 right-0 h-menubar z-menubar
                   flex items-center justify-between px-3
                   border-b select-none"
       style={{
@@ -779,7 +780,7 @@ export default function MenuBar() {
                 onMouseDown={() => openMenuFromMouse(activeMenu === name ? null : name)}
                 onMouseEnter={() => { if (activeMenu) openMenuFromMouse(name); }}
               >
-                {name === "\uF8FF" ? (isMobile ? "MCK_OS" : "McKenzie OS") : name}
+                {name === "\uF8FF" ? <><span className="os-mark" aria-hidden="true" />McKenzie OS</> : name}
               </button>
               {activeMenu === name && (
                 <MenuDropdown
@@ -808,7 +809,7 @@ export default function MenuBar() {
         <div ref={themeRef} className="relative">
           <button
             onClick={() => setShowThemeMenu(!showThemeMenu)}
-            className="p-0.5 rounded hover:bg-desktop-border/50 transition-colors"
+            className="os-theme rounded hover:bg-desktop-border/50 transition-colors"
             aria-label="Change theme"
             aria-haspopup="menu"
             aria-expanded={showThemeMenu}
@@ -849,6 +850,9 @@ export default function MenuBar() {
         </div>
 
         <Clock />
+        <button className="os-search" onClick={onSpotlight} aria-label="Open Spotlight" title="Spotlight (⌘ Space)">
+          <Search size={15} strokeWidth={2.5} />
+        </button>
       </div>
     </div>
   );

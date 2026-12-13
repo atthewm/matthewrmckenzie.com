@@ -1,0 +1,167 @@
+/* Shared skin for the interactive desktop and its phone springboard. */
+:root {
+  --os-wall: url("/eras/panther.webp");
+  --os-metal: repeating-linear-gradient(transparent 0 1px, #495a6810 1px 2px),
+    linear-gradient(#fdfdfe, #edf0f3 46%, #d0d6db);
+  --os-ink: #141920;
+  --os-shine: inset 0 1px #fff, 0 1px 0 #1c283367;
+  --os-shade: 0 1px 2px #000, 0 1px 5px #071632d9, 0 0 1px #14254c;
+  --os-blue: linear-gradient(#327ae5, #1454bd);
+}
+:root[data-era="leopard"] {
+  --os-wall: url("/eras/leopard.webp");
+  --os-metal: linear-gradient(#f5f4f6ef, #d2cfd4e0);
+}
+:root.dark {
+  --os-metal: linear-gradient(#535b64f7, #363d46f7 55%, #292d35f7);
+  --os-ink: #f9fafb;
+  --os-shine: inset 0 1px #fff3, 0 1px 0 #0009;
+}
+.os-portrait {
+  display: block;
+  background: black url("/headshot.jpg") center/cover;
+  box-shadow: 0 1px 3px #0c132744, 0 0 0 1px #0a121f55;
+  border: 3px solid #fff;
+  border-radius: 4px;
+}
+.os-mobile-bar {
+  background: var(--os-metal);
+  box-shadow: var(--os-shine);
+  position: relative;
+  z-index: 1;
+}
+.os-mobile-bar button, .os-mobile-bar label { color: var(--os-ink); min-height: 44px; }
+.os-wallpaper, .os-wallpaper video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.os-wallpaper { background: #25518d var(--os-wall) center/cover; }
+.dark .os-wallpaper { filter: saturate(.68) brightness(.56); }
+
+/* Top strip and menus */
+.os-menu { height: 26px; box-shadow: var(--os-shine); }
+.os-menu[style] { background: var(--os-metal) !important; border-bottom: 0; }
+.os-menu [role="menubar"] > [role="none"] > button {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 0;
+  font-size: 13px;
+  line-height: 1;
+}
+.os-menu .os-mark {
+  width: 17px;
+  height: 17px;
+  display: block;
+  margin-right: 12px;
+  background: url("/icons/panther/apple-logo.webp") center/32px no-repeat;
+}
+[data-era="leopard"] .os-mark { filter: brightness(.12); }
+.dark[data-era="leopard"] .os-mark { filter: brightness(4) saturate(0); }
+.os-menu [role="menu"] { box-shadow: 0 7px 18px #0004, 0 2px 4px #0003; min-width: 212px; }
+.os-menu [role="menu"] [role="menuitem"] { font-size: 13px; min-height: 27px; }
+.os-menu [role="menu"] [role="menu"] { max-height: calc(100dvh - 46px); overflow-y: auto; overscroll-behavior: contain; }
+.os-menu [role="menuitem"][aria-expanded="true"], .os-menu [role="menu"] [role="menuitem"]:not(:disabled):is(:hover,:focus) {
+  color: white;
+  background: var(--os-blue);
+}
+.os-menu .tabular-nums { font-size: 13px; }
+.os-theme, .os-search { display: grid; place-items: center; width: 26px; height: 26px; }
+.os-theme svg { width: 16px; height: 16px; }
+.os-search:hover { color: white; background: var(--os-blue); }
+
+/* A vCard preview behaves like every other draggable desktop alias. */
+.desktop-alias[data-alias="card"] { width: 314px; gap: 9px; }
+.contact-alias {
+  color: #2b3036;
+  background: linear-gradient(112deg, #fff 20%, #f6f5ed 98%);
+  display: flex;
+  align-items: center;
+  text-align: left;
+  padding: 16px;
+  gap: 15px;
+  border: 1px solid #fff;
+  border-radius: 6px;
+  box-shadow: 0 1px 0 #6f7580, 0 2px 0 #eee, 0 3px 5px #0b22496b, 0 10px 24px -5px #031d4c70;
+  font: 13px/1.42 "Helvetica Neue", Arial, sans-serif;
+}
+.contact-alias .os-portrait { width: 75px; height: 75px; flex-shrink: 0; }
+.contact-alias b { display: block; font-size: 19px; line-height: 1.2; margin-bottom: 5px; letter-spacing: -.45px; }
+.contact-role { display: block; text-wrap: balance; }
+.contact-alias strong { display: block; font-size: 12px; color: #24518b; margin-top: 6px; }
+.dark .contact-alias {
+  background: linear-gradient(115deg, #394151, #232938);
+  color: white;
+  border-color: #aabed277;
+  box-shadow: 0 2px 0 #656975, 0 7px 23px #0006;
+}
+.dark .contact-alias strong { color: #b6d9ff; }
+.alias-label {
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-shadow: var(--os-shade);
+  white-space: nowrap;
+  padding: 1px 4px;
+  color: white;
+}
+.alias-picture { filter: drop-shadow(0 2px 3px #03143550); }
+.alias-picture, .contact-alias { transition: transform .15s ease; }
+.desktop-alias:hover :is(.alias-picture,.contact-alias) { transform: translateY(-2px); }
+.desktop-alias[data-selected="true"] .alias-label { background: #1655a8; text-shadow: none; }
+.desktop-alias[data-selected="true"] :is(.alias-picture,.contact-alias) { outline: 2px solid #d7e7ffa8; outline-offset: 3px; border-radius: 4px; }
+
+/* Panther's flat translucent tray becomes a reflective shelf in Leopard. */
+.os-dock {
+  --dock-cell: min(55px, calc((100vw - 93px) / var(--dock-count)));
+  bottom: 0;
+  padding: 4px 9px 10px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, #ebf5ff77, #bed9f157);
+  border: 1px solid #f2fbffba;
+  border-bottom: 0;
+  box-shadow: 0 2px 11px #0003, inset 0 1px 0 #ffffff54;
+  backdrop-filter: saturate(125%) blur(14px);
+}
+.dark .os-dock { background: linear-gradient(#c7e0ff3b, #a3abbe29); border-color: #d5e5fa75; }
+.os-dock .dock-divider { height: calc(var(--dock-cell) * .83) !important; background: #1c324982 !important; box-shadow: 1px 0 #fff; }
+.os-dock .dock-label { font-size: 11px; }
+.os-dock button:focus-visible .dock-label { opacity: 1; transform: none; }
+.os-dock .dock-dot { clip-path: polygon(50% 0,100% 100%,0 100%); background: #09243e !important; width: 7px !important; height: 5px !important; }
+.dark .os-dock .dock-dot { background: white !important; }
+[data-era="leopard"] .os-dock { background: transparent; box-shadow: none; border-color: transparent; backdrop-filter: none; }
+[data-era="leopard"] .os-dock::before {
+  content: "";
+  position: absolute;
+  inset: 47% -12px 0;
+  background: linear-gradient(#eef4ffcf, #c2c1d3aa 4%, #eeeeff69 14%, #868397b3 85%, #c5cad9 87%, #434556 99%);
+  clip-path: polygon(2% 0,98% 0,100% 90%,100% 100%,0 100%,0 90%);
+}
+[data-era="leopard"] .dock-picture img { -webkit-box-reflect: below -5px linear-gradient(transparent 76%, #0007); }
+[data-era="leopard"] .dock-dot {
+  clip-path: none;
+  width: 6px !important;
+  height: 4px !important;
+  background: #efffff !important;
+  box-shadow: 0 0 4px 2px #7fdfff !important;
+}
+.os-titlebar {
+  height: 30px;
+  background: var(--os-metal) !important;
+  box-shadow: var(--os-shine);
+  position: relative;
+  touch-action: none;
+}
+.os-titlebar .os-window-title { font-size: 13px; }
+.dark .os-window-title { text-shadow: 0 1px #0008 !important; }
+.os-titlebar .aqua-btn { width: 14px; height: 14px; transition: filter .15s; }
+.os-titlebar .aqua-btn::after { width: 8px; height: 5px; background: linear-gradient(#fffe, #fff0); }
+.os-titlebar .aqua-close { background: radial-gradient(ellipse at 50% 85%, #ffad87, #f43629 45%, #941713 95%); }
+.os-titlebar .aqua-minimize { background: radial-gradient(ellipse at 50% 85%, #fff49a, #ffb113 48%, #b36c00 92%); }
+.os-titlebar .aqua-zoom { background: radial-gradient(ellipse at 50% 85%, #ceff94, #70ca27 48%, #337413 92%); }
+.os-titlebar .aqua-buttons-unfocused .aqua-btn { background: linear-gradient(#aaa,#eee); }
+.os-window:has(.tm) > .overflow-auto { display: grid; }
+.os-window:has(.tm) > .overflow-auto > .tm { min-height: min-content; }
+[data-reduce-motion] :is(.tm-snapshot, .dock-app, .alias-picture, .contact-alias, .os-window, .board-card, .card-face) {
+  transition: none !important;
+  animation: none !important;
+}

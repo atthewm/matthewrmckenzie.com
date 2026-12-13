@@ -1,6 +1,6 @@
 "use client";
 
-import React, { forwardRef } from "react";
+import React, { forwardRef, useId } from "react";
 
 // ============================================================================
 // BACKPACK
@@ -21,6 +21,7 @@ const Backpack = forwardRef<HTMLDivElement, BackpackProps>(function Backpack(
   { isOpen, isHot, isGulping, packedCount },
   ref,
 ) {
+  const shade = useId();
   const state = isHot ? "hot" : isOpen ? "open" : "idle";
   return (
     <div
@@ -30,12 +31,12 @@ const Backpack = forwardRef<HTMLDivElement, BackpackProps>(function Backpack(
       data-state={state}
       aria-hidden
     >
-      <svg viewBox="0 0 96 104" width="84" height="92">
+      <svg viewBox="0 0 96 104" width="32" height="35">
         {/* straps */}
         <path d="M30 22 C30 8, 66 8, 66 22" fill="none" stroke="#5a3a22" strokeWidth="6" strokeLinecap="round" />
         {/* body */}
         <rect x="14" y="22" width="68" height="76" rx="18" fill="#c0603a" />
-        <rect x="14" y="22" width="68" height="76" rx="18" fill="url(#backpack-shade)" />
+        <rect x="14" y="22" width="68" height="76" rx="18" fill={`url(#${shade})`} />
         {/* front pocket */}
         <rect x="24" y="62" width="48" height="28" rx="9" fill="#a24e2e" />
         <line x1="30" y1="70" x2="66" y2="70" stroke="#e7b48f" strokeWidth="2" strokeDasharray="3 3" />
@@ -45,7 +46,7 @@ const Backpack = forwardRef<HTMLDivElement, BackpackProps>(function Backpack(
           <rect x="44" y="44" width="8" height="12" rx="2" fill="#e8c26a" />
         </g>
         <defs>
-          <linearGradient id="backpack-shade" x1="0" y1="0" x2="1" y2="0">
+          <linearGradient id={shade} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stopColor="rgba(255,255,255,0.18)" />
             <stop offset="0.6" stopColor="rgba(0,0,0,0)" />
             <stop offset="1" stopColor="rgba(0,0,0,0.18)" />

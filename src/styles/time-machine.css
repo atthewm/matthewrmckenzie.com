@@ -1,0 +1,153 @@
+/* Two snapshots of the same workspace, set against the Leopard starfield. */
+.tm {
+  color: white;
+  background: #060813;
+  font-family: "Lucida Grande", "Helvetica Neue", sans-serif;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  container-type: inline-size;
+}
+.tm-scene {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 34px;
+  padding: 54px 16px 28px;
+  background: radial-gradient(ellipse at center, #07457740, #0307138c), url("/eras/leopard.webp") center/cover;
+}
+.tm-stack { width: min(94%, 470px); position: relative; isolation: isolate; }
+.tm-stack::before, .tm-stack::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  border: 1px solid #ffffffaa;
+  box-shadow: 0 0 32px #a5e1ff40;
+  background: linear-gradient(#d0e4f880 0 6%, #6785ad99 6% 100%);
+  transform: translateY(-18px) scaleX(.88);
+  z-index: -1;
+}
+.tm-stack::after { transform: translateY(-33px) scaleX(.75); opacity: .65; z-index: -2; }
+.tm-snapshot {
+  position: relative;
+  border-radius: 5px;
+  aspect-ratio: 1.6;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #fff9, 0 15px 35px #0009;
+  background: #214985 url("/eras/panther.webp") center/cover;
+  animation: snapshot-arrive .38s ease-out;
+}
+.tm-snapshot[data-snapshot="leopard"] { background-image: url("/eras/leopard.webp"); }
+.tm-menubar { white-space: nowrap; font: bold 8px/16px "Lucida Grande", sans-serif; color: #14171b; padding: 0 6px; background: linear-gradient(#fff, #e7eaee); }
+.tm-files, .tm-dock { display: flex; position: absolute; gap: 5px; }
+.tm-files { top: 23px; right: 8px; flex-direction: column; }
+.tm-dock {
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #f5faff5c;
+  border: 1px solid #fffa;
+  padding: 2px 4px;
+}
+.tm-dock img { max-width: 6cqw; max-height: 6cqw; }
+[data-snapshot="leopard"] .tm-dock {
+  background: linear-gradient(transparent 50%, #ffffff70 51%, #2d2e36 96%, #fff);
+  border: none;
+  padding-bottom: 6px;
+}
+.tm-timeline { display: flex; justify-content: center; gap: 18px; }
+.tm-timeline button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 106px;
+  min-height: 88px;
+  padding: 8px 4px;
+  border: 1px solid #fff6;
+  border-radius: 8px;
+  background: linear-gradient(#272f40f2, #070c17eb);
+  box-shadow: 0 4px 10px #0006, inset 0 1px #ffffff29;
+  font-size: 13px;
+}
+.tm-timeline span { font-size: 12px; color: #c8d4f1; font-variant-numeric: tabular-nums; }
+.tm-timeline small { font-size: 11px; color: #bce6fa; }
+.tm-timeline button[aria-pressed="true"] { box-shadow: 0 0 0 2px white, 0 0 22px #73dfffab; background: linear-gradient(#29517b, #0c203b); }
+.tm-timeline button:hover { border-color: white; }
+.tm-foot {
+  padding: 22px 16px max(26px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 19px;
+  color: white;
+  border-top: 1px solid #ffffff3b;
+  background: linear-gradient(#333744, #131623);
+}
+.tm-foot h2 { font-size: 17px; font-weight: bold; line-height: 1.5; }
+.tm-foot p { font-size: 13px; line-height: 1.6; color: #d2d9e6; }
+.tm-travel {
+  min-height: 44px;
+  padding: 0 22px;
+  color: #041e40;
+  border: 1px solid #335b95;
+  font-size: 14px;
+  font-weight: 600;
+  background: linear-gradient(#e0f8ff, #9bd2ff 48%, #65affd 50%, #aeebff);
+  box-shadow: inset 0 1px white, 0 0 0 1px #000, 0 2px 4px #0006;
+  text-shadow: 0 1px #fff9;
+  border-radius: 24px;
+}
+.tm-travel:hover { filter: brightness(1.1); }
+.tm-travel:active { filter: brightness(.93); }
+.tm button:focus-visible { outline: 3px solid #a2f5ff; outline-offset: 5px; }
+@container (min-width: 530px) {
+  .tm-scene { flex-direction: row; padding: 55px 26px 30px; gap: 28px; }
+  .tm-timeline { flex-direction: column; }
+  .tm-foot { text-align: left; flex-direction: row; justify-content: space-between; padding: 18px 24px; }
+  .tm-travel { padding-inline: 16px; }
+}
+.era-flight {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9650;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, transparent 10%, #0b0f2ddd 48%, #060816 80%);
+  animation: era-flight 900ms ease-out forwards;
+}
+.era-tunnel {
+  position: absolute;
+  inset: 0;
+  background: url("/eras/leopard.webp") center/cover;
+  mask-image: radial-gradient(ellipse at center, transparent 10%, #000 48%);
+  animation: era-rush 880ms cubic-bezier(.4,.15,.75,.6) both;
+}
+@keyframes snapshot-arrive { from { opacity: .3; transform: translateY(-15px) scale(.88); } }
+@keyframes era-rush { from { transform: scale(.95); } to { transform: scale(6); } }
+@keyframes era-flight { 0% { opacity: .94; } 35% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .tm-snapshot { animation: none; }
+}
+.era-trails {
+  position: absolute;
+  inset: 0;
+  animation: time-stars 810ms cubic-bezier(.49,0,.78,.28) both;
+}
+.era-trails i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: left;
+  height: 1px;
+  width: 8vmax;
+  background: linear-gradient(90deg, transparent, #d5f4ff9e 99%, white);
+}
+@keyframes time-stars {
+  0% { opacity: 0; transform: scale(.16); }
+  42% { opacity: 1; }
+  100% { opacity: .1; transform: scale(2.4); }
+}

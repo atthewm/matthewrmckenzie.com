@@ -1,4 +1,7 @@
+"use client";
+
 import React from "react";
+import { useEra, type Era } from "./EraProvider";
 
 // ============================================================================
 // MAC OS X 10.3 PANTHER ICONS - PNG Assets
@@ -16,6 +19,15 @@ interface IconProps {
 
 const iconMap: Record<string, string> = {
   // Core apps
+  "card":           "address-book.png",
+  "hobbies":        "home-folder.png",
+  "top-foods":      "documents-folder.png",
+  "url-shortener":  "network.png",
+  "nutrition":      "documents.png",
+  "work-overview":  "applications.png",
+  "media-movies":   "imovie-hd.png",
+  "media-tv":       "quicktime-player.png",
+  "media-audiobooks": "itunes-3.png",
   "start-here":     "help.png",
   "about":          "finder.png",
   "work":           "applications-folder.png",
@@ -26,15 +38,15 @@ const iconMap: Record<string, string> = {
   "terminal":       "terminal.png",
   "stickies":       "stickies.png",
   "contact":        "mail.png",
-  "guestbook":      "address-book.png",
+  "guestbook":      "textedit.png",
   "linktree":       "internet-connection.png",
   "schedule":       "ical.png",
   "ichat":          "ichat.png",
   "photo-booth":    "image-capture.png",
-  "chess":          "generic-application.png",
+  "chess":          "chess.webp",
   "minesweeper":    "calculator.png",
-  "github-projects":"terminal.png",
-  "whats-new":      "sherlock.png",
+  "github-projects":"sites-folder.png",
+  "whats-new":      "desktop.png",
   "trash":          "trash-full.png",
 
   "saved-desks":        "desktop.png",
@@ -62,7 +74,7 @@ const iconMap: Record<string, string> = {
   // Life + Health
   "life":           "macosx.png",
   "health":         "disk-utility.png",
-  "whoop-dashboard":"generic-application.png",
+  "whoop-dashboard":"console.png",
   "whoop-splits":   "folder.png",
   "whoop-split-arms-abs":   "generic-application.png",
   "whoop-split-back":       "generic-application.png",
@@ -104,7 +116,7 @@ const FALLBACK_ICON = "generic-application.png";
 const PNG_ONLY = new Set(["external-link.png", "folder.png", "internet-connection.png", "itunes-2.png", "quicktime-player.png"]);
 
 function PantherIconImg({ src, size = 32, alt, loading }: { src: string; size?: number; alt?: string; loading?: "lazy" | "eager" }) {
-  const webp = PNG_ONLY.has(src.split("/").pop() ?? "") ? null : src.replace(/\.png$/, ".webp");
+  const webp = src.endsWith(".webp") || PNG_ONLY.has(src.split("/").pop() ?? "") ? null : src.replace(/\.png$/, ".webp");
   // Lossless WebP first (same pixels, about a third lighter), PNG as fallback.
   // display: contents keeps the <img> as the only box, so layout is unchanged.
   return (
@@ -128,45 +140,42 @@ function PantherIconImg({ src, size = 32, alt, loading }: { src: string; size?: 
   );
 }
 
-// ---------------------------------------------------------------------------
-// Get a Panther icon React component for an fsItem ID (used by Dock)
-// ---------------------------------------------------------------------------
 
-const iconCache = new Map<string, React.FC<IconProps>>();
+// Leopard reused some older artwork, but replaced the folders, many apps and
+// the Dock. Every surface resolves the same icon for a given app and era.
+const leopardIcons: Record<string, string> = {
+  "time-machine": "time-machine", card: "address-book", about: "finder", work: "applications-folder",
+  writing: "textedit", now: "clock", trash: "trash-full", photos: "iphoto", music: "dvd-player",
+  videos: "quicktime-player", "apple-music": "itunes-3", contact: "mail", guestbook: "textedit",
+  health: "activity-monitor", hobbies: "home-folder", "top-foods": "documents-folder",
+  recipes: "library-folder", media: "movies-folder", ichat: "ichat", "photo-booth": "photo-booth",
+  chess: "chess", minesweeper: "calculator", terminal: "terminal", stickies: "stickies",
+  "saved-desks": "spaces", settings: "system-preferences", browser: "safari", "start-here": "help",
+  "github-projects": "folder", "whats-new": "dashboard", linktree: "network", schedule: "ical",
+  "work-overview": "desktop", resume: "documents", "media-movies": "imovie-hd",
+  "media-tv": "dvd", "media-audiobooks": "music-folder", "mix-cd": "cd", "whoop-splits": "folder",
+  "startup-archive": "macintosh-hd", "whoop-dashboard": "disk-utility", "compare-brownies": "preview",
+  "bake-by-sunday": "ical", life: "macosx", "url-shortener": "safari", essays: "documents",
+  secrets: "smart-folder", "secrets-readme": "documents", readme: "documents",
+};
 
-export function getPantherIcon(fsItemId: string): React.FC<IconProps> | null {
-  const filename = iconMap[fsItemId];
-  if (!filename) return null;
-
-  const cached = iconCache.get(fsItemId);
-  if (cached) return cached;
-
-  const IconComponent: React.FC<IconProps> = ({ size = 32 }) => (
-    <PantherIconImg src={`/icons/panther/${filename}`} size={size} alt={fsItemId} />
-  );
-  IconComponent.displayName = `PantherIcon_${fsItemId}`;
-  iconCache.set(fsItemId, IconComponent);
-  return IconComponent;
+export function getPantherIconPath(id: string, era: Era = "panther"): string {
+  if (id === "time-machine" || (era === "leopard" && leopardIcons[id])) {
+    return `/icons/leopard/${leopardIcons[id]}.webp`;
+  }
+  return `/icons/panther/${iconMap[id] || FALLBACK_ICON}`;
 }
 
-// ---------------------------------------------------------------------------
-// Get the PNG path for an fsItem ID (used by DesktopIcon, FolderView, etc.)
-// ---------------------------------------------------------------------------
-
-export function getPantherIconPath(fsItemId: string): string {
-  const filename = iconMap[fsItemId] || FALLBACK_ICON;
-  return `/icons/panther/${filename}`;
+interface AppIconProps extends IconProps {
+  itemId: string;
+  alt?: string;
+  loading?: "lazy" | "eager";
+  era?: Era;
 }
 
-// ---------------------------------------------------------------------------
-// Direct render helper: renders a Panther PNG icon by fsItem ID
-// ---------------------------------------------------------------------------
-
-// `alt` defaults to the item ID; pass "" where the icon sits beside its own
-// label. `loading="lazy"` lets a hidden grid skip its icons.
-export function PantherIcon({ itemId, size = 32, alt = itemId, loading }: { itemId: string; size?: number; alt?: string; loading?: "lazy" | "eager" }) {
-  const path = getPantherIconPath(itemId);
-  return <PantherIconImg src={path} size={size} alt={alt} loading={loading} />;
+export function PantherIcon({ itemId, size = 32, alt = itemId, loading, era }: AppIconProps) {
+  const current = useEra();
+  return <PantherIconImg src={getPantherIconPath(itemId, era ?? current.era)} size={size} alt={alt} loading={loading} />;
 }
 
 export type { IconProps };

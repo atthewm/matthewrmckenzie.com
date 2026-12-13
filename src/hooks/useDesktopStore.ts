@@ -110,8 +110,8 @@ function getDefaultWindowPosition(index: number, width?: number, height?: number
   };
 }
 
-export const MENU_BAR_HEIGHT = 22;
-export const DESKTOP_DOCK_CLEARANCE = 64;
+export const MENU_BAR_HEIGHT = 26;
+export const DESKTOP_DOCK_CLEARANCE = 74;
 
 /**
  * Boards (folders) open nearly full screen but stay a normal window, so they
@@ -154,6 +154,10 @@ export function desktopReducer(state: DesktopState, action: DesktopAction): Desk
       const winWidth = board?.width ?? fsItem.defaultSize?.width ?? 600;
       const winHeight = board?.height ?? fsItem.defaultSize?.height ?? 450;
       const pos = board ?? getDefaultWindowPosition(state.windows.length, winWidth, winHeight);
+      if (fsItem.id === "time-machine" && typeof window !== "undefined" && window.innerWidth >= 768) {
+        pos.x = Math.round((window.innerWidth - (pos.width ?? winWidth)) / 2);
+        pos.y = Math.round((window.innerHeight - MENU_BAR_HEIGHT - DESKTOP_DOCK_CLEARANCE - (pos.height ?? winHeight)) / 2) + MENU_BAR_HEIGHT;
+      }
       const newWindow: WindowState = {
         id: `win-${fsItem.id}-${Date.now()}`,
         fsItemId: fsItem.id,

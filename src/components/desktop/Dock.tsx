@@ -4,8 +4,9 @@ import React, { useState, useCallback, useRef, useEffect } from "react";
 import { dockItemIds, findFSItem, isListed, type FSItem } from "@/data/fs";
 import { useOwnerSession } from "@/hooks/useOwnerSession";
 import { useDesktop } from "@/hooks/useDesktopStore";
-import { getPantherIcon } from "./PantherIcons";
+import { PantherIcon } from "./PantherIcons";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { useSettings } from "@/hooks/useSettingsStore";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { trackEvent, trackLink } from "@/lib/analytics";
 
@@ -25,10 +26,10 @@ function DockTooltip({ label, visible }: { label: string; visible: boolean }) {
   return (
     <div
       className={`
-        absolute -top-8 left-1/2 -translate-x-1/2
+        dock-label absolute -top-8 left-1/2 -translate-x-1/2
         px-2 py-0.5 rounded
         text-2xs font-medium text-white whitespace-nowrap
-        pointer-events-none transition-all duration-150
+        pointer-events-none transition-opacity duration-150
         ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1"}
       `}
       style={{
@@ -78,11 +79,11 @@ function DockIcon({
   compact,
   reduceMotion,
 }: DockIconProps & { compact?: boolean; reduceMotion?: boolean }) {
-  const PantherIcon = getPantherIcon(item.id);
+
 
   // Fit the whole Dock, including the Trash and owner-only app, on tablets.
-  const iconBox = compact ? 34 : "clamp(30px, 4.1vw, 44px)";
-  const iconSize = compact ? 28 : 38;
+  const iconBox = "var(--dock-cell)";
+  const iconSize = 52;
 
   // Magnification: full scale at hovered, slightly less for neighbors.
   // Disabled when the user prefers reduced motion.
@@ -99,7 +100,7 @@ function DockIcon({
   return (
     <button
       ref={buttonRef}
-      className="relative flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-desktop-accent focus-visible:ring-offset-1 rounded"
+      className="dock-app relative flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-desktop-accent focus-visible:ring-offset-1 rounded"
       style={{
         transition: "transform 180ms cubic-bezier(0.25, 0.46, 0.45, 0.94)",
         transform: `scale(${scale}) translateY(${scale > 1 ? -(scale - 1) * 22 : 0}px)`,
@@ -117,7 +118,7 @@ function DockIcon({
 
       {/* The button carries the app name. */}
       <div aria-hidden="true"
-        className="relative flex items-center justify-center [&_img]:max-h-[90%] [&_img]:max-w-[90%] [&>svg]:max-h-[90%] [&>svg]:max-w-[90%]"
+        className="dock-picture relative flex items-center justify-center [&_img]:max-h-[90%] [&_img]:max-w-[90%] [&>svg]:max-h-[90%] [&>svg]:max-w-[90%]"
         style={{
           width: iconBox,
           height: iconBox,
@@ -127,24 +128,12 @@ function DockIcon({
           transition: "filter 150ms ease",
         }}
       >
-        {PantherIcon ? (
-          <PantherIcon size={iconSize} />
-        ) : (
-          /* Fallback: generic document icon */
-          <svg width={iconSize} height={iconSize} viewBox="0 0 32 32" fill="none">
-            <rect x="5" y="3" width="22" height="26" rx="3" fill="#F8F8F5" stroke="#AAA" strokeWidth="1" />
-            <path d="M5 6a3 3 0 013-3h12l7 7v19a3 3 0 01-3 3H8a3 3 0 01-3-3V6z" fill="#F8F8F5" stroke="#AAA" strokeWidth="1" />
-            <path d="M20 3v7h7" fill="#EEEEE5" stroke="#AAA" strokeWidth="1" strokeLinejoin="round" />
-            <line x1="9" y1="15" x2="23" y2="15" stroke="#DDD" strokeWidth="0.8" />
-            <line x1="9" y1="18" x2="23" y2="18" stroke="#DDD" strokeWidth="0.8" />
-            <line x1="9" y1="21" x2="18" y2="21" stroke="#DDD" strokeWidth="0.8" />
-          </svg>
-        )}
+        <PantherIcon itemId={item.id} size={iconSize} alt="" />
       </div>
 
       {/* Active indicator dot */}
       <span
-        className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 transition-all duration-200"
+        className="dock-dot absolute -bottom-1.5 left-1/2 -translate-x-1/2 transition-all duration-200"
         style={{
           width: isOpen ? 4 : 0,
           height: isOpen ? 4 : 0,
@@ -165,7 +154,7 @@ function DockIcon({
 function DockSeparator() {
   return (
     <div
-      className="self-center mx-1"
+      className="dock-divider self-center mx-1"
       style={{
         width: 1,
         height: 32,
@@ -190,7 +179,8 @@ export default function Dock({ onStickiesToggle, stickiesActive }: DockProps = {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
-  const reduceMotion = useReducedMotion();
+  const { settings } = useSettings();
+  const reduceMotion = useReducedMotion() || settings.reduceMotion;
   const { owner } = useOwnerSession();
 
   // Roving tabindex (WAI-ARIA toolbar pattern): one item is the tab stop,
@@ -292,25 +282,8 @@ export default function Dock({ onStickiesToggle, stickiesActive }: DockProps = {
       aria-label="Dock"
       aria-orientation="horizontal"
       onKeyDown={handleToolbarKeyDown}
-      className={`fixed left-1/2 -translate-x-1/2 z-dock
-                  flex items-end
-                  rounded-2xl animate-fade-in
-                  ${isMobile
-                    ? "bottom-0 px-1.5 pt-1 pb-[calc(4px+env(safe-area-inset-bottom))] max-w-[calc(100%-8px)] overflow-x-auto scrollbar-none"
-                    : "bottom-1.5 px-2.5 pt-1.5 pb-1.5"
-                  }`}
-      style={{
-        background: "var(--desktop-dock)",
-        border: "1px solid rgba(255,255,255,0.35)",
-        boxShadow: `
-          0 4px 24px rgba(0,0,0,0.18),
-          0 1px 6px rgba(0,0,0,0.12),
-          inset 0 1px 0 rgba(255,255,255,0.45)
-        `,
-        backdropFilter: "blur(28px)",
-        WebkitBackdropFilter: "blur(28px)",
-        ...(isMobile ? { borderRadius: "16px 16px 0 0", borderBottom: "none" } : {}),
-      }}
+      className="os-dock fixed left-1/2 -translate-x-1/2 z-dock flex items-end animate-fade-in"
+      style={{ "--dock-count": itemCount } as React.CSSProperties}
       onMouseLeave={handleDockLeave}
     >
       {dockEntries.map((entry, i) => {

@@ -1,332 +1,258 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
 import { Plus, X } from "lucide-react";
 import { Z_INDEX } from "@/lib/z-index";
-
-// ============================================================================
-// FLOATING STICKIES (Mac OS X 10.3 Panther Style)
-// ============================================================================
-// Individual sticky notes that float directly on the desktop, each one its
-// own draggable mini-window. Classic Panther Stickies behavior.
-// ============================================================================
+import { MENU_BAR_HEIGHT, DESKTOP_DOCK_CLEARANCE } from "@/hooks/useDesktopStore";
 
 type StickyColor = "yellow" | "pink" | "blue" | "green";
+type Point = { x: number; y: number };
+type Size = { width: number; height: number };
+type Frame = Point & Size;
 
-interface Sticky {
+interface Sticky extends Frame {
   id: string;
   text: string;
   color: StickyColor;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
   zIndex: number;
 }
 
-const COLOR_MAP: Record<StickyColor, { bg: string; header: string; border: string; text: string }> = {
-  yellow: { bg: "#FFF9C4", header: "#FDEE6E", border: "#E6C619", text: "#5D4E00" },
-  pink:   { bg: "#FCE4EC", header: "#F8B4CA", border: "#E06090", text: "#4A0E22" },
-  blue:   { bg: "#E3F2FD", header: "#A0CFF0", border: "#5098D0", text: "#0D2137" },
-  green:  { bg: "#E8F5E9", header: "#A8D8A8", border: "#58A858", text: "#1B3A1D" },
-};
-
 const COLORS: StickyColor[] = ["yellow", "pink", "blue", "green"];
 const STORAGE_KEY = "mmck-stickies-v2";
-const DEFAULT_WIDTH = 220;
-const DEFAULT_HEIGHT = 180;
-const BASE_Z_INDEX: number = Z_INDEX.sticky;
+const WELCOME = "Welcome to Stickies!\n\nClick the + to add a new note.\nDrag the header to move it.";
 
-function generateId() {
-  return Math.random().toString(36).slice(2, 9);
+function newSticky(point: Point, color: StickyColor = "yellow", text = ""): Sticky {
+  return {
+    id: Math.random().toString(36).slice(2, 9),
+    text, color, x: point.x, y: point.y,
+    width: 220, height: 180, zIndex: Z_INDEX.sticky,
+  };
 }
 
 function loadStickies(): Sticky[] {
-  if (typeof window === "undefined") return [];
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
+    const notes = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if (Array.isArray(notes)) return notes;
   } catch {
-    // ignore
+    // Private browsing may block storage. Notes still work in memory.
   }
-  return [
-    {
-      id: generateId(),
-      text: "Welcome to Stickies!\n\nClick the + to add a new note.\nDrag the header to move it.",
-      color: "yellow",
-      x: 80,
-      y: 60,
-      width: DEFAULT_WIDTH,
-      height: DEFAULT_HEIGHT,
-      zIndex: BASE_Z_INDEX,
-    },
-  ];
+  return [];
 }
 
-// ---------------------------------------------------------------------------
-// Single sticky note
-// ---------------------------------------------------------------------------
+function viewportSize(): Size {
+  return typeof window === "undefined"
+    ? { width: 0, height: 0 }
+    : { width: window.innerWidth, height: window.innerHeight };
+}
+
+// Fit saved notes to the current display without overwriting the original frame.
+function fitFrame(frame: Frame, view: Size): Frame {
+  const top = MENU_BAR_HEIGHT + 8;
+  const bottom = view.height - DESKTOP_DOCK_CLEARANCE - 12;
+  const width = Math.min(view.width - 16, Math.max(160, frame.width));
+  const height = Math.max(60, Math.min(bottom - top, Math.max(100, frame.height)));
+  return {
+    x: Math.max(8, Math.min(frame.x, view.width - width - 8)),
+    y: Math.max(top, Math.min(frame.y, bottom - height)),
+    width, height,
+  };
+}
+
+function bringForward(notes: Sticky[], id: string) {
+  const highest = Math.max(Z_INDEX.sticky, ...notes.map(note => note.zIndex));
+  if (notes.find(note => note.id === id)?.zIndex === highest) return notes;
+  return notes.map(note => note.id === id ? { ...note, zIndex: highest + 1 } : note);
+}
 
 interface StickyNoteProps {
   sticky: Sticky;
+  viewport: Size;
   onUpdate: (id: string, patch: Partial<Sticky>) => void;
   onDelete: (id: string) => void;
   onFocus: (id: string) => void;
+  onCreate: (point: Point, color?: StickyColor) => void;
 }
 
-function StickyNote({ sticky, onUpdate, onDelete, onFocus }: StickyNoteProps) {
-  const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
-  const resizeRef = useRef<{ startX: number; startY: number; origW: number; origH: number } | null>(null);
-  const colors = COLOR_MAP[sticky.color];
+function StickyNote({ sticky, viewport, onUpdate, onDelete, onFocus, onCreate }: StickyNoteProps) {
+  const gesture = useRef<{ point: Point; frame: Frame } | null>(null);
+  const frame = fitFrame(sticky, viewport);
+  const { id, color } = sticky;
 
-  const handlePointerDown = useCallback(() => {
-    onFocus(sticky.id);
-  }, [sticky.id, onFocus]);
-
-  // Drag header
-  const startDrag = useCallback((e: React.PointerEvent) => {
-    e.preventDefault();
-    onFocus(sticky.id);
-    dragRef.current = {
-      startX: e.clientX,
-      startY: e.clientY,
-      origX: sticky.x,
-      origY: sticky.y,
+  function handleGrip(resize: boolean) {
+    function move(origin: Frame, dx: number, dy: number) {
+      const next = resize
+        ? { ...origin, width: origin.width + dx, height: origin.height + dy }
+        : { ...origin, x: origin.x + dx, y: origin.y + dy };
+      onUpdate(id, fitFrame(next, viewport));
+    }
+    const action = resize ? "Resize note" : "Move note";
+    return {
+      role: "group",
+      tabIndex: 0,
+      "aria-label": action,
+      "aria-description": "Drag or use the arrow keys.",
+      title: action + " with the arrow keys or by dragging",
+      onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+        if (e.button !== 0) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        gesture.current = { point: { x: e.clientX, y: e.clientY }, frame };
+      },
+      onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+        if (!gesture.current || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+        const { point, frame: origin } = gesture.current;
+        move(origin, e.clientX - point.x, e.clientY - point.y);
+      },
+      onLostPointerCapture() { gesture.current = null; },
+      onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+        const dx = e.key === "ArrowLeft" ? -10 : e.key === "ArrowRight" ? 10 : 0;
+        const dy = e.key === "ArrowUp" ? -10 : e.key === "ArrowDown" ? 10 : 0;
+        if (!dx && !dy) return;
+        e.preventDefault();
+        e.stopPropagation();
+        move(frame, dx, dy);
+      },
     };
-
-    const onMove = (ev: PointerEvent) => {
-      if (!dragRef.current) return;
-      const dx = ev.clientX - dragRef.current.startX;
-      const dy = ev.clientY - dragRef.current.startY;
-      onUpdate(sticky.id, {
-        x: dragRef.current.origX + dx,
-        y: dragRef.current.origY + dy,
-      });
-    };
-    const onUp = () => {
-      dragRef.current = null;
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-  }, [sticky.id, sticky.x, sticky.y, onUpdate, onFocus]);
-
-  // Resize handle
-  const startResize = useCallback((e: React.PointerEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    onFocus(sticky.id);
-    resizeRef.current = {
-      startX: e.clientX,
-      startY: e.clientY,
-      origW: sticky.width,
-      origH: sticky.height,
-    };
-
-    const onMove = (ev: PointerEvent) => {
-      if (!resizeRef.current) return;
-      const dx = ev.clientX - resizeRef.current.startX;
-      const dy = ev.clientY - resizeRef.current.startY;
-      onUpdate(sticky.id, {
-        width: Math.max(160, resizeRef.current.origW + dx),
-        height: Math.max(100, resizeRef.current.origH + dy),
-      });
-    };
-    const onUp = () => {
-      resizeRef.current = null;
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-  }, [sticky.id, sticky.width, sticky.height, onUpdate, onFocus]);
-
-  // Cycle color
-  const cycleColor = useCallback(() => {
-    const idx = COLORS.indexOf(sticky.color);
-    const next = COLORS[(idx + 1) % COLORS.length];
-    onUpdate(sticky.id, { color: next });
-  }, [sticky.id, sticky.color, onUpdate]);
+  }
 
   return (
     <div
-      className="absolute rounded shadow-lg flex flex-col select-none"
-      style={{
-        left: sticky.x,
-        top: sticky.y,
-        width: sticky.width,
-        height: sticky.height,
-        zIndex: sticky.zIndex,
-        background: colors.bg,
-        border: `1px solid ${colors.border}`,
-      }}
-      onPointerDown={handlePointerDown}
+      className="floating-note"
+      data-paper={color}
+      style={{ left: frame.x, top: frame.y, width: frame.width, height: frame.height, zIndex: sticky.zIndex }}
+      onPointerDown={() => onFocus(id)}
+      onFocus={() => onFocus(id)}
     >
-      {/* Header bar - draggable */}
-      <div
-        className="shrink-0 h-[20px] flex items-center justify-between px-1.5 cursor-move rounded-t"
-        style={{ background: colors.header, borderBottom: `1px solid ${colors.border}` }}
-        onPointerDown={startDrag}
-      >
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => onDelete(sticky.id)}
-            className="w-3 h-3 rounded-full flex items-center justify-center hover:brightness-90 transition-all"
-            style={{ background: "#FF5F57", border: "1px solid #E03E36" }}
-            aria-label="Close note"
-            title="Close note"
-          >
-            <X size={7} color="#7A0000" strokeWidth={3} />
-          </button>
-          <button
-            onClick={cycleColor}
-            className="w-3 h-3 rounded-full hover:brightness-90 transition-all"
-            style={{ background: "#FFBD2E", border: "1px solid #DFA020" }}
-            aria-label="Change color"
-            title="Change color"
-          />
-        </div>
+      <div className="floating-note-strip">
+        <button type="button" aria-label="Close note" title="Close note" onClick={() => onDelete(id)}>
+          <X size={11} strokeWidth={2.5} aria-hidden />
+        </button>
         <button
-          onClick={() => {
-            const newSticky: Partial<Sticky> = {};
-            onUpdate("__new__", { color: sticky.color, x: sticky.x + 20, y: sticky.y + 20 } as Partial<Sticky>);
-          }}
-          className="p-0 hover:brightness-90"
-          title="New note"
+          type="button"
+          aria-label="Change color"
+          title="Change color"
+          onClick={() => onUpdate(id, { color: COLORS[(COLORS.indexOf(color) + 1) % COLORS.length] })}
         >
-          <Plus size={10} style={{ color: colors.text }} />
+          <span className="floating-note-swatch" aria-hidden />
+        </button>
+        <div className="floating-note-grip" {...handleGrip(false)} />
+        <button
+          type="button"
+          aria-label="New note"
+          title="New note"
+          onClick={() => onCreate({ x: frame.x + 24, y: frame.y + 28 }, color)}
+        >
+          <Plus size={15} strokeWidth={2.3} aria-hidden />
         </button>
       </div>
-
-      {/* Editable text area */}
       <textarea
+        id={"floating-note-" + id}
+        aria-label="Sticky note"
         value={sticky.text}
-        onChange={(e) => onUpdate(sticky.id, { text: e.target.value })}
-        placeholder="Type a note..."
-        className="flex-1 p-2 text-[12px] leading-relaxed bg-transparent border-none outline-none resize-none"
-        style={{ color: colors.text, caretColor: colors.text }}
+        onChange={(e) => onUpdate(id, { text: e.target.value })}
+        placeholder="Type a note…"
         spellCheck={false}
       />
-
-      {/* Resize handle */}
-      <div
-        className="absolute bottom-0 right-0 w-3 h-3 cursor-se-resize"
-        onPointerDown={startResize}
-        style={{ opacity: 0.4 }}
-      >
-        <svg width="12" height="12" viewBox="0 0 12 12">
-          <line x1="10" y1="2" x2="2" y2="10" stroke={colors.border} strokeWidth="1" />
-          <line x1="10" y1="5" x2="5" y2="10" stroke={colors.border} strokeWidth="1" />
-          <line x1="10" y1="8" x2="8" y2="10" stroke={colors.border} strokeWidth="1" />
-        </svg>
-      </div>
+      <div className="floating-note-resize" {...handleGrip(true)} />
     </div>
   );
 }
 
-// ---------------------------------------------------------------------------
-// Floating Stickies Manager
-// ---------------------------------------------------------------------------
-
 interface FloatingStickiesProps {
   visible: boolean;
+  createAt?: Point | null;
+  onEmpty?: () => void;
 }
 
-export default function FloatingStickies({ visible }: FloatingStickiesProps) {
-  const [stickies, setStickies] = useState<Sticky[]>([]);
-  const [loaded, setLoaded] = useState(false);
-  // Tracks the next z-index to assign. Re-derived from the persisted stickies'
-  // max zIndex on load so stacking order survives a reload.
-  const nextZRef = useRef(BASE_Z_INDEX);
+export default function FloatingStickies({ visible, createAt, onEmpty }: FloatingStickiesProps) {
+  const [stickies, setStickies] = useState(loadStickies);
+  const [viewport, setViewport] = useState(viewportSize);
+  const persisted = useRef(stickies);
+  const previousRequest = useRef<Point | null | undefined>(undefined);
+  const wasVisible = useRef(false);
+  const focusPending = useRef<string | null>(null);
+
+  const create = useCallback((point: Point, color?: StickyColor, text?: string) => {
+    const note = newSticky(point, color, text);
+    if (!text) focusPending.current = note.id;
+    const view = viewportSize();
+    setStickies(prev => {
+      let frame = fitFrame(note, view);
+      // Leave the previous title strip reachable on repeated clicks.
+      while (prev.some(other => other.x === frame.x && other.y === frame.y)) {
+        const next = fitFrame({ ...frame, x: frame.x + 24, y: frame.y + 28 }, view);
+        if (next.y === frame.y) break;
+        frame = next;
+      }
+      const zIndex = Math.max(Z_INDEX.sticky, ...prev.map(n => n.zIndex)) + 1;
+      return [...prev, { ...note, ...frame, zIndex }];
+    });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (visible && createAt && createAt !== previousRequest.current) {
+      create({ x: createAt.x + 8, y: createAt.y + 8 });
+    } else if (visible && !wasVisible.current && !stickies.length) {
+      // The Dock introduces Stickies. A context action always starts with blank paper.
+      create({ x: 46, y: 244 }, "yellow", WELCOME);
+    }
+    previousRequest.current = createAt;
+    wasVisible.current = visible;
+  }, [visible, createAt, create, stickies.length]);
+
+  useLayoutEffect(() => {
+    if (!focusPending.current) return;
+    document.getElementById("floating-note-" + focusPending.current)?.focus({ preventScroll: true });
+    focusPending.current = null;
+  }, [stickies]);
 
   useEffect(() => {
-    const initial = loadStickies();
-    setStickies(initial);
-    if (initial.length > 0) {
-      nextZRef.current = Math.max(BASE_Z_INDEX, ...initial.map((s) => s.zIndex ?? 0)) + 1;
-    }
-    setLoaded(true);
-  }, []);
+    if (!visible) return;
+    const resize = () => setViewport(viewportSize());
+    resize();
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, [visible]);
 
   useEffect(() => {
-    if (!loaded) return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(stickies));
-  }, [stickies, loaded]);
-
-  const updateSticky = useCallback((id: string, patch: Partial<Sticky>) => {
-    if (id === "__new__") {
-      // Create new sticky note from the + button
-      const z = nextZRef.current++;
-      setStickies((prev) => [
-        ...prev,
-        {
-          id: generateId(),
-          text: "",
-          color: (patch.color as StickyColor) || "yellow",
-          x: (patch.x as number) || 100,
-          y: (patch.y as number) || 100,
-          width: DEFAULT_WIDTH,
-          height: DEFAULT_HEIGHT,
-          zIndex: z,
-        },
-      ]);
-      return;
+    if (persisted.current === stickies) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stickies));
+      persisted.current = stickies;
+    } catch {
+      // Keep this session usable when storage is blocked or full.
     }
-    setStickies((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)));
-  }, []);
+  }, [stickies]);
 
-  const deleteSticky = useCallback((id: string) => {
-    setStickies((prev) => prev.filter((s) => s.id !== id));
-  }, []);
-
-  const focusSticky = useCallback((id: string) => {
-    const z = nextZRef.current++;
-    setStickies((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, zIndex: z } : s))
-    );
-  }, []);
-
-  if (!visible || stickies.length === 0) return null;
-
+  if (!visible) return null;
   return (
-    <>
+    <div className="absolute inset-0 z-sticky pointer-events-none">
       {stickies.map((sticky) => (
         <StickyNote
           key={sticky.id}
           sticky={sticky}
-          onUpdate={updateSticky}
-          onDelete={deleteSticky}
-          onFocus={focusSticky}
+          viewport={viewport}
+          onCreate={create}
+          onUpdate={(id, patch) => setStickies(prev => prev.map(n => n.id === id ? { ...n, ...patch } : n))}
+          onDelete={(id) => {
+            setStickies(prev => prev.filter(n => n.id !== id));
+            if (stickies.length === 1) onEmpty?.();
+          }}
+          onFocus={(id) => setStickies(prev => bringForward(prev, id))}
         />
       ))}
-    </>
+    </div>
   );
 }
 
-// Export helper to create a new sticky externally
+// Export helper to create a new sticky externally.
 export function createInitialSticky(): void {
   if (typeof window === "undefined") return;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const existing = raw ? JSON.parse(raw) : [];
-    if (existing.length === 0) {
-      const initial: Sticky[] = [{
-        id: generateId(),
-        text: "",
-        color: "yellow",
-        x: 100 + Math.random() * 200,
-        y: 80 + Math.random() * 150,
-        width: DEFAULT_WIDTH,
-        height: DEFAULT_HEIGHT,
-        zIndex: BASE_Z_INDEX,
-      }];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+    if (!loadStickies().length) {
+      const note = newSticky({ x: 100 + Math.random() * 200, y: 80 + Math.random() * 150 });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([note]));
     }
   } catch {
-    // ignore
+    // Storage is optional.
   }
 }

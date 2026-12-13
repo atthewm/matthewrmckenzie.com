@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { flattenFS } from "@/data/fs";
 import { getContent } from "@/lib/content";
 import DesktopShell from "@/components/desktop/DesktopShell";
-import HomeIntro from "@/components/home/HomeIntro";
 import JsonLd, { profilePageSchema } from "@/components/ui/JsonLd";
 
 // ============================================================================
@@ -42,7 +41,6 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={profilePageSchema} />
-      <HomeIntro />
       <DesktopShell contentMap={contentMap} />
     </>
   );

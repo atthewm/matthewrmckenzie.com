@@ -3,9 +3,8 @@
    ============================================================================
    One markup, two places: the server's first paint of "/" (#home-intro) and
    the phone launcher that replaces it (MobileView). Below 768px both draw the
-   same dark slate launcher, so the swap is invisible. At 768px and up the
+   same springboard. At 768px and up the
    first paint is laid out as the reading intro that the desktop covers.
-   Dark slate in either appearance, with the gold from the reading pages.
    ============================================================================ */
 
 .phone-home {
@@ -157,10 +156,88 @@
 }
 .boot-chime:focus-visible { outline: 2px solid #225f9e; outline-offset: 3px; }
 
-/* Graphite appearance on the desktop: slate wallpaper and a slate boot screen. */
-.dark .desktop-gradient { background: radial-gradient(ellipse at 20% 10%, #59606b, transparent 65%), linear-gradient(145deg, #353b45, #20242c 75%) !important; }
 .dark .boot-sequence { background: #b9bdc2 !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .phone-home *, .boot-chime { animation: none !important; transition: none !important; }
+}
+/* The phone launcher and its server paint share the same sizes and images. */
+@media (max-width: 767px) {
+  .phone-home {
+    --ph-bg: #102a53;
+    --ph-ink: white;
+    --ph-muted: #eef6ff;
+    --ph-line: #ffffff54;
+    --ph-gold: #fff;
+    background: var(--ph-bg);
+    isolation: isolate;
+  }
+  .phone-home::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(#0a2f663d, #0617338c 45%, #071932a8), var(--os-wall) 43% center/cover;
+    z-index: -1;
+  }
+  .dark .phone-home::before { filter: saturate(.7) brightness(.58); }
+  .phone-home .phone-home-inner {
+    max-width: 540px;
+    padding: calc(18px + env(safe-area-inset-top,0px)) max(12px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+  .phone-identity {
+    padding: 16px 15px 13px;
+    background: linear-gradient(#fffffffa, #eff2f8f5);
+    color: #121a27;
+    border: 1px solid #ffffffb0;
+    border-radius: 9px;
+    box-shadow: inset 0 1px #fff9, 0 1px 3px #00122750, 0 6px 18px #06172e30;
+  }
+  .dark .phone-identity {
+    background: linear-gradient(#374150f5,#202835ed);
+    color: #fff;
+    border-color: #c5d4e844;
+    box-shadow: inset 0 1px #fff2, 0 5px 18px #0003;
+  }
+  .phone-identity .os-portrait { float: right; width: clamp(50px,16vw,73px); aspect-ratio: 1; margin: 1px 0 6px 10px; }
+  .phone-identity .phone-home-eyebrow {
+    font: 600 11px/1.5 "Helvetica Neue", sans-serif;
+    color: #275a93;
+    text-transform: none;
+    letter-spacing: .02em;
+  }
+  .dark .phone-identity .phone-home-eyebrow { color: #adcefe; }
+  .phone-identity .phone-home-name { font: 650 clamp(18px,5.72vw,26px)/1.18 "Helvetica Neue",sans-serif; letter-spacing: -.04em; margin-top: 2px; }
+  .phone-identity .phone-home-role { text-wrap: pretty; font: 14px/1.38 "Helvetica Neue",sans-serif; color: inherit; margin-top: 6px; }
+  .phone-identity .phone-home-actions { margin-top: 13px; gap: 6px; }
+  .phone-identity .phone-home-actions a {
+    font-family: "Helvetica Neue", sans-serif;
+    height: 44px;
+    color: var(--os-ink);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    background: linear-gradient(#fff, #ebeff4 49%, #d8e0ea 51%, #fff);
+    box-shadow: inset 0 1px #fff5, 0 1px 1px #00184020;
+    border: 1px solid #8395aa;
+    border-radius: 7px;
+    gap: 3px;
+  }
+  .dark .phone-identity .phone-home-actions a { background: var(--os-metal); border-color: #727f8d; }
+  .phone-home-oshead { margin: 17px 7px 0; color: white; text-shadow: var(--os-shade); }
+  .phone-home-oshead p { font: bold 14px "Lucida Grande",sans-serif; text-transform: none; letter-spacing: 0; }
+  .phone-home .phone-home-apps { gap: 17px 0; margin: 16px -6px 0; }
+  .phone-home .phone-home-app { gap: 5px; }
+  .phone-home .phone-home-icon { background: none; border: none; width: 50px; height: 50px; filter: drop-shadow(0 3px 3px #09183070); }
+  .phone-home .phone-home-label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-shadow: var(--os-shade);
+    padding: 0 2px;
+    font: 600 12px/1.2 "Helvetica Neue",sans-serif;
+  }
+  .phone-home-bio, .phone-home-sections { text-shadow: var(--os-shade); }
+}
+
+@media (min-width: 768px) {
+  .home-intro .os-portrait { display: none; }
 }

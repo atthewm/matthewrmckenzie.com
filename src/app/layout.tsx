@@ -9,6 +9,9 @@ import "@/styles/phone-home.css";
 import "@/styles/board.css";
 import "@/styles/board-cards.css";
 import "@/styles/board-chrome.css";
+import "@/styles/os.css";
+import "@/styles/stickies.css";
+import "@/styles/time-machine.css";
 
 // ============================================================================
 // ROOT LAYOUT

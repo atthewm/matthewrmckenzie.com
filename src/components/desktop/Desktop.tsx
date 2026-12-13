@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
+import { useSettings } from "@/hooks/useSettingsStore";
 import WindowManager from "./WindowManager";
 import Dock from "./Dock";
 import MenuBar from "./MenuBar";
@@ -41,6 +42,8 @@ interface DesktopProps {
 export default function Desktop({ contentMap }: DesktopProps) {
   useKeyboardShortcuts();
   const { dispatch } = useDesktop();
+  const { settings, updateSettings } = useSettings();
+  const [createAt, setCreateAt] = useState<{ x: number; y: number }>();
   const isMobile = useIsMobile();
   const didOpenRef = useRef(false);
   const { revealed, reveal } = useSecrets();
@@ -181,17 +184,30 @@ export default function Desktop({ contentMap }: DesktopProps) {
   // Right-click context menu on desktop
   const handleContextMenu = useCallback((e: React.MouseEvent) => {
     // Only on the desktop surface itself
-    if (e.target !== e.currentTarget) return;
     e.preventDefault();
 
     const items: ContextMenuItem[] = [
       {
         label: "New Sticky Note",
-        action: () => setStickiesVisible(true),
+        action: () => {
+          setStickiesVisible(true);
+          setCreateAt({ x: e.clientX, y: e.clientY });
+        },
       },
       { label: "", separator: true },
       {
-        label: "Change Background...",
+        label: settings.reduceMotion ? "Resume Motion" : "Reduce Motion",
+        action: () => updateSettings({ reduceMotion: !settings.reduceMotion }),
+      },
+      {
+        label: "Time Machine",
+        action: () => {
+          const item = findFSItem("time-machine");
+          if (item) dispatch({ type: "OPEN_WINDOW", payload: { fsItem: item } });
+        },
+      },
+      {
+        label: "Change Background…",
         shortcut: "⌘,",
         action: () => {
           const s = findFSItem("settings");
@@ -221,10 +237,11 @@ export default function Desktop({ contentMap }: DesktopProps) {
     ];
 
     setContextMenu({ x: e.clientX, y: e.clientY, items });
-  }, [dispatch]);
+  }, [dispatch, settings.reduceMotion, updateSettings]);
 
   // Leave one row above the Dock for Trash when the screen is short.
-  const shortcutRows = Math.max(1, Math.min(4, Math.floor((viewport.height - 174) / 90)));
+  const rowHeight = Math.min(110, Math.max(96, Math.floor((viewport.height - 200) / 4)));
+  const shortcutRows = Math.max(1, Math.min(4, Math.floor((viewport.height - 172) / rowHeight)));
 
   return (
     <main aria-label="Desktop workspace" className="fixed inset-0 overflow-hidden">
@@ -241,7 +258,7 @@ export default function Desktop({ contentMap }: DesktopProps) {
       <ZenBackground />
 
       {/* Menu bar */}
-      <MenuBar />
+      <MenuBar onSpotlight={() => setSpotlightActive(true)} />
 
       {/* Click on empty desktop to unfocus + easter egg + right-click */}
       <div
@@ -253,19 +270,21 @@ export default function Desktop({ contentMap }: DesktopProps) {
       />
 
       {/* Desktop icons (draggable, hidden on mobile) */}
-      {!isMobile && DESKTOP_ICON_IDS.map((id, index) => {
+      {!isMobile && ["card", ...DESKTOP_ICON_IDS].map((id, index) => {
         const item = findFSItem(id);
         if (!item) return null;
-        const defaultPosition = id === "trash"
-          ? { x: viewport.width - 100, y: viewport.height - 158 }
-          : { x: viewport.width - (Math.floor(index / shortcutRows) + 1) * 100, y: 36 + (index % shortcutRows) * 90 };
+        const defaultPosition = id === "card" ? { x: 28, y: 56 }
+          : id === "trash" ? { x: viewport.width - 110, y: viewport.height - 178 }
+          : { x: viewport.width - (Math.floor((index - 1) / shortcutRows) + 1) * 106 - 4,
+              y: 42 + ((index - 1) % shortcutRows) * rowHeight };
         const pos = iconPositions[id] ?? defaultPosition;
         return (
           <DesktopIcon
             key={id}
+            onContextMenu={handleContextMenu}
             item={item}
-            x={Math.max(0, Math.min(pos.x, viewport.width - 80))}
-            y={Math.max(26, Math.min(pos.y, viewport.height - 88))}
+            x={Math.max(0, Math.min(pos.x, viewport.width - (id === "card" ? 314 : 96)))}
+            y={Math.max(26, Math.min(pos.y, viewport.height - (id === "card" ? 209 : 104)))}
             onDragEnd={handleIconDragEnd}
           />
         );
@@ -275,7 +294,7 @@ export default function Desktop({ contentMap }: DesktopProps) {
       <WindowManager contentMap={contentMap} />
 
       {/* Floating Stickies */}
-      <FloatingStickies visible={stickiesVisible} />
+      <FloatingStickies visible={stickiesVisible} createAt={createAt} onEmpty={() => setStickiesVisible(false)} />
 
       {/* Dock */}
       <Dock onStickiesToggle={() => setStickiesVisible((v) => !v)} stickiesActive={stickiesVisible} />

@@ -4,6 +4,12 @@ GitHub Actions minutes reset on December 1, 2026: on or after that date, turn ev
 
 The line above is the first thing to do on or after December 1, 2026. This repo paused no workflow and no schedule; the steps are under "Next step, on or after December 1, 2026" below.
 
+## December 13, McKenzie OS production release
+
+Matthew explicitly requested publication after delivery of the five-size gallery and walkthrough. The reviewed application is commit `5cc0da6` based on `a34cccd`. Ship this release through its own PR to main. The PR records the tested SHA and checks. Verify the production deployment on the public domain, including Time Machine from both launchers and the board links.
+
+Panther is the default. Time Machine changes the era while retaining notes and desktop state. See [the design audit](../desktop-audit.md) and [the historical icon sources](../leopard-icons.json). The audit describes the original local review. Its asset licensing question remains open. The gallery and recording are under `~/screenshots/mckenzie-time-machine/` on the review Mac.
+
 ## December 10, WHOOP live dashboard hotfix
 
 Reproduced Health → WHOOP Dashboard serving the February screenshot fallback on the live site. The live service currently reports no stored WHOOP connection. This narrow branch removes the archived fallback, provides an owner reconnect path, and returns both OAuth outcomes to the actual dashboard without displaying arbitrary URL strings. No provider permissions, private/public payloads, Watch routes or infrastructure are changed. Confirm owner consent, a numeric live Day Strain and fresh data on the Watch separately before calling the integration fixed.

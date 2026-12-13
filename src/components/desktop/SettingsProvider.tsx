@@ -87,8 +87,6 @@ export default function SettingsProvider({ children }: { children: React.ReactNo
     resetSettings,
   };
 
-  if (!hydrated) return null;
-
   return (
     <SettingsContext.Provider value={contextValue}>
       {children}

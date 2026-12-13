@@ -7,9 +7,8 @@ import { PantherIcon } from "@/components/desktop/PantherIcons";
 // ============================================================================
 // PHONE HOME: one markup for the first paint and the phone launcher
 // ============================================================================
-// The server renders this inside HomeIntro, so a phone paints the launcher
-// straight from the HTML. MobileView renders the same markup once React runs,
-// so the swap moves nothing. Without onOpen (the server paint) a tile is a
+// HomeIntro keeps this tree in place as the launcher becomes interactive.
+// Without onOpen (the server paint) a tile is a
 // plain link where the item has a page, and a still tile where it does not.
 // On wide screens the same HTML is laid out as the reading intro
 // (src/styles/phone-home.css): name, role, bio and section links. That is
@@ -26,7 +25,7 @@ const sections = [
   ["/card", "Business card"],
 ] as const;
 
-const ICON_SIZE = 36;
+const ICON_SIZE = 50;
 
 interface PhoneHomeProps {
   items: FSItem[];
@@ -43,20 +42,22 @@ function pageFor(item: FSItem): string | undefined {
 export default function PhoneHome({ items, onOpen, firstPaint = false }: PhoneHomeProps) {
   return (
     <div className="phone-home-inner">
-      <p className="phone-home-eyebrow">
-        {profile.company} &middot; {profile.primaryCity}
-      </p>
-      <h1 className="phone-home-name">{profile.fullName}</h1>
-      <p className="phone-home-role">
-        {profile.title} at {profile.company}. Private wealth, family offices, and RIAs.
-      </p>
+      <div className="phone-identity">
+        <span className="os-portrait" aria-hidden="true" />
+        <p className="phone-home-eyebrow">
+          {profile.company} &middot; {profile.primaryCity}
+        </p>
+        <h1 className="phone-home-name">{profile.fullName}</h1>
+        <p className="phone-home-role">
+          {profile.title} at {profile.company}. Private wealth, family offices, and RIAs.
+        </p>
 
-      <div className="phone-home-actions">
-        <Link href="/card"><Contact size={16} aria-hidden="true" />Save contact</Link>
-        <Link href="/contact"><Mail size={16} aria-hidden="true" />Email</Link>
-        <a href={profile.scheduleUrl} target="_blank" rel="noopener noreferrer"><Calendar size={16} aria-hidden="true" />Schedule</a>
+        <div className="phone-home-actions">
+          <Link href="/card"><Contact size={16} aria-hidden="true" />Save contact</Link>
+          <Link href="/contact"><Mail size={16} aria-hidden="true" />Email</Link>
+          <a href={profile.scheduleUrl} target="_blank" rel="noopener noreferrer"><Calendar size={16} aria-hidden="true" />Schedule</a>
+        </div>
       </div>
-
       <div className="phone-home-oshead">
         <p>McKenzie OS</p>
         <Link href="/about">Reading view</Link>

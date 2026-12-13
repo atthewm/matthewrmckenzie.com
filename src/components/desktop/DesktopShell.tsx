@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef, useLayoutEffect } from "react";
+import EraProvider from "./EraProvider";
+import { loadSettings } from "@/hooks/useSettingsStore";
 import DesktopProvider from "./DesktopProvider";
 import SettingsProvider from "./SettingsProvider";
 import Desktop from "./Desktop";
@@ -124,7 +126,7 @@ function BootSequence({ onComplete }: { onComplete: () => void }) {
             style={{
               height: "100%",
               width: `${progress}%`,
-              background: "linear-gradient(180deg, #555 0%, #333 100%)",
+              background: "repeating-linear-gradient(120deg, #fff3 0 5px, transparent 5px 10px), linear-gradient(#b6ecff, #1576dd 56%, #70c7ff)",
               borderRadius: "1px",
               transition: "width 0.075s linear",
             }}
@@ -181,8 +183,8 @@ function ShutdownSequence({ onComplete }: { onComplete: () => void }) {
 // DESKTOP SHELL
 // ============================================================================
 // Top-level client component that decides between desktop and mobile views.
-// Shows boot sequence on first load, then fades into the desktop. Renders
-// nothing on the server: the first paint is HomeIntro, which this covers.
+// A single server-rendered launcher becomes interactive in place on phones.
+// Only mount browser-specific desktop code after restoring local state.
 // ============================================================================
 
 interface DesktopShellProps {
@@ -197,11 +199,13 @@ export default function DesktopShell({ contentMap }: DesktopShellProps) {
   // Null on the server and during hydration: the static first paint already
   // has the right layout for this screen (see HomeIntro).
   const viewport = useViewport();
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     // Skip boot for reduced-motion preference or repeat visits
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!prefersReducedMotion && !sessionStorage.getItem(BOOT_SESSION_KEY)) {
+    if (!prefersReducedMotion && !loadSettings()?.reduceMotion && !sessionStorage.getItem(BOOT_SESSION_KEY)) {
       setBooting(true);
     }
   }, []);
@@ -221,21 +225,23 @@ export default function DesktopShell({ contentMap }: DesktopShellProps) {
     setBooting(true);
   }, []);
 
-  // Before mount the page shows the server-rendered intro that sits under the
-  // desktop (HomeIntro), so there is nothing to draw here yet.
-  if (viewport === null) return null;
-  const isMobile = viewport === "phone";
+  const firstPaint = !mounted || viewport === null;
+  const desktop = !firstPaint && viewport === "desktop";
 
   return (
     <ShutdownProvider value={handleShutdown}>
       <DesktopProvider>
         <SettingsProvider>
-          <ReadyWorkspace />
-          {booting && !isMobile && <BootSequence onComplete={handleBootComplete} />}
+          {!firstPaint && <ReadyWorkspace />}
+          {booting && desktop && <BootSequence onComplete={handleBootComplete} />}
           {shuttingDown && <ShutdownSequence onComplete={handleShutdownComplete} />}
-          <Screensaver />
+          {!firstPaint && <Screensaver />}
           <KitchenTimersProvider>
-            {isMobile ? <MobileView contentMap={contentMap} /> : <Desktop contentMap={contentMap} />}
+            <EraProvider>
+              {desktop
+                ? <Desktop contentMap={contentMap} />
+                : <MobileView contentMap={contentMap} firstPaint={firstPaint} />}
+            </EraProvider>
           </KitchenTimersProvider>
         </SettingsProvider>
       </DesktopProvider>
@@ -243,7 +249,7 @@ export default function DesktopShell({ contentMap }: DesktopShellProps) {
   );
 }
 
-/** Hides the static first paint (HomeIntro) in the same commit that draws the interactive view. */
+/** Signal that the interactive workspace has mounted. */
 function ReadyWorkspace() {
   useLayoutEffect(() => {
     document.documentElement.dataset.desktopReady = "true";

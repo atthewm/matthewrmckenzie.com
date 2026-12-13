@@ -4,7 +4,7 @@ import React, { useState, useCallback, useEffect, useRef, useMemo } from "react"
 import { flattenFS, isListed, type FSItem } from "@/data/fs";
 import { useDesktop } from "@/hooks/useDesktopStore";
 import { useOwnerSession } from "@/hooks/useOwnerSession";
-import { getPantherIconPath } from "./PantherIcons";
+import { PantherIcon } from "./PantherIcons";
 import { trackEvent, trackLink } from "@/lib/analytics";
 
 // ============================================================================
@@ -142,6 +142,7 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
             value={query}
             onChange={(e) => { setQuery(e.target.value); setSelectedIndex(0); }}
             onKeyDown={handleKeyDown}
+            aria-label="Spotlight Search"
             placeholder="Spotlight Search"
             className="flex-1 bg-transparent outline-none text-[15px]"
             style={{ color: "var(--desktop-text)", caretColor: "var(--desktop-accent)" }}
@@ -151,6 +152,7 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
           {query && (
             <button
               onClick={() => { setQuery(""); inputRef.current?.focus(); }}
+              aria-label="Clear search"
               className="text-2xs px-1.5 rounded hover:bg-black/5"
               style={{ color: "var(--desktop-text-secondary)" }}
             >
@@ -163,7 +165,6 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
         {results.length > 0 ? (
           <div className="max-h-[320px] overflow-y-auto py-1">
             {results.map((item, i) => {
-              const iconPath = getPantherIconPath(item.id);
               const isSelected = i === selectedIndex;
 
               return (
@@ -171,26 +172,19 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
                   key={item.id}
                   className="w-full flex items-center gap-3 px-4 py-2 text-left transition-colors duration-75"
                   style={{
-                    background: isSelected ? "var(--desktop-accent)" : "transparent",
+                    background: isSelected ? "#1859b2" : "transparent",
                     color: isSelected ? "white" : "var(--desktop-text)",
                   }}
                   onClick={() => openItem(item)}
                   onMouseEnter={() => setSelectedIndex(i)}
                 >
-                  <img
-                    src={iconPath}
-                    alt=""
-                    width={28}
-                    height={28}
-                    draggable={false}
-                    style={{ objectFit: "contain" }}
-                  />
+                  <PantherIcon itemId={item.id} size={28} alt="" />
                   <div className="flex-1 min-w-0">
                     <div className="text-title font-medium truncate">{item.name}</div>
                     {item.description && (
                       <div
                         className="text-2xs truncate"
-                        style={{ opacity: isSelected ? 0.85 : 0.55 }}
+                        style={{ color: isSelected ? "white" : "var(--desktop-text-secondary)" }}
                       >
                         {item.description}
                       </div>
@@ -198,7 +192,7 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
                   </div>
                   <span
                     className="text-3xs shrink-0 capitalize"
-                    style={{ opacity: isSelected ? 0.7 : 0.35 }}
+                    style={{ color: isSelected ? "white" : "var(--desktop-text-secondary)" }}
                   >
                     {item.type}
                   </span>
@@ -214,11 +208,10 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
 
         {/* Footer hint */}
         <div
-          className="px-4 py-1.5 text-3xs text-center"
+          className="px-4 py-1.5 text-2xs text-center"
           style={{
             borderTop: "1px solid var(--desktop-border)",
-            color: "var(--desktop-text-secondary)",
-            opacity: 0.6,
+            color: "var(--desktop-text)",
           }}
         >
           ↑↓ Navigate • ↵ Open • esc Close

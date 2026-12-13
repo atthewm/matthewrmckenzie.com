@@ -1,14 +1,14 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
-import { getRootItems, findFSItem, type FSItem } from "@/data/fs";
+import { findFSItem, type FSItem } from "@/data/fs";
 import { useDesktop } from "@/hooks/useDesktopStore";
 import { trackLink } from "@/lib/analytics";
 import { useOwnerSession } from "@/hooks/useOwnerSession";
 import WindowContent from "./WindowContent";
 import BoardView from "@/components/board/BoardView";
-import PhoneHome from "@/components/home/PhoneHome";
+import HomeIntro from "@/components/home/HomeIntro";
 
 // ============================================================================
 // MOBILE VIEW
@@ -21,18 +21,20 @@ import PhoneHome from "@/components/home/PhoneHome";
 
 interface MobileViewProps {
   contentMap: Record<string, string>;
+  firstPaint: boolean;
 }
 
-export default function MobileView({ contentMap }: MobileViewProps) {
+export default function MobileView({ contentMap, firstPaint }: MobileViewProps) {
   const { state, openItem, closeWindow, dispatch } = useDesktop();
   const { owner } = useOwnerSession();
-  const rootItems = getRootItems(false, owner);
   const startedRef = useRef(false);
+  const [ready, setReady] = useState(false);
 
   // Start every phone visit on the home screen; honor ?open=<id> deep links.
-  useEffect(() => {
-    if (startedRef.current) return;
+  useLayoutEffect(() => {
+    if (firstPaint || startedRef.current) return;
     startedRef.current = true;
+    setReady(true);
     dispatch({ type: "CLOSE_ALL_WINDOWS" });
     const id = new URLSearchParams(window.location.search).get("open");
     const item = id ? findFSItem(id) : undefined;
@@ -44,7 +46,7 @@ export default function MobileView({ contentMap }: MobileViewProps) {
       url.searchParams.delete("open");
       window.history.replaceState({}, "", url.toString());
     }
-  }, [dispatch, openItem]);
+  }, [firstPaint, dispatch, openItem]);
 
   const top = useMemo(
     () =>
@@ -67,10 +69,10 @@ export default function MobileView({ contentMap }: MobileViewProps) {
   const deskWindows = state.deskWindowIds?.includes(top?.id ?? "")
     ? state.windows.filter(w => state.deskWindowIds?.includes(w.id)) : [];
 
-  if (top && currentItem) {
+  if (ready && top && currentItem) {
     return (
       <main aria-label={currentItem.name} className="fixed inset-0 bg-desktop-surface flex flex-col z-50">
-        <div className="flex items-center h-12 px-2 border-b border-desktop-border shrink-0 safe-area-top">
+        <div className="os-mobile-bar flex items-center h-12 px-2 border-b border-desktop-border shrink-0 safe-area-top">
           <button
             onClick={() => closeWindow(top.id)}
             className="flex items-center gap-1 text-desktop-accent text-sm px-2 py-2"
@@ -104,9 +106,5 @@ export default function MobileView({ contentMap }: MobileViewProps) {
     );
   }
 
-  return (
-    <main className="phone-home">
-      <PhoneHome items={rootItems} onOpen={open} />
-    </main>
-  );
+  return <HomeIntro owner={owner} onOpen={firstPaint ? undefined : open} />;
 }

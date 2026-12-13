@@ -1,0 +1,156 @@
+/* Desktop shortcut menu */
+.desktop-context-menu {
+  min-width: min(208px, 100vw - 8px);
+  max-width: calc(100vw - 8px);
+  max-height: calc(100dvh - 8px);
+  width: max-content;
+  padding-block: 4px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #10171c;
+  background: rgb(255 255 255 / 96%);
+  border: 1px solid #2f39455e;
+  border-radius: 6px;
+  box-shadow: inset 0 1px #fff9, 0 3px 7px #0002, 0 12px 27px #09162c38;
+  backdrop-filter: blur(18px);
+  font: 13px/1.3 "Lucida Grande", "Lucida Sans Unicode", "Helvetica Neue", sans-serif;
+  user-select: none;
+}
+.dark .desktop-context-menu {
+  color: #f5f6fa;
+  background: rgb(41 45 52 / 97%);
+  border-color: #161a20;
+  box-shadow: inset 0 1px #ffffff38, 0 4px 8px #0004, 0 12px 27px #0005;
+}
+.desktop-context-menu [role="separator"] {
+  height: 1px;
+  margin: 4px 0;
+  background: currentColor;
+  opacity: 0.19;
+}
+.desktop-context-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  min-height: 26px;
+  padding: 3px 14px 3px 20px;
+  text-align: left;
+  cursor: default;
+}
+.desktop-context-menu button:disabled { opacity: 0.58; }
+.desktop-context-menu button:enabled:is(:hover, :focus-visible) {
+  color: white;
+  background: linear-gradient(#286ec6, #095abb);
+  text-shadow: 0 1px #00295669;
+}
+.desktop-context-menu button:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: -2px;
+}
+.desktop-context-key { font-size: 12px; font-weight: 500; }
+
+/* Match the colors and paper edges of the folder notes. */
+.floating-note {
+  --paper: #fff7ae;
+  --strip: #f5dd5c;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #3d34233d;
+  border-radius: 3px 3px 1px 1px;
+  color: #272922;
+  background: linear-gradient(165deg, #fff5, transparent 65%, #64420e0c), var(--paper);
+  box-shadow: 0 2px 5px #08162829, 0 9px 17px -5px #0816284d;
+  user-select: none;
+  pointer-events: auto;
+  color-scheme: light;
+}
+.floating-note[data-paper="pink"] { --paper: #ffdce4; --strip: #f4aaba; }
+.floating-note[data-paper="blue"] { --paper: #d1ecff; --strip: #95cdf6; }
+.floating-note[data-paper="green"] { --paper: #d7f3c7; --strip: #acd991; }
+.dark .floating-note {
+  background: linear-gradient(#24273228, #24273214), var(--paper);
+  border-color: #0005;
+  box-shadow: 0 2px 5px #0004, 0 10px 22px -4px #0007;
+}
+.floating-note-strip {
+  display: flex;
+  align-items: stretch;
+  min-height: 26px;
+  flex-shrink: 0;
+  border-bottom: 1px solid #252f3a30;
+  box-shadow: inset 0 1px #fffa;
+  background: linear-gradient(#fff4, transparent 55%), var(--strip);
+}
+.floating-note-strip button, .floating-note-grip {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  min-height: 25px;
+}
+.floating-note-strip button { touch-action: manipulation; }
+.floating-note-strip button:hover { background: #21190014; }
+.floating-note-strip button:active { background: #21190025; }
+.floating-note-swatch {
+  width: 12px;
+  height: 12px;
+  border: 1px solid #343325cc;
+  border-radius: 50%;
+  background: conic-gradient(#ef859a 25%, #86c7f4 25% 50%, #96c970 50% 75%, #fff7ae 75%);
+}
+.floating-note-grip {
+  flex: 1;
+  cursor: grab;
+  touch-action: none;
+}
+.floating-note-grip:active { cursor: grabbing; }
+.floating-note-grip::before {
+  content: "";
+  width: 32px;
+  height: 4px;
+  border-block: 1px solid #493f2c61;
+  box-shadow: 0 1px #fff7;
+  transform: translateX(-13px);
+}
+.floating-note textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  padding: 10px 11px 18px;
+  resize: none;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: 15px/1.36 "Noteworthy", "Chalkboard SE", "Trebuchet MS", sans-serif;
+  user-select: text;
+}
+.floating-note textarea::placeholder { color: #454641; opacity: 1; }
+.floating-note-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 24px;
+  height: 24px;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+.floating-note-resize::after {
+  content: "";
+  position: absolute;
+  inset: 9px 3px 3px 9px;
+  background: repeating-linear-gradient(-45deg, #28261b88 0 1px, transparent 1px 4px);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+.floating-note :focus-visible {
+  outline: 2px solid #133d6a;
+  outline-offset: -2px;
+}
+@media (pointer: coarse) {
+  .desktop-context-menu button { min-height: 44px; }
+  .floating-note-strip button, .floating-note-grip { min-width: 40px; min-height: 40px; }
+  .floating-note-grip::before { transform: none; width: 20px; }
+  .floating-note textarea { font-size: 16px; }
+}

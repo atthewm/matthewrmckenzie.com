@@ -18,4 +18,4 @@ export function chooseAppearance(theme: Appearance) {
 }
 
 // Runs in the head of static HTML so a direct visit respects a saved preference before paint.
-export const initialAppearanceScript = `try{var t=localStorage.getItem("${APPEARANCE_KEY}")||JSON.parse(localStorage.getItem("mmck-desktop-state")||"{}").theme;var r=document.documentElement;r.dataset.appearance=t==="dark"||t==="light"?t:"system";r.classList.toggle("dark",r.dataset.appearance==="dark"||(r.dataset.appearance==="system"&&matchMedia("(prefers-color-scheme:dark)").matches));}catch(e){}`;
+export const initialAppearanceScript = `try{var t=localStorage.getItem("${APPEARANCE_KEY}")||JSON.parse(localStorage.getItem("mmck-desktop-state")||"{}").theme;var r=document.documentElement;if(localStorage.getItem("mmck-era")==="leopard")r.dataset.era="leopard";r.dataset.appearance=t==="dark"||t==="light"?t:"system";r.classList.toggle("dark",r.dataset.appearance==="dark"||(r.dataset.appearance==="system"&&matchMedia("(prefers-color-scheme:dark)").matches));}catch(e){}`;
