@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import type { FSItem } from "@/data/fs";
 import { getRootItems } from "@/data/fs";
 import { useDesktop } from "@/hooks/useDesktopStore";
 import { useOwnerSession } from "@/hooks/useOwnerSession";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useBoardCamera, zoomAround, type Camera } from "@/hooks/useBoardCamera";
-import { buildGroups, cardKind } from "@/lib/boardLayout";
+import { buildGroups, cardKind, type BoardGroup } from "@/lib/boardLayout";
 import { packItem } from "@/lib/boardExport";
 import { clearSaved, readSaved, writeSaved, type Point } from "@/lib/boardStorage";
 import { getBoardTheme } from "@/config/boards";
@@ -24,6 +25,8 @@ import "./HealthBoard.css";
 // card), open (click a card), and download (drop a card in the backpack).
 // Card positions are a per-visitor convenience saved in localStorage.
 // ============================================================================
+
+const RecipeBrowser = dynamic(() => import("@/components/recipes/RecipeBrowser"));
 
 interface BoardViewProps {
   item: FSItem;
@@ -67,12 +70,58 @@ function distance(a: Point, b: Point) {
 export default function BoardView({ item: board, contentMap, windowId, onOpen }: BoardViewProps) {
   const { openItem, closeWindow } = useDesktop();
   const { owner } = useOwnerSession();
-  const reducedMotion = useReducedMotion();
-  const theme = getBoardTheme(board.id);
-  const shortcutsId = useId();
 
   // Owner-only items (Nutrition in Health) appear only once the owner is confirmed.
   const groups = useMemo(() => buildGroups(board, owner), [board, owner]);
+  const open = useCallback(
+    (target: FSItem) => {
+      if (onOpen) return onOpen(target);
+      if (target.type === "link" && target.href) {
+        window.open(target.href, "_blank", "noopener,noreferrer");
+        return;
+      }
+      openItem(target);
+    },
+    [onOpen, openItem],
+  );
+
+  const switchBoard = (next: FSItem) => {
+    if (next.id === board.id) return;
+    open(next);
+    if (!onOpen && windowId) closeWindow(windowId);
+  };
+
+  const boards = getRootItems().filter((i) => i.type === "folder");
+
+  const toolbar = (
+    <BoardToolbar boards={boards} currentId={board.id} tagline={getBoardTheme(board.id).tagline} onSwitch={switchBoard} />
+  );
+  const canvas = (
+    <BoardCanvas board={board} groups={groups} contentMap={contentMap} open={open}>
+      {board.id !== "recipes" && toolbar}
+    </BoardCanvas>
+  );
+
+  if (board.id !== "recipes") return canvas;
+  return (
+    <RecipeBrowser groups={groups} toolbar={toolbar} open={open} mobile={!!onOpen} contentMap={contentMap}>
+      {canvas}
+    </RecipeBrowser>
+  );
+}
+
+interface BoardCanvasProps {
+  board: FSItem;
+  groups: BoardGroup[];
+  contentMap: Record<string, string>;
+  open: (target: FSItem) => void;
+  children: React.ReactNode;
+}
+
+function BoardCanvas({ board, groups, contentMap, open, children }: BoardCanvasProps) {
+  const reducedMotion = useReducedMotion();
+  const theme = getBoardTheme(board.id);
+  const shortcutsId = useId();
   const items = useMemo(() => groups.flatMap((g) => g.items), [groups]);
   const itemById = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
 
@@ -112,18 +161,6 @@ export default function BoardView({ item: board, contentMap, windowId, onOpen }:
   const bringToFront = useCallback((id: string) => {
     setZOrder((order) => [...order.filter((o) => o !== id), id]);
   }, []);
-
-  const open = useCallback(
-    (target: FSItem) => {
-      if (onOpen) return onOpen(target);
-      if (target.type === "link" && target.href) {
-        window.open(target.href, "_blank", "noopener,noreferrer");
-        return;
-      }
-      openItem(target);
-    },
-    [onOpen, openItem],
-  );
 
   const pack = useCallback(
     async (target: FSItem) => {
@@ -321,21 +358,13 @@ export default function BoardView({ item: board, contentMap, windowId, onOpen }:
     reset();
   };
 
-  const switchBoard = (next: FSItem) => {
-    if (next.id === board.id) return;
-    open(next);
-    if (!onOpen && windowId) closeWindow(windowId);
-  };
-
-  const boards = getRootItems().filter((i) => i.type === "folder");
-
   return (
     <div
       className={`board flex flex-col h-full ${reducedMotion ? "reduce-motion" : ""}`}
       data-surface={theme.surface}
       data-folder={board.id === "health" ? "health" : undefined}
     >
-      <BoardToolbar boards={boards} currentId={board.id} tagline={theme.tagline} onSwitch={switchBoard} />
+      {children}
 
       <div
         ref={viewportRef}
