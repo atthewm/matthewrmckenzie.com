@@ -31,6 +31,21 @@ const RESIZE_HANDLE_Z_INDEX = 10;
 const MIN_WIDTH = 320;
 const MIN_HEIGHT = 200;
 
+export function windowTabTarget(dialog: HTMLElement, backwards: boolean): HTMLElement | null {
+  const focusable = dialog.querySelectorAll<HTMLElement>(
+    'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  );
+  if (focusable.length === 0) return null;
+
+  const active = dialog.ownerDocument.activeElement;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  // Restored windows initially focus the dialog itself, before its first control.
+  if (backwards && (active === dialog || active === first)) return last;
+  if (!backwards && active === last) return first;
+  return null;
+}
+
 export default function Window({ windowState, children }: WindowProps) {
   const { state, dispatch, closeWindow, minimizeWindow, toggleMaximize, focusWindow } = useDesktop();
   const { settings } = useSettings();
@@ -83,18 +98,10 @@ export default function Window({ windowState, children }: WindowProps) {
         return;
       }
       if (e.key !== "Tab" || !windowRef.current) return;
-      const focusable = windowRef.current.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      );
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
+      const target = windowTabTarget(windowRef.current, e.shiftKey);
+      if (target) {
         e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
+        target.focus();
       }
     },
     [handleClose]
