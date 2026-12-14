@@ -1,0 +1,296 @@
+/* The recipe folder owns its chrome. Other boards keep their original surfaces. */
+.recipe-browser {
+  --page: oklch(100% 0 0);
+  --stripe: oklch(96.3% 0.019 247);
+  --ink: oklch(23% 0.022 255);
+  --secondary: oklch(42% 0.029 254);
+  --rule: oklch(22% 0.035 255 / .28);
+  --edge: oklch(19% 0.03 255 / .44);
+  --shine: oklch(100% 0 0 / .84);
+  --recess: oklch(15% 0.034 258 / .22);
+  --sidebar: linear-gradient(in oklch, oklch(93% .022 245), oklch(87% .037 248));
+  --silver: linear-gradient(in oklch, oklch(99% .001 254), oklch(83% .006 254));
+  --metal: linear-gradient(in oklch, oklch(100% 0 0), oklch(91% .005 250) 49%, oklch(84% .007 250) 51%, oklch(96% .003 250));
+  --blue: linear-gradient(in oklch, oklch(59% .153 249), oklch(48% .16 255) 49%, oklch(43% .154 255) 52%, oklch(55% .158 248));
+  --focus: oklch(47% .191 255);
+  --hover: oklch(56% .17 248 / .13);
+  --board-chrome: var(--silver);
+  --board-border: var(--rule);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 100dvh;
+  min-height: 0;
+  color: var(--ink);
+  background: var(--page);
+  font-size: 14px;
+  line-height: 1.25;
+}
+.dark .recipe-browser {
+  --page: oklch(29.5% .016 257);
+  --stripe: oklch(33% .02 257);
+  --ink: oklch(98% .003 253);
+  --secondary: oklch(83% .018 251);
+  --rule: oklch(8% .022 250 / .6);
+  --edge: oklch(9% .025 250 / .8);
+  --shine: oklch(100% 0 0 / .2);
+  --recess: oklch(4% .01 250 / .52);
+  --sidebar: linear-gradient(in oklch, oklch(37% .024 252), oklch(31% .028 252));
+  --silver: linear-gradient(in oklch, oklch(45% .014 252), oklch(34% .015 252));
+  --metal: linear-gradient(in oklch, oklch(50% .014 252), oklch(42% .016 252) 49%, oklch(37% .015 252) 51%, oklch(43% .016 252));
+  --focus: oklch(83% .099 241);
+  --hover: oklch(80% .093 245 / .14);
+}
+.recipe-browser :is(button, select) { touch-action: manipulation; }
+.recipe-browser :is(button, select):focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.recipe-browser .recipe-toolbar {
+  background: var(--silver);
+  border-bottom: 1px solid var(--edge);
+  box-shadow: inset 0 1px var(--shine);
+  flex: none;
+}
+.recipe-browser .board-toolbar { border: 0; background: none; box-shadow: none; }
+.recipe-browser .board-tagline { display: none; }
+.recipe-browser .board-tab[aria-current]::before { background: var(--blue); border-color: var(--edge); }
+.recipe-browser .recipe-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 12px 2px;
+}
+.recipe-browser .recipe-board-help { font-size: 12px; color: var(--secondary); }
+.recipe-browser .recipe-views {
+  display: flex;
+  height: 34px;
+  align-items: center;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  box-shadow: 0 1px var(--shine);
+  background: var(--metal);
+}
+.recipe-browser .recipe-views button {
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  position: relative;
+  width: 44px;
+  height: 44px;
+}
+.recipe-browser .recipe-views button::before {
+  position: absolute;
+  content: "";
+  inset: 6px 0;
+  z-index: -1;
+  box-shadow: inset 0 1px var(--shine);
+}
+.recipe-browser .recipe-views button:first-child::before { border-radius: 6px 0 0 6px; }
+.recipe-browser .recipe-views button:last-child::before { border-radius: 0 6px 6px 0; }
+.recipe-browser .recipe-views button[aria-pressed=true] { color: white; }
+.recipe-browser .recipe-views button[aria-pressed=true]::before {
+  background: var(--blue);
+  box-shadow: inset 0 1px 4px var(--recess);
+}
+.recipe-browser .recipe-search {
+  display: flex;
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  height: 34px;
+  align-items: center;
+  padding-inline: 11px 0;
+  gap: 6px;
+  color: var(--secondary);
+  border-radius: 18px;
+  border: 1px solid var(--edge);
+  background: var(--page);
+  box-shadow: inset 0 2px 3px var(--recess), 0 1px var(--shine);
+}
+.recipe-browser .recipe-search:focus-within { outline: 2px solid var(--focus); }
+.recipe-browser .recipe-search input {
+  flex: 1;
+  width: 0;
+  height: 44px;
+  outline: none;
+  font-size: 16px;
+  color: var(--ink);
+  background: transparent;
+  appearance: none;
+}
+.recipe-browser .recipe-search input::-webkit-search-cancel-button { display: none; }
+.recipe-browser .recipe-search input::placeholder { color: var(--secondary); opacity: 1; }
+.recipe-browser .recipe-search button { display: grid; place-items: center; width: 44px; height: 44px; }
+.recipe-browser .recipe-panes, .recipe-browser .recipe-catalog {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.recipe-browser .recipe-catalog { flex-direction: column; }
+.recipe-browser .recipe-sidebar, .recipe-browser .recipe-columns { display: none; }
+.recipe-browser .recipe-filter, .recipe-browser .recipe-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  background: var(--silver);
+  padding-inline: 12px;
+  color: var(--secondary);
+  box-shadow: inset 0 1px var(--shine);
+  border-bottom: 1px solid var(--rule);
+  font-size: 12px;
+  font-weight: 500;
+}
+.recipe-browser .recipe-filter label { display: flex; position: relative; align-items: center; height: 44px; }
+.recipe-browser .recipe-filter label::before {
+  position: absolute;
+  content: "";
+  inset: 7px 0;
+  border-radius: 6px;
+  border: 1px solid var(--edge);
+  background: var(--metal);
+  box-shadow: 0 1px var(--shine);
+}
+.recipe-browser .recipe-filter select {
+  appearance: none;
+  position: relative;
+  width: 142px;
+  height: 100%;
+  padding-inline: 10px 23px;
+  color: var(--ink);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+}
+.recipe-browser .recipe-filter svg { position: absolute; right: 6px; pointer-events: none; color: var(--ink); }
+.recipe-browser .recipe-results, .recipe-browser .recipe-sidebar {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+}
+.recipe-browser .recipe-results { flex: 1; padding-bottom: env(safe-area-inset-bottom); }
+.recipe-browser .recipe-results > button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  min-height: 74px;
+  padding: 7px 12px;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+.recipe-browser .recipe-results > button:nth-child(even) { background: var(--stripe); }
+.recipe-browser .recipe-results > button > span:not(:first-child) { display: none; }
+.recipe-browser .recipe-results > button > svg { flex: none; color: var(--secondary); }
+.recipe-browser .recipe-name { display: flex; align-items: center; flex: 1; gap: 11px; min-width: 0; }
+.recipe-browser .recipe-art { flex: none; width: 48px; height: 48px; display: grid; place-items: center; }
+.recipe-browser .recipe-name > span:last-child { min-width: 0; }
+.recipe-browser .recipe-name strong { font-weight: 600; }
+.recipe-browser .recipe-detail {
+  display: block;
+  text-wrap: pretty;
+  margin-top: 3px;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.recipe-browser .recipe-empty { display: grid; justify-items: center; gap: 12px; padding: 44px 12px; }
+.recipe-browser .recipe-empty button { min-height: 44px; color: var(--focus); text-decoration: underline; }
+.recipe-browser .recipe-status { border: 0; padding-block: 5px; justify-content: center; border-top: 1px solid var(--rule); }
+@container board (max-width: 679px) {
+  .recipe-browser .recipe-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+}
+@container board (min-width: 680px) {
+  .recipe-browser .recipe-filter { display: none; }
+  .recipe-browser .recipe-sidebar {
+    display: block;
+    width: clamp(182px, 19cqi, 232px);
+    background: var(--sidebar);
+    border-right: 1px solid var(--rule);
+  }
+  .recipe-browser .recipe-sidebar h2 {
+    font-size: 12px;
+    padding: 13px 15px 6px;
+    font-weight: 700;
+    color: var(--secondary);
+    text-shadow: 0 1px var(--shine);
+  }
+  .recipe-browser .recipe-sidebar button {
+    width: 100%;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 7px;
+    font-weight: 500;
+  }
+  .recipe-browser .recipe-sidebar button > span:last-child { margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .recipe-browser .recipe-category-art { width: 23px; height: 23px; }
+  .recipe-browser .recipe-sidebar button[aria-pressed=true] {
+    background: var(--blue);
+    font-weight: 600;
+    color: white;
+    text-shadow: 0 1px 1px var(--recess);
+  }
+  .recipe-browser .recipe-results > button, .recipe-browser .recipe-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 110px;
+    padding: 0;
+    gap: 0;
+  }
+  .recipe-browser .recipe-columns {
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--metal);
+    border-bottom: 1px solid var(--rule);
+    box-shadow: inset 0 1px var(--shine);
+  }
+  .recipe-browser .recipe-columns > span { display: flex; align-items: center; height: 26px; border-right: 1px solid var(--rule); }
+  .recipe-browser .recipe-columns > span, .recipe-browser .recipe-results > button > span { padding-inline: 14px; }
+  .recipe-browser .recipe-results > button > svg, .recipe-browser .recipe-columns > span:nth-child(n+3) { display: none; }
+  .recipe-browser .recipe-results > button > span:nth-child(2) { display: block; }
+  .recipe-browser .recipe-results > button { padding-block: 6px; min-height: 64px; font-size: 13px; }
+  .recipe-browser .recipe-name strong { font-size: 15px; }
+}
+@container board (min-width: 820px) {
+  .recipe-browser .recipe-toolbar { display: flex; align-items: center; justify-content: space-between; }
+  .recipe-browser .recipe-controls { padding: 0 14px; gap: 20px; }
+  .recipe-browser .recipe-search { flex: none; width: clamp(200px, 22cqi, 310px); }
+  .recipe-browser .recipe-search input { font-size: 14px; }
+  .recipe-browser .recipe-board-help { max-width: 190px; }
+  .recipe-browser .recipe-columns, .recipe-browser .recipe-results > button { grid-template-columns: minmax(0, 1fr) 110px 27%; }
+  .recipe-browser .recipe-results > button > span:nth-child(3), .recipe-browser .recipe-columns > span:nth-child(3) { display: flex; }
+}
+@container board (min-width: 1100px) {
+  .recipe-browser .recipe-columns, .recipe-browser .recipe-results > button { grid-template-columns: minmax(0, 1fr) 118px 21% 23%; }
+  .recipe-browser .recipe-results > button > span:nth-child(4), .recipe-browser .recipe-columns > span:nth-child(4) { display: flex; }
+}
+@container board (min-width: 940px) {
+  .recipe-browser .recipe-board-help { display: none; }
+}
+@media (hover: hover) {
+  .recipe-browser .recipe-results > button:hover,
+  .recipe-browser .recipe-sidebar button:not([aria-pressed=true]):hover,
+  .recipe-browser .recipe-views button:not([aria-pressed=true]):hover::before { background: var(--hover); }
+}
+.recipe-browser .recipe-results > button:is(:active, :focus-visible) { background: var(--blue); color: white; }
+.recipe-browser .recipe-results > button:is(:active, :focus-visible) :is(.recipe-detail, svg) { color: inherit; }
+.recipe-browser button[aria-pressed=true]:focus-visible, .recipe-browser .recipe-results > button:focus-visible { outline-color: white; }
+
+/* Keep board geometry and gestures. Give the index cards the same silver
+   trim and blue-white surface as the library. */
+.recipe-browser .recipe-workspace { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.recipe-browser .recipe-canvas { position: absolute; inset: 0; }
+.recipe-browser .recipe-canvas[inert] { visibility: hidden; }
+.recipe-browser .recipe-canvas > .board[data-surface] { --board-surface: var(--stripe); }
+.recipe-browser .board-card .card-face {
+  border-radius: 7px;
+  border-color: var(--rule);
+  color: var(--ink);
+  background: var(--page);
+}
+.recipe-browser .board-card .card-face::before { background: var(--metal); border-color: var(--rule); }
+.recipe-browser .board-card .card-face::after { border-color: var(--rule); box-shadow: 0 1px var(--shine); }
+.recipe-browser .board-card .card-face .card-eyebrow { color: var(--ink); }
+.recipe-browser .board-card :is(.card-sub, .card-meta) { color: var(--secondary); border-color: var(--rule); }
