@@ -14,6 +14,7 @@ import { getBoardTheme } from "@/config/boards";
 import BoardCard from "./BoardCard";
 import Backpack from "./Backpack";
 import BoardToolbar, { ZoomControls } from "./BoardToolbar";
+import "./HealthBoard.css";
 
 // ============================================================================
 // BOARD VIEW
@@ -329,7 +330,11 @@ export default function BoardView({ item: board, contentMap, windowId, onOpen }:
   const boards = getRootItems().filter((i) => i.type === "folder");
 
   return (
-    <div className={`board flex flex-col h-full ${reducedMotion ? "reduce-motion" : ""}`} data-surface={theme.surface}>
+    <div
+      className={`board flex flex-col h-full ${reducedMotion ? "reduce-motion" : ""}`}
+      data-surface={theme.surface}
+      data-folder={board.id === "health" ? "health" : undefined}
+    >
       <BoardToolbar boards={boards} currentId={board.id} tagline={theme.tagline} onSwitch={switchBoard} />
 
       <div
