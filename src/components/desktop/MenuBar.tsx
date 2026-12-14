@@ -850,7 +850,7 @@ export default function MenuBar({ onSpotlight }: { onSpotlight: () => void }) {
         </div>
 
         <Clock />
-        <button className="os-search" onClick={onSpotlight} aria-label="Open Spotlight" title="Spotlight (⌘ Space)">
+        <button id="spotlight-trigger" className="os-search" onClick={onSpotlight} aria-label="Open Spotlight" title="Spotlight (⌘ Space)">
           <Search size={15} strokeWidth={2.5} />
         </button>
       </div>

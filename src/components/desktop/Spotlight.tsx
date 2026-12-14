@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useCallback, useEffect, useRef, useMemo } from "react";
-import { flattenFS, isListed, type FSItem } from "@/data/fs";
+import React, { useState, useCallback, useEffect, useId, useLayoutEffect, useRef, useMemo } from "react";
+import { flattenFS, type FSItem } from "@/data/fs";
 import { useDesktop } from "@/hooks/useDesktopStore";
 import { useOwnerSession } from "@/hooks/useOwnerSession";
 import { PantherIcon } from "./PantherIcons";
+import { clampSpotlightIndex, searchSpotlight } from "./spotlightSearch";
 import { trackEvent, trackLink } from "@/lib/analytics";
 
 // ============================================================================
@@ -26,41 +27,35 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const { owner } = useOwnerSession();
 
-  // All searchable items (owner-only apps are searchable by the owner alone)
-  const allItems = useMemo(() => {
-    return flattenFS().filter(
-      (item) => !item.hidden && item.type !== "link" && isListed(item, owner)
-    );
-  }, [owner]);
+  const listId = useId();
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const items = useMemo(() => flattenFS(), []);
+  const results = useMemo(() => searchSpotlight(items, query, owner), [items, query, owner]);
+  const index = clampSpotlightIndex(selectedIndex, results.length);
+  const selected = results[index];
+  const activeId = selected ? `${listId}-${selected.id}` : undefined;
 
-  // Filter results
-  const results = useMemo(() => {
-    if (!query.trim()) return allItems.slice(0, 8);
-    const q = query.toLowerCase();
-    return allItems
-      .filter((item) =>
-        item.name.toLowerCase().includes(q) ||
-        item.description?.toLowerCase().includes(q) ||
-        item.id.toLowerCase().includes(q)
-      )
-      .slice(0, 8);
-  }, [query, allItems]);
-
-  // Reset state when opening
-  useEffect(() => {
-    if (active) {
-      setQuery("");
-      setSelectedIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 50);
-    }
+  useLayoutEffect(() => {
+    if (!active) return;
+    const previous = document.activeElement;
+    returnFocus.current = previous instanceof HTMLElement && previous !== document.body
+      ? previous
+      : document.getElementById("spotlight-trigger");
+    setQuery("");
+    setSelectedIndex(0);
+    inputRef.current?.focus();
+    return () => {
+      if (returnFocus.current?.isConnected) returnFocus.current.focus({ preventScroll: true });
+    };
   }, [active]);
 
-  // Clamp selected index when results change
-  useEffect(() => {
-    setSelectedIndex((prev) => Math.min(prev, Math.max(0, results.length - 1)));
-  }, [results.length]);
+  useLayoutEffect(() => {
+    if (active && activeId) document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
+  }, [active, activeId]);
 
   const openItem = useCallback((item: FSItem) => {
+    // The opened window owns focus. Only dismissal returns it to the invoker.
+    returnFocus.current = null;
     if (item.type === "link" && item.href) {
       trackLink(item.href);
       window.open(item.href, "_blank", "noopener,noreferrer");
@@ -71,35 +66,29 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
     onClose();
   }, [dispatch, onClose]);
 
-  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-    if (e.key === "ArrowDown") {
+  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.nativeEvent.isComposing) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      setSelectedIndex((i) => Math.min(i + 1, results.length - 1));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setSelectedIndex((i) => Math.max(i - 1, 0));
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      setSelectedIndex(clampSpotlightIndex(index + step, results.length));
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (results[selectedIndex]) {
-        openItem(results[selectedIndex]);
-      }
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      onClose();
+      if (selected) openItem(selected);
     }
-  }, [results, selectedIndex, openItem, onClose]);
+  }
 
-  // Close on Escape globally (when input isn't focused)
+  // Handle Escape once, before a desktop shortcut can close the window underneath.
   useEffect(() => {
     if (!active) return;
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
+      if (e.key !== "Escape" || e.isComposing) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    window.addEventListener("keydown", handler, true);
+    return () => window.removeEventListener("keydown", handler, true);
   }, [active, onClose]);
 
   if (!active) return null;
@@ -142,7 +131,12 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
             value={query}
             onChange={(e) => { setQuery(e.target.value); setSelectedIndex(0); }}
             onKeyDown={handleKeyDown}
+            role="combobox"
             aria-label="Spotlight Search"
+            aria-autocomplete="list"
+            aria-controls={listId}
+            aria-expanded={results.length > 0}
+            aria-activedescendant={activeId}
             placeholder="Spotlight Search"
             className="flex-1 bg-transparent outline-none text-[15px]"
             style={{ color: "var(--desktop-text)", caretColor: "var(--desktop-accent)" }}
@@ -151,7 +145,7 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
           />
           {query && (
             <button
-              onClick={() => { setQuery(""); inputRef.current?.focus(); }}
+              onClick={() => { setQuery(""); setSelectedIndex(0); inputRef.current?.focus(); }}
               aria-label="Clear search"
               className="text-2xs px-1.5 rounded hover:bg-black/5"
               style={{ color: "var(--desktop-text-secondary)" }}
@@ -162,49 +156,60 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
         </div>
 
         {/* Results */}
-        {results.length > 0 ? (
-          <div className="max-h-[320px] overflow-y-auto py-1">
-            {results.map((item, i) => {
-              const isSelected = i === selectedIndex;
-
-              return (
-                <button
-                  key={item.id}
-                  className="w-full flex items-center gap-3 px-4 py-2 text-left transition-colors duration-75"
-                  style={{
-                    background: isSelected ? "#1859b2" : "transparent",
-                    color: isSelected ? "white" : "var(--desktop-text)",
-                  }}
-                  onClick={() => openItem(item)}
-                  onMouseEnter={() => setSelectedIndex(i)}
+        <div
+          id={listId}
+          role="listbox"
+          aria-label="Spotlight results"
+          hidden={results.length === 0}
+          className="max-h-[320px] overflow-y-auto py-1"
+        >
+          {results.map((item, i) => {
+            const isSelected = i === index;
+            return (
+              <button
+                key={item.id}
+                id={`${listId}-${item.id}`}
+                role="option"
+                aria-selected={isSelected}
+                tabIndex={-1}
+                onMouseDown={(e) => e.preventDefault()}
+                className="w-full flex items-center gap-3 px-4 py-2 text-left transition-colors duration-75"
+                style={{
+                  background: isSelected ? "#1859b2" : "transparent",
+                  color: isSelected ? "white" : "var(--desktop-text)",
+                }}
+                onClick={() => openItem(item)}
+                onMouseEnter={() => setSelectedIndex(i)}
+              >
+                <PantherIcon itemId={item.id} size={28} alt="" />
+                <div className="flex-1 min-w-0">
+                  <div className="text-title font-medium truncate">{item.name}</div>
+                  {item.description && (
+                    <div
+                      className="text-2xs truncate"
+                      style={{ color: isSelected ? "white" : "var(--desktop-text-secondary)" }}
+                    >
+                      {item.description}
+                    </div>
+                  )}
+                </div>
+                <span
+                  className="text-3xs shrink-0 capitalize"
+                  style={{ color: isSelected ? "white" : "var(--desktop-text-secondary)" }}
                 >
-                  <PantherIcon itemId={item.id} size={28} alt="" />
-                  <div className="flex-1 min-w-0">
-                    <div className="text-title font-medium truncate">{item.name}</div>
-                    {item.description && (
-                      <div
-                        className="text-2xs truncate"
-                        style={{ color: isSelected ? "white" : "var(--desktop-text-secondary)" }}
-                      >
-                        {item.description}
-                      </div>
-                    )}
-                  </div>
-                  <span
-                    className="text-3xs shrink-0 capitalize"
-                    style={{ color: isSelected ? "white" : "var(--desktop-text-secondary)" }}
-                  >
-                    {item.type}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="px-4 py-6 text-center text-title" style={{ color: "var(--desktop-text-secondary)" }}>
-            No results for &ldquo;{query}&rdquo;
-          </div>
-        )}
+                  {item.type}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div role="status">
+          {results.length === 0 && (
+            <div className="px-4 py-6 text-center text-title" style={{ color: "var(--desktop-text-secondary)" }}>
+              No results for &ldquo;{query}&rdquo;
+            </div>
+          )}
+        </div>
 
         {/* Footer hint */}
         <div
