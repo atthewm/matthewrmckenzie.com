@@ -47,7 +47,7 @@ export default function StaticPageLayout({ children, wide = false, hideCta = fal
       </a>
 
       <header className="site-noprint border-b" style={{ borderColor: "var(--site-rule)" }}>
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 max-[379px]:h-auto max-[379px]:flex-col max-[379px]:items-start max-[379px]:gap-2 max-[379px]:pt-4">
           <Link href="/about" className="site-display text-[21px] leading-none whitespace-nowrap shrink-0">
             Matthew McKenzie
           </Link>
@@ -62,7 +62,7 @@ export default function StaticPageLayout({ children, wide = false, hideCta = fal
         </div>
         <nav
           aria-label="Main navigation"
-          className="max-w-5xl mx-auto px-4 sm:px-6 flex gap-5 overflow-x-auto scrollbar-none -mb-px"
+          className="max-w-5xl mx-auto px-4 sm:px-6 flex gap-5 overflow-x-auto scrollbar-none -mb-px max-[379px]:flex-wrap max-[379px]:gap-y-0 max-[379px]:overflow-visible"
         >
           {navLinks.map((link) => (
             <Link

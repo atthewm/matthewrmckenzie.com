@@ -47,12 +47,24 @@ describe("home first paint", () => {
 });
 
 describe("phone launcher", () => {
+  const items = getRootItems(false, false);
+  const html = renderToStaticMarkup(createElement(PhoneHome, { items, onOpen: () => {} }));
+
   test("opens every app from a button once React runs", () => {
-    const items = getRootItems(false, false);
-    const html = renderToStaticMarkup(createElement(PhoneHome, { items, onOpen: () => {} }));
-    expect(html.match(/<button/g)).toHaveLength(items.length);
+    const apps = html.slice(html.indexOf("phone-home-apps"), html.indexOf("phone-home-bio"));
+    expect(apps.match(/<button/g)).toHaveLength(items.length);
     expect(html).toContain('aria-label="Open About"');
     expect(html).toContain('<source srcSet="/icons/panther/finder.webp" type="image/webp"/>');
     expect(html).not.toContain('loading="lazy"');
+  });
+
+  test("offers labelled search outside the app grid with no initial results", () => {
+    expect(html).toMatch(/<button[^>]+aria-haspopup="dialog"[^>]*>.*?Search<\/span><\/button>/);
+    const dialog = html.slice(html.indexOf("<dialog"), html.indexOf("</dialog>"));
+    expect(dialog).toContain('aria-labelledby="phone-search-title"');
+    expect(dialog).toContain('id="phone-search-title">Search Writing and Recipes</h2>');
+    expect(dialog).toContain('aria-label="Search by title"');
+    expect(dialog).toContain(">Close</button>");
+    expect(dialog).not.toContain("href=");
   });
 });
