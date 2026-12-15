@@ -4,6 +4,7 @@ import React from "react";
 import { useDesktop } from "@/hooks/useDesktopStore";
 import { findFSItem } from "@/data/fs";
 import { PantherIcon } from "@/components/desktop/PantherIcons";
+import { pinnedCards, STATUS_LABELS } from "./github/pinned";
 
 // ============================================================================
 // START HERE APP (Mac OS X 10.3 Panther Style)
@@ -23,7 +24,6 @@ const exploreLinks = [
   { id: "music", label: "Music" },
   { id: "recipes", label: "Recipes" },
   { id: "health", label: "Health" },
-  { id: "github-projects", label: "GitHub" },
   { id: "whats-new", label: "What's New" },
   { id: "ichat", label: "iChat" },
   { id: "chess", label: "Chess" },
@@ -85,6 +85,41 @@ export default function StartHereApp() {
             </button>
           ))}
         </div>
+
+        <section
+          aria-label="Current projects"
+          className="mb-4 rounded-lg border p-3"
+          style={{ borderColor: "var(--desktop-border)", color: "var(--desktop-text)" }}
+        >
+          <h2 className="text-[13px] font-semibold">Current projects</h2>
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+            {pinnedCards.map(({ name, status }) => (
+              <li key={name} className="min-w-0 max-w-full break-words">
+                <div className="text-[12px] font-medium">{name}</div>
+                <div className="text-[11px]" style={{ color: "var(--desktop-text-secondary)" }}>
+                  {STATUS_LABELS[status]}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            onClick={() => open("github-projects")}
+            className="mt-2 inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-md
+                       border px-2.5 py-1.5 text-left text-[12px] font-semibold hover:shadow-sm
+                       focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{
+              background: "var(--desktop-surface)",
+              borderColor: "var(--desktop-border)",
+              outlineColor: "var(--desktop-accent)",
+            }}
+          >
+            <span aria-hidden="true" className="shrink-0">
+              <PantherIcon itemId="github-projects" size={16} />
+            </span>
+            Open GitHub window
+          </button>
+        </section>
 
         {/* Explore row */}
         <div className="mb-4">

@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import { ExternalLink, GitFork, Code2, Moon, Gamepad2, Globe } from "lucide-react";
+import PinnedCards from "./github/PinnedCards";
+import { pinnedCards } from "./github/pinned";
 
 // ============================================================================
 // GITHUB APP - Public Repositories Showcase
@@ -157,6 +159,13 @@ export default function GitHubApp() {
 
       {/* Repo list */}
       <div className="flex-1 overflow-auto px-5 pb-4">
+        <PinnedCards cards={pinnedCards} />
+        <div className="mb-1.5 flex items-center gap-2">
+          <h2 className="text-[10px] font-semibold uppercase tracking-wider text-desktop-text-secondary">
+            Public repositories
+          </h2>
+          <div className="h-px flex-1 bg-desktop-border" />
+        </div>
         <div className="space-y-2">
           {filtered.map((repo) => (
             <a

@@ -3,6 +3,7 @@ import { Calendar, Contact, Mail } from "lucide-react";
 import { profile } from "@/config/profile";
 import type { FSItem } from "@/data/fs";
 import { PantherIcon } from "@/components/desktop/PantherIcons";
+import PhoneSearch from "./PhoneSearch";
 
 // ============================================================================
 // PHONE HOME: one markup for the first paint and the phone launcher
@@ -61,6 +62,7 @@ export default function PhoneHome({ items, onOpen, firstPaint = false }: PhoneHo
       <div className="phone-home-oshead">
         <p>McKenzie OS</p>
         <Link href="/about">Reading view</Link>
+        {onOpen && <PhoneSearch />}
       </div>
       <div className="phone-home-apps">
         {items.map((item) => {
