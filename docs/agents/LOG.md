@@ -1,5 +1,9 @@
 # Session log
 
+## 2026-12-17, desktop Spotlight keyboard focus
+
+Reproduced focus leaving Spotlight on the public site and on main in Chrome and WebKit. Restricted ordinary Tab and Shift+Tab to the input and Clear. Added regression tests for an empty search, both directions, composition and browser shortcuts.
+
 ## 2026-12-13, dependency maintenance
 
 Updated the dependency manifests and refreshed the stack version in AGENTS.md. Kept Next.js on 15.5. Both npm audits reached zero after a clean Node 22 install. The build, 500 tests, 40 metadata checks, 76 browser checks, 10 round trips and 180 automated accessibility scans passed. Home page styles matched production. The separate design checker flagged label contrast over video, along with existing landing page assumptions and the local analytics endpoint. No layout or content changes were made.
