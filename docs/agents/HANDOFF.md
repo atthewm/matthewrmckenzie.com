@@ -2,6 +2,10 @@ GitHub Actions minutes reset on December 1, 2026: on or after that date, turn ev
 
 # Handoff
 
+## December 17, desktop Spotlight keyboard focus
+
+The desktop search overlay let Tab reach obscured controls. The repair keeps focus in the input and optional Clear button. Escape still returns to the opener. Result navigation stays on the arrow keys and Enter. Search content, phone behavior and styling are unchanged. See the release pull request for the tested revision and results.
+
 The line above is the first thing to do on or after December 1, 2026. This repo paused no workflow and no schedule; the steps are under "Next step, on or after December 1, 2026" below.
 
 ## December 13, dependency maintenance

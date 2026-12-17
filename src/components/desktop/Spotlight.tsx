@@ -20,11 +20,25 @@ interface SpotlightProps {
   onClose: () => void;
 }
 
+// Results use aria-activedescendant. Only the field and Clear are Tab stops.
+export function handleSpotlightTab(
+  event: KeyboardEvent,
+  input: HTMLInputElement,
+  clear: HTMLButtonElement | null,
+) {
+  if (event.key !== "Tab" || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  // With at most two stops, forward and backward Tab have the same target.
+  const target = event.target === input && clear ? clear : input;
+  target.focus({ preventScroll: true });
+}
+
 export default function Spotlight({ active, onClose }: SpotlightProps) {
   const { dispatch } = useDesktop();
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const clearRef = useRef<HTMLButtonElement>(null);
   const { owner } = useOwnerSession();
 
   const listId = useId();
@@ -78,10 +92,11 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
     }
   }
 
-  // Handle Escape once, before a desktop shortcut can close the window underneath.
+  // Keep Tab in search and handle Escape before the window underneath.
   useEffect(() => {
     if (!active) return;
     const handler = (e: KeyboardEvent) => {
+      if (inputRef.current) handleSpotlightTab(e, inputRef.current, clearRef.current);
       if (e.key !== "Escape" || e.isComposing) return;
       e.preventDefault();
       e.stopPropagation();
@@ -146,6 +161,7 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
           {query && (
             <button
               onClick={() => { setQuery(""); setSelectedIndex(0); inputRef.current?.focus(); }}
+              ref={clearRef}
               aria-label="Clear search"
               className="text-2xs px-1.5 rounded hover:bg-black/5"
               style={{ color: "var(--desktop-text-secondary)" }}
