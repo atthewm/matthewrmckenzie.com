@@ -63,7 +63,7 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
         &larr; All recipes
       </Link>
 
-      <header className="mt-6">
+      <header data-recipe-part="heading" className="mt-6">
         <p className="site-eyebrow">{recipe.category}</p>
         <h1 className="site-display text-[36px] sm:text-[46px] leading-[1.08] mt-3">{recipe.title}</h1>
         {recipe.subtitle && (
@@ -90,7 +90,7 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
       </header>
 
       {toolForRecipe(slug) && <RecipeToolPanel slug={slug} />}
-      <article className="site-prose mt-10" dangerouslySetInnerHTML={{ __html: recipeHtml }} />
+      <article data-recipe-part="body" className="site-prose mt-10" dangerouslySetInnerHTML={{ __html: recipeHtml }} />
 
       {next && next.slug !== slug && (
         <nav aria-label="Next recipe" className="site-noprint mt-14 pt-6 border-t" style={{ borderColor: "var(--site-rule)" }}>
