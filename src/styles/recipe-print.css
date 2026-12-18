@@ -1,0 +1,76 @@
+@media print {
+  /* A phone or web page has one reader. On the desktop, ignore recipes
+     in background windows, including ones that have been minimized. */
+  body:has([data-recipe-part="body"]:not(.os-window[aria-modal="false"] *)) {
+    background: white;
+
+    /* Let the existing heading and Markdown paginate without the fixed
+       workspace, window frames or scroll containers. */
+    & :has([data-recipe-part]) { display: contents; }
+    & .os-window[aria-modal="false"],
+    & :not(:has([data-recipe-part]), [data-recipe-part], [data-recipe-part] *),
+    & [data-recipe-part] details { display: none !important; }
+
+    & [data-recipe-part] {
+      margin: 0;
+      padding: 0;
+      font: 11pt/1.35 Arial, sans-serif;
+      overflow-wrap: anywhere;
+      orphans: 3;
+      widows: 3;
+    }
+
+    /* Both readers have inline theme colors. Ink and list markers must
+       remain legible even when the printer omits background graphics. */
+    & [data-recipe-part], & [data-recipe-part] *, & [data-recipe-part] li::marker {
+      background: transparent !important;
+      color: black !important;
+      border-color: #bbb !important;
+    }
+
+    & [data-recipe-part="heading"] {
+      break-inside: avoid;
+      break-after: avoid;
+
+      & :is(h1, h2) { font: bold 21pt/1.12 Georgia, serif; margin: 0; }
+      & p { font-size: 11pt; margin: 4pt 0; }
+      & .site-eyebrow { display: none; }
+      & dl {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin: 10pt 0;
+        border-radius: 0;
+        overflow: visible;
+      }
+      & dl > div { padding: 5pt 7pt; }
+      & dt { font: bold 8pt Arial, sans-serif; }
+      & dd { font-size: 10pt; margin: 2pt 0 0; }
+    }
+
+    & [data-recipe-part="body"] {
+      & :is(h2, h3) {
+        break-after: avoid;
+        border: 0;
+        padding: 0;
+        margin: 10pt 0 4pt;
+        font: bold 14pt/1.2 Georgia, serif;
+      }
+      & h3 { font: bold 11pt/1.3 Arial, sans-serif; }
+      & :is(p, ul, ol) { margin: 0 0 6pt; font: inherit; }
+      & ul { padding-left: 1.6em; list-style: disc; }
+      /* Leave room inside the printable area for two-digit step numbers. */
+      & ol { padding-left: 2.25em; }
+      & ol > li::marker { font: inherit; }
+      & ul > li::before { content: none; }
+      & li { margin: 2pt 0; padding: 0; font: inherit; }
+
+      /* Keep individual ingredients, instructions and table rows intact.
+         The reading page wraps wide tables in a scrollable region. */
+      & :is(li, tr, table) { break-inside: avoid; }
+      & li:first-child, & p:has(+ ul, + table, + [role="region"]) { break-after: avoid; }
+      & li:last-child { break-before: avoid; }
+      & table { width: 100%; margin: 4pt 0 8pt; font: 10pt/1.2 Arial, sans-serif; }
+      & :is(th, td) { padding: 1.5pt 5pt; border-bottom: 1px solid #bbb; }
+      & th { font: bold 10pt Arial, sans-serif; letter-spacing: normal; text-transform: none; }
+    }
+  }
+}

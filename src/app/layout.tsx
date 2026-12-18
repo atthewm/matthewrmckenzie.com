@@ -12,6 +12,7 @@ import "@/styles/board-chrome.css";
 import "@/styles/os.css";
 import "@/styles/stickies.css";
 import "@/styles/time-machine.css";
+import "@/styles/recipe-print.css";
 
 // ============================================================================
 // ROOT LAYOUT

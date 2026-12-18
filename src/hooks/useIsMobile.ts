@@ -9,6 +9,14 @@ function subscribe(listener: () => void) {
 }
 
 function snapshot(): "phone" | "desktop" {
+  // Print media queries use the paper width. Keep the active recipe mounted
+  // when a narrow printable area would otherwise open the phone launcher.
+  if (
+    window.matchMedia("print").matches &&
+    document.querySelector('[data-recipe-part="body"]:not(.os-window[aria-modal="false"] *)')
+  ) {
+    return window.innerWidth < 768 ? "phone" : "desktop";
+  }
   return window.matchMedia(PHONE).matches ? "phone" : "desktop";
 }
 

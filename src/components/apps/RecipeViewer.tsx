@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Download, ExternalLink } from "lucide-react";
 import type { FSItem } from "@/data/fs";
 import { getRecipeBySlug } from "@/content/recipes/index";
@@ -45,6 +45,22 @@ export default function RecipeViewer({ contentHtml, fsItem }: RecipeViewerProps)
     };
   }, [html, slug]);
 
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const reader = scroller.current;
+    if (!reader || !meta || !html) return;
+    // WebKit otherwise anchors to a different paragraph when the planner
+    // returns after printing. Leave ordinary screen scrolling untouched.
+    const print = window.matchMedia("print");
+    const onChange = () => {
+      // Finish the screen layout before WebKit chooses a new scroll anchor.
+      if (!print.matches) void reader.offsetHeight;
+      reader.style.overflowAnchor = print.matches ? "none" : "";
+    };
+    print.addEventListener("change", onChange);
+    return () => print.removeEventListener("change", onChange);
+  }, [meta, html]);
+
   const facts = meta
     ? [
         { label: "Yield", value: meta.yield },
@@ -85,8 +101,8 @@ export default function RecipeViewer({ contentHtml, fsItem }: RecipeViewerProps)
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-auto">
-        <div className="px-6 pt-5">
+      <div ref={scroller} className="flex-1 overflow-auto">
+        <div data-recipe-part={meta && html ? "heading" : undefined} className="px-6 pt-5">
           <h2 className="text-[18px] font-semibold text-desktop-text leading-tight">{title}</h2>
           {meta?.subtitle && (
             <p className="text-[12px] text-desktop-text-secondary mt-1 leading-snug">{meta.subtitle}</p>
@@ -109,6 +125,7 @@ export default function RecipeViewer({ contentHtml, fsItem }: RecipeViewerProps)
 
         {html ? (
           <div
+            data-recipe-part={meta ? "body" : undefined}
             className="
               prose prose-sm dark:prose-invert max-w-none
               prose-headings:font-semibold
