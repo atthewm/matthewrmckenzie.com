@@ -111,6 +111,7 @@ function DockIcon({
       onClick={onClick}
       onFocus={onFocus}
       tabIndex={tabIndex}
+      data-dock-item={item.id}
       aria-pressed={pressed}
       aria-label={`Open ${item.name}`}
     >
@@ -268,6 +269,8 @@ export default function Dock({ onStickiesToggle, stickiesActive }: DockProps = {
         restoreWindow(existingWindow.id);
       } else {
         focusWindow(existingWindow.id);
+        // Reopening the front window intentionally leaves reducer state alone.
+        document.getElementById(existingWindow.id)?.focus({ preventScroll: true });
       }
       return;
     }

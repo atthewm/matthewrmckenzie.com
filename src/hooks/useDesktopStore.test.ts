@@ -91,3 +91,14 @@ test("a desktop with only the Browser open saves no window and no focus", () => 
   expect(saved.windows).toEqual([]);
   expect(saved.focusedWindowId).toBeNull();
 });
+
+test("closing the foreground skips a minimized higher layer", () => {
+  const pair = scheduleThenBrowser();
+  const [back, front] = pair.windows;
+  const third = desktopReducer(pair, { type: "OPEN_WINDOW", payload: { fsItem: item } });
+  const minimized = desktopReducer(third, { type: "MINIMIZE_WINDOW", payload: { id: front.id } });
+  const closed = desktopReducer(minimized, { type: "CLOSE_WINDOW", payload: { id: third.windows[2].id } });
+  expect(closed.focusedWindowId).toBe(back.id);
+  const empty = desktopReducer(closed, { type: "CLOSE_WINDOW", payload: { id: back.id } });
+  expect(empty.focusedWindowId).toBeNull();
+});
