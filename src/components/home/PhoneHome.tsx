@@ -77,7 +77,7 @@ export default function PhoneHome({ items, onOpen, firstPaint = false }: PhoneHo
           );
           if (onOpen) {
             return (
-              <button key={item.id} type="button" onClick={() => onOpen(item)} className="phone-home-app" aria-label={`Open ${item.name}`}>
+              <button key={item.id} data-phone-item={item.id} type="button" onClick={() => onOpen(item)} className="phone-home-app" aria-label={`Open ${item.name}`}>
                 {tile}
               </button>
             );

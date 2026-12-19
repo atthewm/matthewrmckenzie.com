@@ -8,6 +8,7 @@ import { trackLink } from "@/lib/analytics";
 import { useOwnerSession } from "@/hooks/useOwnerSession";
 import WindowContent from "./WindowContent";
 import BoardView from "@/components/board/BoardView";
+import { usePhoneNavigation } from "./usePhoneNavigation";
 import HomeIntro from "@/components/home/HomeIntro";
 
 // ============================================================================
@@ -25,7 +26,7 @@ interface MobileViewProps {
 }
 
 export default function MobileView({ contentMap, firstPaint }: MobileViewProps) {
-  const { state, openItem, closeWindow, dispatch } = useDesktop();
+  const { state, openItem, dispatch } = useDesktop();
   const { owner } = useOwnerSession();
   const startedRef = useRef(false);
   const [ready, setReady] = useState(false);
@@ -57,12 +58,15 @@ export default function MobileView({ contentMap, firstPaint }: MobileViewProps) 
   );
   const currentItem = top ? findFSItem(top.fsItemId) : undefined;
 
+  const { back, goBack, startTrail } = usePhoneNavigation(ready, top);
+
   function open(item: FSItem) {
     if (item.type === "link" && item.href) {
       trackLink(item.href);
       window.open(item.href, "_blank", "noopener,noreferrer");
       return;
     }
+    if (!top) startTrail(item.id);
     openItem(item);
   }
 
@@ -71,10 +75,18 @@ export default function MobileView({ contentMap, firstPaint }: MobileViewProps) 
 
   if (ready && top && currentItem) {
     return (
-      <main aria-label={currentItem.name} className="fixed inset-0 bg-desktop-surface flex flex-col z-50">
+      <main aria-label={currentItem.name} className="fixed inset-0 bg-desktop-surface flex flex-col z-50 safe-area-bottom"
+        onKeyDown={event => {
+          if (event.key === "Escape" && !event.defaultPrevented && !event.nativeEvent.isComposing &&
+              !(event.target as HTMLElement).closest("dialog, select, input, textarea, [contenteditable]")) {
+            event.preventDefault();
+            goBack();
+          }
+        }}>
         <div className="os-mobile-bar flex items-center h-12 px-2 border-b border-desktop-border shrink-0 safe-area-top">
           <button
-            onClick={() => closeWindow(top.id)}
+            ref={back}
+            onClick={goBack}
             className="flex items-center gap-1 text-desktop-accent text-sm px-2 py-2"
             aria-label="Go back"
           >
