@@ -116,3 +116,13 @@ describe("only a checked public address becomes a link", () => {
     expect(render([card])).not.toMatch(/<a[\s>]|href=/);
   });
 });
+
+test("public filters expose the current selection and announce only linked repositories", () => {
+  const html = renderToStaticMarkup(createElement(GitHubApp));
+  const count = html.match(/href="https:\/\/github\.com\/atthewm\//g)?.length;
+  expect(count).toBe(6);
+  expect(html).toContain('role="status"');
+  expect(text(html)).toContain(count + " repos");
+  expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
+  expect(html.match(/aria-pressed="false"/g)).toHaveLength(3);
+});
