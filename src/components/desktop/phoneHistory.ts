@@ -15,3 +15,11 @@ export function phoneTrail(value: unknown): FSItem[] {
   }
   return result;
 }
+
+// Keep shared windows intact. RecipeBrowser keys the query and scroll position
+// by the folder window, so reconstructing that window loses the reader's place.
+export function sharedDepth(current: { fsItemId: string }[], target: FSItem[]): number {
+  let count = 0;
+  while (count < current.length && current[count].fsItemId === target[count]?.id) count++;
+  return count;
+}
