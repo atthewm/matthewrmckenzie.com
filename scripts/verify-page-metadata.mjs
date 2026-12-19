@@ -36,6 +36,11 @@ for (const [route, details] of Object.entries(manifest.routes)) {
   for (const key of ["title", "description", "image", "url", "type"]) {
     if (!meta.get("og:" + key)) failures.push(route + " missing og:" + key);
   }
+  for (const key of ["title", "description"]) {
+    if (meta.get("twitter:" + key) !== meta.get("og:" + key)) {
+      failures.push(route + " twitter:" + key + " differs from Open Graph");
+    }
+  }
   const canonical = nodes.find(({ tag, attrs }) => tag === "link" && attrs.rel === "canonical")?.attrs.href;
   if (canonical && meta.get("og:url") && new URL(meta.get("og:url"), canonical).href !== new URL(canonical).href) {
     failures.push(route + " has a different canonical and og:url");

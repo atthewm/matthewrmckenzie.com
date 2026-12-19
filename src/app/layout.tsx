@@ -51,13 +51,8 @@ export const metadata: Metadata = {
       "Senior Vice President, Capital Formation at Menlo Equities. Private wealth, family offices, and RIAs.",
     images: ["/opengraph-image"],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Matthew McKenzie | Capital Formation, Menlo Equities",
-    description:
-      "Senior Vice President, Capital Formation at Menlo Equities. Private wealth, family offices, and RIAs.",
-    images: ["/opengraph-image"],
-  },
+  // Inherit the title, description and image from each page's Open Graph data.
+  twitter: { card: "summary_large_image" },
   // No canonical here: each route sets its own (the home page in page.tsx), so
   // a route that forgets one never inherits the home page URL.
   robots: {
