@@ -34,8 +34,8 @@ const socialLinks: LinkItem[] = [
 ];
 
 const toolLinks: LinkItem[] = [
-  { label: "mckm.at", href: "https://mckm.at", icon: Link2, description: "Link shortener and data rooms" },
-  { label: "Eight Sleep Consumer", href: "https://github.com/atthewm/eightsleep-consumer", icon: Moon, description: "Sleep data pipeline and integrations" },
+  { label: "mckm.at", href: "https://mckm.at", icon: Link2, description: "About and contact details" },
+  { label: "Eight Sleep Consumer", href: "https://github.com/atthewm/eightsleep-consumer", icon: Moon, description: "View recent sleep records in the terminal" },
   { label: "Eight Sleep Client", href: "https://github.com/atthewm/eightsleep-client", icon: Moon, description: "TypeScript client for the Eight Sleep API" },
   { label: "Cosmos Collector", href: "https://github.com/atthewm/cosmos-collector", icon: Globe, description: "Download cosmos.so boards headlessly" },
 ];

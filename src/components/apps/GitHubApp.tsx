@@ -26,7 +26,7 @@ interface Repo {
 const repos: Repo[] = [
   {
     name: "eightsleep-consumer",
-    description: "Eight Sleep data pipeline. Pulls nightly sleep metrics into a personal health stack for training readiness and recovery analytics.",
+    description: "A command-line tool that shows recent sleep records from Eight Sleep.",
     url: "https://github.com/atthewm/eightsleep-consumer",
     language: "TypeScript",
     languageColor: "#3178c6",
@@ -35,7 +35,7 @@ const repos: Repo[] = [
   },
   {
     name: "eightsleep-client",
-    description: "TypeScript client for the Eight Sleep API. Reusable library underpinning the consumer pipeline and related tooling.",
+    description: "TypeScript client for the Eight Sleep API.",
     url: "https://github.com/atthewm/eightsleep-client",
     language: "TypeScript",
     languageColor: "#3178c6",
@@ -72,7 +72,7 @@ const repos: Repo[] = [
   },
   {
     name: "snowcraft",
-    description: "Original Snowcraft game.",
+    description: "Empty repository.",
     url: "https://github.com/atthewm/snowcraft",
     language: "",
     languageColor: "#888",
@@ -133,7 +133,7 @@ export default function GitHubApp() {
               @atthewm
             </a>
             <p className="text-[10px] text-desktop-text-secondary">
-              Health data pipelines, tools and games
+              Health data, tools and games
             </p>
           </div>
         </div>
