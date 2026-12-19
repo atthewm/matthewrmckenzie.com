@@ -10,10 +10,13 @@ export function usePhoneNavigation(ready: boolean, top?: WindowState) {
   const { state, dispatch, closeWindow } = useDesktop();
   const back = useRef<HTMLButtonElement>(null);
   const previous = useRef<string | undefined>(undefined);
-  const fromLauncher = useRef(false);
+  const tracking = useRef(false);
   // The router can replace history.state during hydration. Capture the public
   // trail before that happens on a full Back navigation from a reading route.
-  const [initial] = useState(() => typeof window === "undefined" ? [] : phoneTrail(history.state?.phoneApps));
+  const [initial] = useState(() => typeof window === "undefined" ? null : {
+    path: phoneTrail(history.state?.phoneApps),
+    direct: history.state?.phoneDirect === true,
+  });
   const pending = useRef(initial);
 
   useLayoutEffect(() => {
@@ -23,17 +26,21 @@ export function usePhoneNavigation(ready: boolean, top?: WindowState) {
     if (last === id) return;
     previous.current = id;
     if (!id) {
-      fromLauncher.current = false;
+      tracking.current = false;
       if (last) document.querySelector<HTMLElement>(`[data-phone-item="${CSS.escape(last)}"]`)?.focus();
       return;
     }
     back.current?.focus({ preventScroll: true });
 
-    // Only add entries for public launches. A direct ?open visit already has
-    // a history entry, and Back from it should go to the referring page.
-    if (!fromLauncher.current || state.deskWindowIds?.length) return;
+    // The first window on a direct visit already owns its entry.
+    const path = phoneTrail(history.state?.phoneApps);
+    if (path.at(-1)?.id === id) {
+      tracking.current = true;
+      return;
+    }
+    if (!tracking.current || state.deskWindowIds?.length) return;
     const ids = visible(state.windows).map(w => w.fsItemId);
-    if (phoneTrail(ids).length && phoneTrail(history.state?.phoneApps).at(-1)?.id !== id) {
+    if (phoneTrail(ids).length) {
       history.pushState({ phoneApps: ids }, "");
     }
   }, [ready, top, state.windows, state.deskWindowIds]);
@@ -43,36 +50,42 @@ export function usePhoneNavigation(ready: boolean, top?: WindowState) {
     function restore() {
       if (location.pathname !== "/") return;
       const path = phoneTrail(history.state?.phoneApps);
-      if (!path.length && !fromLauncher.current) return;
-      fromLauncher.current = path.length > 0;
+      if (!path.length && !tracking.current) return;
+      tracking.current = path.length > 0;
       const current = visible(state.windows);
       const shared = sharedDepth(current, path);
       for (const item of current.slice(shared).reverse()) closeWindow(item.id);
       for (const fsItem of path.slice(shared)) dispatch({ type: "OPEN_WINDOW", payload: { fsItem } });
     }
     // The phone shell remounts after a visit to a standalone reading page.
-    if (pending.current.length) {
+    if (pending.current?.path.length) {
       if (!top) {
-        const phoneApps = pending.current.map(item => item.id);
-        history.replaceState({ ...history.state, phoneApps }, "");
+        const phoneApps = pending.current.path.map(item => item.id);
+        history.replaceState({ ...history.state, phoneApps, phoneDirect: pending.current.direct }, "");
         restore();
       }
-      pending.current = [];
+      pending.current = null;
     }
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
   }, [ready, dispatch, top, state.windows, closeWindow]);
 
   function goBack() {
-    if (top && fromLauncher.current && phoneTrail(history.state?.phoneApps).at(-1)?.id === top.fsItemId) {
-      history.back();
-    } else if (top) {
-      closeWindow(top.id);
+    if (!top) return;
+    if (tracking.current && phoneTrail(history.state?.phoneApps).at(-1)?.id === top.fsItemId) {
+      if (!history.state.phoneDirect) {
+        history.back();
+        return;
+      }
+      // In-app Back on a direct root closes it. Browser Back still goes to
+      // the referrer. Do not replay the closed root on a later page return.
+      history.replaceState({}, "");
     }
+    closeWindow(top.id);
   }
 
   function startTrail(id: string) {
-    fromLauncher.current = phoneTrail([id]).length > 0;
+    tracking.current = phoneTrail([id]).length > 0;
   }
 
   return { back, goBack, startTrail };

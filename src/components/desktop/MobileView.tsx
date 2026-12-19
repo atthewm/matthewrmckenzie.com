@@ -8,6 +8,7 @@ import { trackLink } from "@/lib/analytics";
 import { useOwnerSession } from "@/hooks/useOwnerSession";
 import WindowContent from "./WindowContent";
 import BoardView from "@/components/board/BoardView";
+import { directPhoneEntry } from "./phoneHistory";
 import { usePhoneNavigation } from "./usePhoneNavigation";
 import HomeIntro from "@/components/home/HomeIntro";
 
@@ -45,7 +46,7 @@ export default function MobileView({ contentMap, firstPaint }: MobileViewProps) 
       // Leave OAuth outcomes for the dashboard to consume after it opens.
       const url = new URL(window.location.href);
       url.searchParams.delete("open");
-      window.history.replaceState({}, "", url.toString());
+      window.history.replaceState(directPhoneEntry(item.id), "", url.toString());
     }
   }, [firstPaint, dispatch, openItem]);
 

@@ -16,6 +16,12 @@ export function phoneTrail(value: unknown): FSItem[] {
   return result;
 }
 
+// A direct public link already owns a browser entry. Mark that entry in
+// place so a child can return to it without inserting a stop at the launcher.
+export function directPhoneEntry(id: string) {
+  return phoneTrail([id]).length ? { phoneApps: [id], phoneDirect: true } : {};
+}
+
 // Keep shared windows intact. RecipeBrowser keys the query and scroll position
 // by the folder window, so reconstructing that window loses the reader's place.
 export function sharedDepth(current: { fsItemId: string }[], target: FSItem[]): number {
