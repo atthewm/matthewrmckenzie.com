@@ -3,7 +3,7 @@ import { isListed, type FSItem } from "@/data/fs";
 export function searchSpotlight(items: FSItem[], query: string, owner: boolean): FSItem[] {
   const term = query.trim().toLowerCase();
   return items.filter((item) =>
-    !item.hidden && item.type !== "link" && isListed(item, owner) && (
+    !item.hidden && !item.excludeFromSpotlight && item.type !== "link" && isListed(item, owner) && (
       !term ||
       item.name.toLowerCase().includes(term) ||
       item.description?.toLowerCase().includes(term) ||
