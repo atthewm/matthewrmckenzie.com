@@ -17,7 +17,7 @@ export const dynamic = "force-static";
 
 export async function GET() {
   const recipeLines = recipes
-    .map((r) => `- ${r.title}: ${SITE}/recipes/${r.slug}`)
+    .map((r) => `- [${r.title}](${SITE}/recipes/${r.slug})`)
     .join("\n");
 
   const body = `# ${profile.fullName}
@@ -41,11 +41,11 @@ He also builds his own software: the mckm.at link shortener and data room platfo
 
 ## Key Pages
 
-- About: ${SITE}/about
-- Work: ${SITE}/work
-- Writing: ${SITE}/writing
-- Recipes: ${SITE}/recipes
-- Contact: ${SITE}/contact
+- [About](${SITE}/about)
+- [Work](${SITE}/work)
+- [Writing](${SITE}/writing)
+- [Recipes](${SITE}/recipes)
+- [Contact](${SITE}/contact)
 
 ## Recipes
 
