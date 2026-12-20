@@ -11,8 +11,6 @@
 //   DJ Sets Offline  the repository is private
 //   Shelf Reader     still being built, nothing public is confirmed
 //   Movie Shelf      private. Say nothing about how it is reached or used.
-//
-// The summaries are draft copy. They say only what each name already says.
 // ============================================================================
 
 export type PinnedStatus = "private_repo" | "in_progress" | "private";
@@ -45,19 +43,19 @@ export const pinnedCards: PinnedCard[] = [
     id: "dj-sets-offline",
     name: "DJ Sets Offline",
     status: "private_repo",
-    summary: "DJ sets saved for listening without a connection. The code is private, so there is no link.",
+    summary: "I listen to DJ sets offline on my Apple Watch.",
   },
   {
     id: "shelf-reader",
     name: "Shelf Reader",
     status: "in_progress",
-    summary: "Still being built. Nothing public yet, so there is no link.",
+    summary: "A reader I’m still working on.",
   },
   {
     id: "movie-shelf",
     name: "Movie Shelf",
     status: "private",
-    summary: "A personal movie shelf. It stays private, so there is no link.",
+    summary: "My personal movie shelf.",
   },
 ];
 

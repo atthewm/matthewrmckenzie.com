@@ -1,5 +1,13 @@
 # Session log
 
+## 2026-12-20, approved GitHub window release
+
+Matthew approved the local screenshot gallery and authorized publication. Independent review found no blocker in the application changes from `198d097` to `c5be129`. Release notes record the clean build, browser checks and tested revision. The approval record changes no application files.
+
+## 2026-12-20, personal app introduction
+
+Verified PR 59 on the production domain at `198d097`. The separate GitHub window update explains the purpose of the apps and names the Apple Watch. The personal entries remain unlinked with individual status labels. The new copy checks failed on the previous version. At 320 × 200 the first draft left only 27 px of scrolling space. The profile now scrolls with the filters. The 20 focused tests include that regression. Keep the local gallery and feature ideas private. Use the visual approval rule before releasing this follow-up.
+
 ## 2026-12-20, public entry release
 
 Matthew authorized publishing the fixes. Reproduced the card and launcher transfer overhead, WebKit prefetch errors, print position changes and the player lifecycle bugs. Scoped the resource hints, corrected the profile dates and missing page indexing, and repaired the affected interactions. The PR records the tested SHA, clean release checks and browser results. The GitHub window introduction and feature ideas are a separate follow-up.
