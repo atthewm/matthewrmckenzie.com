@@ -40,6 +40,16 @@ describe("the three pinned cards", () => {
     expect(app.indexOf("Movie Shelf")).toBeLessThan(app.indexOf("Health Data"));
   });
 
+  test("scroll the profile with the filters in a short desktop window", () => {
+    const app = renderToStaticMarkup(createElement(GitHubApp));
+    const scroll = app.indexOf("overflow-auto");
+    const intro = app.indexOf("@atthewm");
+    const filters = app.indexOf('aria-label="Filter repositories"');
+    expect(scroll).toBeGreaterThan(-1);
+    expect(intro).toBeGreaterThan(scroll);
+    expect(filters).toBeGreaterThan(intro);
+  });
+
   test("explain the missing links once and keep the reason on each card", () => {
     const html = render();
 

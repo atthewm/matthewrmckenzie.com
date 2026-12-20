@@ -110,9 +110,9 @@ export default function GitHubApp() {
         <span role="status" className="ml-auto tabular-nums">{filtered.length} repos</span>
       </div>
 
-      {/* Header */}
-      <div className="shrink-0 px-5 pt-4 pb-3">
-        <div className="flex items-center gap-2.5">
+      {/* Keep the profile and filters reachable at the minimum window height. */}
+      <div className="min-h-0 flex-1 overflow-auto px-5 py-4">
+        <div className="mb-3 flex items-center gap-2.5">
           <div
             className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center"
             style={{
@@ -136,10 +136,7 @@ export default function GitHubApp() {
             </p>
           </div>
         </div>
-      </div>
 
-      {/* Repo list */}
-      <div className="flex-1 overflow-auto px-5 pb-4">
         <PinnedCards cards={pinnedCards} />
         <div className="mb-1.5 flex items-center gap-2">
           <h2 className="text-[12px] font-semibold uppercase tracking-wider text-desktop-text-secondary">

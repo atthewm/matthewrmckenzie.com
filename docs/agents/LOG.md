@@ -2,7 +2,7 @@
 
 ## 2026-12-20, personal app introduction
 
-Verified PR 59 on the production domain at `198d097`. The separate GitHub window update explains the purpose of the apps and names the Apple Watch. The personal entries remain unlinked with individual status labels. The two new copy expectations failed on the previous version and the 19 targeted tests passed after the update. Keep the local gallery and feature ideas private. Use the visual approval rule before releasing this follow-up.
+Verified PR 59 on the production domain at `198d097`. The separate GitHub window update explains the purpose of the apps and names the Apple Watch. The personal entries remain unlinked with individual status labels. The new copy checks failed on the previous version. At 320 × 200 the first draft left only 27 px of scrolling space. The profile now scrolls with the filters. The 20 focused tests include that regression. Keep the local gallery and feature ideas private. Use the visual approval rule before releasing this follow-up.
 
 ## 2026-12-20, public entry release
 
