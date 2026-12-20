@@ -75,27 +75,23 @@ export const websiteSchema = {
   },
 };
 
-/**
- * ProfilePage belongs on the two pages that are profiles: / and /about. It is
- * rendered by those pages, not by the root layout. dateModified is the day the
- * site was built, since these modules are evaluated once, at build time.
- */
-const BUILD_DATE = new Date().toISOString().slice(0, 10);
-
-export const profilePageSchema = {
-  "@context": "https://schema.org",
-  "@type": "ProfilePage",
-  mainEntity: {
-    "@type": "Person",
-    name: "Matthew McKenzie",
-    url: "https://matthewrmckenzie.com",
-    jobTitle: "Senior Vice President, Capital Formation",
-    description:
-      "Capital formation across the private wealth channel at Menlo Equities, working with high net worth investors, family offices, and RIAs.",
-  },
-  dateCreated: "2026-01-01",
-  dateModified: BUILD_DATE,
-};
+// The caller supplies the same page-specific content date as the sitemap.
+export function profilePageSchema(dateModified: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    mainEntity: {
+      "@type": "Person",
+      name: "Matthew McKenzie",
+      url: "https://matthewrmckenzie.com",
+      jobTitle: "Senior Vice President, Capital Formation",
+      description:
+        "Capital formation across the private wealth channel at Menlo Equities, working with high net worth investors, family offices, and RIAs.",
+    },
+    dateCreated: "2026-01-01",
+    dateModified,
+  };
+}
 
 export function breadcrumbSchema(items: { name: string; url: string }[]) {
   return {

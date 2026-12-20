@@ -89,10 +89,6 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: initialAppearanceScript }} />
-        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/inter-latin.c940764593d0.woff2" />
-        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/marcellus-latin.be9d4883e7f4.woff2" />
-        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/space-mono-regular-latin.e0c8e616bda2.woff2" />
-        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/space-mono-bold-latin.af7cf6d2b897.woff2" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <link rel="alternate" type="application/rss+xml" title="Matthew McKenzie" href="/feed.xml" />

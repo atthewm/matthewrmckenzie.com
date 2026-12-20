@@ -1,3 +1,4 @@
+import ReadingFonts from "@/components/ui/ReadingFonts";
 import Image from "next/image";
 import Link from "next/link";
 import JsonLd from "@/components/ui/JsonLd";
@@ -47,6 +48,7 @@ const icon = {
 export default function CardPage() {
   return (
     <main className="card-stage">
+      <ReadingFonts />
       <JsonLd data={cardPersonSchema} />
 
       <article className="card-panel">
@@ -152,7 +154,7 @@ export default function CardPage() {
               </svg>
               LinkedIn
             </a>
-            <Link className="card-chip" href="/">
+            <Link className="card-chip" href="/" prefetch={false}>
               <svg viewBox="0 0 24 24" {...icon}>
                 <rect x="3" y="4" width="18" height="12" rx="1.5" />
                 <path d="M8 20h8M12 16v4" />

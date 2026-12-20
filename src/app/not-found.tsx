@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import StaticPageLayout from "@/components/ui/StaticPageLayout";
+
+// Next already emits noindex for 404s. Drop the parent index and Googlebot tags.
+export const metadata: Metadata = { robots: null };
 
 export default function NotFound() {
   return (

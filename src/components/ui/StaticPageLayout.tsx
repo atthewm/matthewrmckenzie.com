@@ -1,3 +1,4 @@
+import ReadingFonts from "@/components/ui/ReadingFonts";
 import React from "react";
 import Link from "next/link";
 import AppearancePicker from "./AppearancePicker";
@@ -38,6 +39,7 @@ export default function StaticPageLayout({ children, wide = false, hideCta = fal
   const column = wide ? "max-w-5xl" : "max-w-[680px]";
   return (
     <div className="site">
+      <ReadingFonts mono />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded focus:text-sm"

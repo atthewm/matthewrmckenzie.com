@@ -12,6 +12,15 @@ const unconditionalRedirects = redirects
 const failures = [];
 let checked = 0;
 
+// The framework supplies noindex on missing pages. An inherited index or
+// Googlebot directive would undermine that instruction.
+const missing = read(path.join(root, "server/app/_not-found.html"));
+const tags = missing.match(/<meta [^>]*name="(?:robots|googlebot)"[^>]*>/gi) ?? [];
+if (!tags.some(tag => /name="robots".*?noindex/i.test(tag)) ||
+    tags.some(tag => /\bindex\b/i.test(tag))) {
+  failures.push("404 needs noindex without conflicting robots directives");
+}
+
 for (const [route, details] of Object.entries(manifest.routes)) {
   if (details.initialStatus >= 300 || unconditionalRedirects.some((rule) => rule.test(route))) continue;
   const file = path.join(root, "server/app", (route === "/" ? "index" : route.slice(1)) + ".html");
