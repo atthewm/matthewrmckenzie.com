@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
-import { youtubeConfig } from "@/config/playlists";
+import React, { useState } from "react";
+import { usePlaylist } from "./usePlaylist";
 import { Play, Pause, SkipBack, SkipForward, List, X } from "lucide-react";
 
 // ============================================================================
@@ -12,148 +12,10 @@ import { Play, Pause, SkipBack, SkipForward, List, X } from "lucide-react";
 // expandable playlist panel.
 // ============================================================================
 
-interface Track {
-  title: string;
-  videoId: string;
-}
-
-// Extend window for YouTube IFrame API
-declare global {
-  interface Window {
-    YT: {
-      Player: new (
-        el: string | HTMLElement,
-        opts: Record<string, unknown>
-      ) => YTPlayer;
-      PlayerState: Record<string, number>;
-    };
-    onYouTubeIframeAPIReady: () => void;
-  }
-}
-
-interface YTPlayer {
-  playVideo: () => void;
-  pauseVideo: () => void;
-  getCurrentTime: () => number;
-  getDuration: () => number;
-  getPlayerState: () => number;
-  loadVideoById: (id: string) => void;
-  destroy: () => void;
-}
-
 export default function YouTubeWinampPlayer() {
-  const tracks: Track[] = youtubeConfig.manualTracks;
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
-  const [duration, setDuration] = useState(0);
+  const { tracks, currentIndex, isPlaying, elapsed, duration, containerRef, playPause, nextTrack, prevTrack, loadTrack } =
+    usePlaylist("yt-winamp-player");
   const [showPlaylist, setShowPlaylist] = useState(false);
-  const playerRef = useRef<YTPlayer | null>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const timerRef = useRef<ReturnType<typeof setInterval>>(undefined);
-
-  // Load YouTube IFrame API
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (window.YT) {
-      initPlayer();
-      return;
-    }
-    const tag = document.createElement("script");
-    tag.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(tag);
-    window.onYouTubeIframeAPIReady = initPlayer;
-
-    return () => {
-      if (playerRef.current) playerRef.current.destroy();
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, []);
-
-  function initPlayer() {
-    if (!containerRef.current || playerRef.current) return;
-    // Create a child div for the player
-    const el = document.createElement("div");
-    el.id = "yt-winamp-player";
-    containerRef.current.appendChild(el);
-
-    playerRef.current = new window.YT.Player(el, {
-      height: "1",
-      width: "1",
-      videoId: tracks[0]?.videoId || "",
-      playerVars: {
-        autoplay: 0,
-        controls: 0,
-        modestbranding: 1,
-        rel: 0,
-      },
-      events: {
-        onStateChange: (event: { data: number }) => {
-          if (event.data === 1) {
-            setIsPlaying(true);
-            startTimer();
-          } else if (event.data === 2 || event.data === 0) {
-            setIsPlaying(false);
-            stopTimer();
-          }
-          // Auto-next on end
-          if (event.data === 0) {
-            nextTrack();
-          }
-        },
-        onReady: () => {
-          updateDuration();
-        },
-      },
-    } as Record<string, unknown>);
-  }
-
-  function startTimer() {
-    stopTimer();
-    timerRef.current = setInterval(() => {
-      if (playerRef.current) {
-        setElapsed(Math.floor(playerRef.current.getCurrentTime()));
-        setDuration(Math.floor(playerRef.current.getDuration()));
-      }
-    }, 500);
-  }
-
-  function stopTimer() {
-    if (timerRef.current) clearInterval(timerRef.current);
-  }
-
-  function updateDuration() {
-    if (playerRef.current) {
-      setDuration(Math.floor(playerRef.current.getDuration()));
-    }
-  }
-
-  const playPause = useCallback(() => {
-    if (!playerRef.current) return;
-    if (isPlaying) {
-      playerRef.current.pauseVideo();
-    } else {
-      playerRef.current.playVideo();
-    }
-  }, [isPlaying]);
-
-  const loadTrack = useCallback((index: number) => {
-    if (!playerRef.current || !tracks[index]) return;
-    setCurrentIndex(index);
-    setElapsed(0);
-    playerRef.current.loadVideoById(tracks[index].videoId);
-  }, [tracks]);
-
-  const nextTrack = useCallback(() => {
-    const next = (currentIndex + 1) % tracks.length;
-    loadTrack(next);
-  }, [currentIndex, tracks.length, loadTrack]);
-
-  const prevTrack = useCallback(() => {
-    const prev = currentIndex === 0 ? tracks.length - 1 : currentIndex - 1;
-    loadTrack(prev);
-  }, [currentIndex, tracks.length, loadTrack]);
 
   function formatTime(s: number) {
     const m = Math.floor(s / 60);
