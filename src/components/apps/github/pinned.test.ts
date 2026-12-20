@@ -32,13 +32,21 @@ describe("the three pinned cards", () => {
     expect(text(render())).toMatch(/1\s+DJ Sets Offline.*2\s+Shelf Reader.*3\s+Movie Shelf/);
   });
 
-  test("say plainly why each has no link", () => {
+  test("introduce the personal apps separately from public repository filters", () => {
+    const app = text(renderToStaticMarkup(createElement(GitHubApp)));
+    expect(app).toContain("I build apps for myself");
+    expect(app).toContain("Personal apps");
+    expect(text(cardMarkup(render(), "DJ Sets Offline"))).toContain("Apple Watch");
+    expect(app.indexOf("Movie Shelf")).toBeLessThan(app.indexOf("Health Data"));
+  });
+
+  test("explain the missing links once and keep the reason on each card", () => {
     const html = render();
 
     expect(text(cardMarkup(html, "DJ Sets Offline"))).toContain("Private repo");
     expect(text(cardMarkup(html, "Shelf Reader"))).toContain("In progress");
     expect(text(cardMarkup(html, "Movie Shelf"))).toContain("Private");
-    expect(text(html).match(/no link/gi)?.length).toBeGreaterThanOrEqual(3);
+    expect(text(html).match(/no public links/gi)).toHaveLength(1);
   });
 });
 
@@ -98,6 +106,7 @@ describe("only a checked public address becomes a link", () => {
     expect(publicLink(verifiedCard)).toEqual(verifiedCard.link);
     expect(html.match(/<a /g)).toHaveLength(1);
     expect(html).toContain('href="https://example.com/sample-public"');
+    expect(text(html)).not.toContain("No public links");
     expect(html).toContain('rel="noopener noreferrer"');
   });
 

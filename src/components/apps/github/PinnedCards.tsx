@@ -35,10 +35,13 @@ export default function PinnedCards({ cards }: { cards: PinnedCard[] }) {
   return (
     <section aria-labelledby="pinned-heading" className="mb-4">
       <div className="mb-1.5 flex items-center gap-2">
-        <h2 id="pinned-heading" className="text-[10px] font-semibold uppercase tracking-wider text-desktop-text-secondary">
-          Pinned
+        <h2 id="pinned-heading" className="text-[12px] font-semibold uppercase tracking-wider text-desktop-text-secondary">
+          Personal apps
         </h2>
         <div className="h-px flex-1 bg-desktop-border" />
+        {!cards.some(publicLink) && (
+          <span className="text-[12px] text-desktop-text-secondary">No public links</span>
+        )}
       </div>
       <ol role="list" className="divide-y divide-desktop-border rounded-lg border border-desktop-border">
         {cards.map((card, index) => (
@@ -48,12 +51,12 @@ export default function PinnedCards({ cards }: { cards: PinnedCard[] }) {
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <h3 className="text-[13px] font-semibold text-desktop-text"><CardName card={card} /></h3>
-                <span className={`ml-auto shrink-0 rounded-full border px-2 py-px text-[10px] font-medium ${CHIP[card.status]}`}>
+                <h3 className="text-[14px] font-semibold text-desktop-text"><CardName card={card} /></h3>
+                <span className={`ml-auto shrink-0 rounded-full border px-2 py-px text-[11px] font-medium ${CHIP[card.status]}`}>
                   {STATUS_LABELS[card.status]}
                 </span>
               </div>
-              <p className="mt-0.5 max-w-[60ch] text-[11px] leading-snug text-desktop-text-secondary">{card.summary}</p>
+              <p className="mt-0.5 max-w-[60ch] text-[13px] leading-snug text-desktop-text-secondary">{card.summary}</p>
             </div>
           </li>
         ))}

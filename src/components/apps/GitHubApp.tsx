@@ -105,16 +105,16 @@ export default function GitHubApp() {
         }}
       >
         <span className="font-semibold">
-          Repositories
+          Apps and repositories
         </span>
         <span role="status" className="ml-auto tabular-nums">{filtered.length} repos</span>
       </div>
 
       {/* Header */}
       <div className="shrink-0 px-5 pt-4 pb-3">
-        <div className="flex items-center gap-2.5 mb-3">
+        <div className="flex items-center gap-2.5">
           <div
-            className="w-9 h-9 rounded-full flex items-center justify-center"
+            className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center"
             style={{
               background: "linear-gradient(135deg, #24292e 0%, #40464d 100%)",
               boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
@@ -122,7 +122,7 @@ export default function GitHubApp() {
           >
             <GitFork size={16} className="text-white" />
           </div>
-          <div>
+          <div className="min-w-0">
             <a
               href="https://github.com/atthewm"
               target="_blank"
@@ -131,23 +131,10 @@ export default function GitHubApp() {
             >
               @atthewm
             </a>
-            <p className="text-[12px] text-desktop-text-secondary">
-              Health data, tools and games
+            <p className="text-[13px] leading-snug text-desktop-text-secondary">
+              I build apps for myself to make everyday life a little easier.
             </p>
           </div>
-        </div>
-
-        <div role="group" aria-label="Filter repositories" className="directory-filters">
-          {filters.map((f) => (
-            <button
-              key={f.value}
-              type="button"
-              aria-pressed={activeFilter === f.value}
-              onClick={() => setActiveFilter(f.value)}
-            >
-              {f.label}
-            </button>
-          ))}
         </div>
       </div>
 
@@ -159,6 +146,18 @@ export default function GitHubApp() {
             Public repositories
           </h2>
           <div className="h-px flex-1 bg-desktop-border" />
+        </div>
+        <div role="group" aria-label="Filter repositories" className="directory-filters mb-2">
+          {filters.map((f) => (
+            <button
+              key={f.value}
+              type="button"
+              aria-pressed={activeFilter === f.value}
+              onClick={() => setActiveFilter(f.value)}
+            >
+              {f.label}
+            </button>
+          ))}
         </div>
         <div className="directory-list">
           {filtered.map((repo) => (
