@@ -68,7 +68,9 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
   }, [active, activeId]);
 
   const openItem = useCallback((item: FSItem) => {
-    // The opened window owns focus. Only dismissal returns it to the invoker.
+    // Preserve the launcher for when the last dialog closes. An already
+    // active window needs explicit focus because opening it is a state no-op.
+    returnFocus.current?.focus({ preventScroll: true });
     returnFocus.current = null;
     if (item.type === "link" && item.href) {
       trackLink(item.href);
@@ -76,6 +78,8 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
     } else {
       trackEvent("app_opened", { app: item.id, source: "spotlight" });
       dispatch({ type: "OPEN_WINDOW", payload: { fsItem: item } });
+      const current = document.querySelector<HTMLElement>('.os-window[aria-modal="true"]');
+      if (current?.dataset.appId === item.id) current.focus({ preventScroll: true });
     }
     onClose();
   }, [dispatch, onClose]);

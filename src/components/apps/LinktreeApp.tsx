@@ -34,8 +34,8 @@ const socialLinks: LinkItem[] = [
 ];
 
 const toolLinks: LinkItem[] = [
-  { label: "mckm.at", href: "https://mckm.at", icon: Link2, description: "Link shortener and data rooms" },
-  { label: "Eight Sleep Consumer", href: "https://github.com/atthewm/eightsleep-consumer", icon: Moon, description: "Sleep data pipeline and integrations" },
+  { label: "mckm.at", href: "https://mckm.at", icon: Link2, description: "About and contact details" },
+  { label: "Eight Sleep Consumer", href: "https://github.com/atthewm/eightsleep-consumer", icon: Moon, description: "View recent sleep records in the terminal" },
   { label: "Eight Sleep Client", href: "https://github.com/atthewm/eightsleep-client", icon: Moon, description: "TypeScript client for the Eight Sleep API" },
   { label: "Cosmos Collector", href: "https://github.com/atthewm/cosmos-collector", icon: Globe, description: "Download cosmos.so boards headlessly" },
 ];
@@ -49,37 +49,35 @@ function LinkSection({ title, links }: { title: string; links: LinkItem[] }) {
   return (
     <div className="mb-4">
       <h3
-        className="text-[10px] font-semibold uppercase tracking-wider mb-1.5 px-1"
+        className="text-[12px] font-semibold uppercase tracking-wider mb-1.5 px-1"
         style={{ color: "var(--desktop-text-secondary)" }}
       >
         {title}
       </h3>
-      <div className="space-y-1.5">
+      <div className="directory-list">
         {links.map((link) => (
           <a
             key={link.label}
             href={link.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg border
-                       hover:bg-desktop-accent/5 transition-colors group"
-            style={{ borderColor: "var(--desktop-border)" }}
+            className="flex items-center gap-3 px-3.5 py-2.5 group"
           >
             <link.icon
               size={15}
               className="text-desktop-text-secondary group-hover:text-desktop-accent transition-colors shrink-0"
             />
             <div className="flex-1 min-w-0">
-              <p className="text-[12px] font-medium text-desktop-text">
+              <p className="text-[14px] font-semibold text-desktop-text">
                 {link.label}
               </p>
-              <p className="text-[10px] text-desktop-text-secondary truncate">
+              <p className="text-[13px] text-desktop-text-secondary leading-snug break-words">
                 {link.description}
               </p>
             </div>
             <ExternalLink
-              size={10}
-              className="text-desktop-text-secondary/30 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+              size={13}
+              className="text-desktop-text-secondary shrink-0"
             />
           </a>
         ))}
@@ -90,16 +88,15 @@ function LinkSection({ title, links }: { title: string; links: LinkItem[] }) {
 
 export default function LinktreeApp() {
   return (
-    <div className="flex flex-col h-full">
+    <div className="os-directory flex flex-col h-full">
       {/* Toolbar */}
       <div
-        className="shrink-0 h-[28px] flex items-center px-3 border-b text-[10px]"
+        className="directory-bar shrink-0 flex items-center px-3 border-b"
         style={{
           borderColor: "var(--desktop-border)",
-          background: "var(--desktop-surface-raised)",
         }}
       >
-        <span className="text-desktop-text-secondary font-medium uppercase tracking-wider">
+        <span className="font-semibold">
           Link Bio
         </span>
       </div>
@@ -126,7 +123,7 @@ export default function LinktreeApp() {
             >
               Matthew McKenzie
             </h2>
-            <p className="text-[11px] text-desktop-text-secondary mt-0.5 max-w-[280px] mx-auto leading-relaxed">
+            <p className="text-[13px] text-desktop-text-secondary mt-0.5 max-w-[280px] mx-auto leading-relaxed">
               Private wealth capital formation at Menlo Equities. Builder of small, useful tools.
             </p>
           </div>
@@ -139,8 +136,8 @@ export default function LinktreeApp() {
 
       {/* Footer */}
       <div
-        className="shrink-0 h-[22px] flex items-center px-3 border-t text-[10px] text-desktop-text-secondary"
-        style={{ borderColor: "var(--desktop-border)", background: "var(--desktop-surface-raised)" }}
+        className="directory-footer shrink-0 flex items-center px-3 border-t"
+        style={{ borderColor: "var(--desktop-border)" }}
       >
         mckm.at
       </div>

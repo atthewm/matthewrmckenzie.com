@@ -16,6 +16,8 @@ export interface FSItem {
   staticRoute?: string;
   defaultSize?: { width: number; height: number };
   hidden?: boolean;
+  /** Discoverable inside its folder, but not in desktop search. */
+  excludeFromSpotlight?: boolean;
   /** Ids of items elsewhere in the tree to also pin on this folder's board */
   pins?: string[];
   /** Listed only for the signed-in owner (see src/hooks/useOwnerSession.ts). */
@@ -104,7 +106,7 @@ export const fileSystem: FSItem[] = [
   { id: "schedule", name: "Schedule", type: "app", icon: "Calendar", appComponent: "ScheduleApp", description: "Book a meeting.", defaultSize: { width: 800, height: 600 } },
   // Hidden items - revealed by easter eggs
   { id: "secrets", name: "Secrets", type: "folder", icon: "Lock", hidden: true, description: "You found the hidden folder.", children: [
-    { id: "secrets-readme", name: "README", type: "document", icon: "FileText", contentPath: "secrets-readme.md", description: "Secrets of McKenzie OS.", defaultSize: { width: 480, height: 400 } },
+    { id: "secrets-readme", name: "README", excludeFromSpotlight: true, type: "document", icon: "FileText", contentPath: "secrets-readme.md", description: "Secrets of McKenzie OS.", defaultSize: { width: 480, height: 400 } },
   ]},
 ];
 

@@ -6,6 +6,7 @@ import JsonLd, { breadcrumbSchema } from "@/components/ui/JsonLd";
 import { getContent } from "@/lib/content";
 import { recipes, getRecipeBySlug } from "@/content/recipes/index";
 import { recipeSchema } from "@/lib/recipe-schema";
+import RecipePrintPosition from "@/components/recipes/RecipePrintPosition";
 import { RecipeToolPanel } from "@/components/recipes/RecipeToolPanel";
 import { toolForRecipe } from "@/components/recipes/kitchenTools";
 
@@ -50,6 +51,7 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
 
   return (
     <StaticPageLayout section="/recipes">
+      <RecipePrintPosition key={slug} />
       <JsonLd
         data={breadcrumbSchema([
           { name: "Home", url: SITE },
@@ -59,7 +61,7 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
       />
       <JsonLd data={recipeSchema(recipe, content.raw)} />
 
-      <Link href="/recipes" className="site-noprint site-mono text-[11px] uppercase tracking-[0.12em]" style={{ color: "var(--site-muted)" }}>
+      <Link prefetch={false} href="/recipes" className="site-noprint site-mono text-[11px] uppercase tracking-[0.12em]" style={{ color: "var(--site-muted)" }}>
         &larr; All recipes
       </Link>
 
@@ -95,7 +97,7 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
       {next && next.slug !== slug && (
         <nav aria-label="Next recipe" className="site-noprint mt-14 pt-6 border-t" style={{ borderColor: "var(--site-rule)" }}>
           <p className="site-eyebrow">Next recipe</p>
-          <Link href={`/recipes/${next.slug}`} className="site-display text-[24px] mt-2 inline-block hover:underline underline-offset-4">
+          <Link prefetch={false} href={`/recipes/${next.slug}`} className="site-display text-[24px] mt-2 inline-block hover:underline underline-offset-4">
             {next.title}
           </Link>
         </nav>

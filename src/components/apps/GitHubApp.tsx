@@ -26,7 +26,7 @@ interface Repo {
 const repos: Repo[] = [
   {
     name: "eightsleep-consumer",
-    description: "Eight Sleep data pipeline. Pulls nightly sleep metrics into a personal health stack for training readiness and recovery analytics.",
+    description: "A command-line tool that shows recent sleep records from Eight Sleep.",
     url: "https://github.com/atthewm/eightsleep-consumer",
     language: "TypeScript",
     languageColor: "#3178c6",
@@ -35,7 +35,7 @@ const repos: Repo[] = [
   },
   {
     name: "eightsleep-client",
-    description: "TypeScript client for the Eight Sleep API. Reusable library underpinning the consumer pipeline and related tooling.",
+    description: "TypeScript client for the Eight Sleep API.",
     url: "https://github.com/atthewm/eightsleep-client",
     language: "TypeScript",
     languageColor: "#3178c6",
@@ -72,7 +72,7 @@ const repos: Repo[] = [
   },
   {
     name: "snowcraft",
-    description: "Original Snowcraft game.",
+    description: "Empty repository.",
     url: "https://github.com/atthewm/snowcraft",
     language: "",
     languageColor: "#888",
@@ -96,19 +96,18 @@ export default function GitHubApp() {
     : repos.filter((r) => r.category.includes(activeFilter));
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="os-directory flex flex-col h-full">
       {/* Toolbar */}
       <div
-        className="shrink-0 flex items-center gap-2 px-3 h-[28px] border-b text-[10px]"
+        className="directory-bar shrink-0 flex items-center gap-2 px-3 border-b"
         style={{
           borderColor: "var(--desktop-border)",
-          background: "var(--desktop-surface-raised)",
         }}
       >
-        <span className="text-desktop-text-secondary font-medium uppercase tracking-wider">
+        <span className="font-semibold">
           Repositories
         </span>
-        <span className="text-desktop-text-secondary/50 ml-auto">{filtered.length} repos</span>
+        <span role="status" className="ml-auto tabular-nums">{filtered.length} repos</span>
       </div>
 
       {/* Header */}
@@ -132,24 +131,19 @@ export default function GitHubApp() {
             >
               @atthewm
             </a>
-            <p className="text-[10px] text-desktop-text-secondary">
-              Health data pipelines, tools and games
+            <p className="text-[12px] text-desktop-text-secondary">
+              Health data, tools and games
             </p>
           </div>
         </div>
 
-        {/* Filter pills */}
-        <div className="flex gap-1.5">
+        <div role="group" aria-label="Filter repositories" className="directory-filters">
           {filters.map((f) => (
             <button
               key={f.value}
+              type="button"
+              aria-pressed={activeFilter === f.value}
               onClick={() => setActiveFilter(f.value)}
-              className="px-2.5 py-1 rounded-full text-[10px] font-medium transition-all"
-              style={{
-                background: activeFilter === f.value ? "var(--desktop-accent)" : "rgba(0,0,0,0.04)",
-                color: activeFilter === f.value ? "#fff" : "var(--desktop-text-secondary)",
-                border: `1px solid ${activeFilter === f.value ? "var(--desktop-accent)" : "var(--desktop-border)"}`,
-              }}
             >
               {f.label}
             </button>
@@ -161,20 +155,19 @@ export default function GitHubApp() {
       <div className="flex-1 overflow-auto px-5 pb-4">
         <PinnedCards cards={pinnedCards} />
         <div className="mb-1.5 flex items-center gap-2">
-          <h2 className="text-[10px] font-semibold uppercase tracking-wider text-desktop-text-secondary">
+          <h2 className="text-[12px] font-semibold uppercase tracking-wider text-desktop-text-secondary">
             Public repositories
           </h2>
           <div className="h-px flex-1 bg-desktop-border" />
         </div>
-        <div className="space-y-2">
+        <div className="directory-list">
           {filtered.map((repo) => (
             <a
               key={repo.name}
               href={repo.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="block rounded-lg border p-3 hover:bg-desktop-accent/5 transition-colors group"
-              style={{ borderColor: "var(--desktop-border)" }}
+              className="block p-3 group"
             >
               <div className="flex items-start gap-2.5">
                 <span
@@ -184,20 +177,20 @@ export default function GitHubApp() {
                 </span>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-[13px] font-semibold text-desktop-accent truncate">
+                    <span className="text-[14px] font-semibold text-desktop-text break-words min-w-0 group-hover:underline">
                       {repo.name}
                     </span>
                     <ExternalLink
-                      size={10}
-                      className="text-desktop-text-secondary/30 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                      size={13}
+                      className="text-desktop-text-secondary shrink-0"
                     />
                   </div>
-                  <p className="text-[11px] text-desktop-text-secondary leading-snug mt-0.5">
+                  <p className="text-[13px] text-desktop-text-secondary leading-snug mt-0.5">
                     {repo.description}
                   </p>
                   <div className="flex items-center gap-3 mt-1.5">
                     {repo.language && (
-                      <span className="flex items-center gap-1 text-[10px] text-desktop-text-secondary">
+                      <span className="flex items-center gap-1 text-[12px] text-desktop-text-secondary">
                         <span
                           className="w-2 h-2 rounded-full inline-block"
                           style={{ background: repo.languageColor }}
@@ -206,7 +199,7 @@ export default function GitHubApp() {
                       </span>
                     )}
                     {repo.license && (
-                      <span className="text-[10px] text-desktop-text-secondary">
+                      <span className="text-[12px] text-desktop-text-secondary">
                         {repo.license}
                       </span>
                     )}
@@ -220,8 +213,8 @@ export default function GitHubApp() {
 
       {/* Footer */}
       <div
-        className="shrink-0 h-[22px] flex items-center px-3 border-t text-[10px] text-desktop-text-secondary"
-        style={{ borderColor: "var(--desktop-border)", background: "var(--desktop-surface-raised)" }}
+        className="directory-footer shrink-0 flex items-center px-3 border-t"
+        style={{ borderColor: "var(--desktop-border)" }}
       >
         github.com/atthewm
       </div>

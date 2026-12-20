@@ -2,6 +2,7 @@
 
 import React, { useCallback, useRef, useEffect, useState } from "react";
 import { DESKTOP_DOCK_CLEARANCE, MENU_BAR_HEIGHT, useDesktop, type WindowState } from "@/hooks/useDesktopStore";
+import { fitWindow, resizeWindow } from "./windowBounds";
 import { useSettings } from "@/hooks/useSettingsStore";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { playWindowClose, playMinimize } from "@/lib/soundEffects";
@@ -28,8 +29,6 @@ const RESIZE_HANDLE_SIZE = 6;
 // Local to the window's own stacking context (the window root sets a z-index),
 // so this only needs to beat in-window content, not the global z-index scale.
 const RESIZE_HANDLE_Z_INDEX = 10;
-const MIN_WIDTH = 320;
-const MIN_HEIGHT = 200;
 
 export function windowTabTarget(dialog: HTMLElement, backwards: boolean): HTMLElement | null {
   const focusable = dialog.querySelectorAll<HTMLElement>(
@@ -126,12 +125,15 @@ export default function Window({ windowState, children }: WindowProps) {
         type: "MOVE_WINDOW",
         payload: {
           id: windowState.id,
-          x: e.clientX - dragOffset.current.x,
-          y: Math.max(MENU_BAR_HEIGHT, e.clientY - dragOffset.current.y),
+          ...fitWindow({
+            ...windowState,
+            x: e.clientX - dragOffset.current.x,
+            y: e.clientY - dragOffset.current.y,
+          }, window),
         },
       });
     },
-    [dispatch, windowState.id]
+    [dispatch, windowState]
   );
 
   const handleDragEnd = useCallback(() => { isDragging.current = false; }, []);
@@ -149,7 +151,7 @@ export default function Window({ windowState, children }: WindowProps) {
       };
       (e.target as HTMLElement).setPointerCapture(e.pointerId);
       e.preventDefault();
-      e.stopPropagation();
+      // Bubble to the root so grabbing an exposed edge also raises the window.
     },
     [windowState]
   );
@@ -160,12 +162,9 @@ export default function Window({ windowState, children }: WindowProps) {
       const dx = e.clientX - resizeStart.current.x;
       const dy = e.clientY - resizeStart.current.y;
       const dir = resizeDir.current;
-      let { winX: x, winY: y, winW: w, winH: h } = resizeStart.current;
-      if (dir.includes("e")) w = Math.max(MIN_WIDTH, w + dx);
-      if (dir.includes("s")) h = Math.max(MIN_HEIGHT, h + dy);
-      if (dir.includes("w")) { const nw = Math.max(MIN_WIDTH, w - dx); x += w - nw; w = nw; }
-      if (dir.includes("n")) { const nh = Math.max(MIN_HEIGHT, h - dy); y = Math.max(0, y + (h - nh)); h = nh; }
-      dispatch({ type: "RESIZE_WINDOW", payload: { id: windowState.id, width: w, height: h, x, y } });
+      const { winX: x, winY: y, winW: width, winH: height } = resizeStart.current;
+      const frame = resizeWindow({ x, y, width, height }, dir, dx, dy, window);
+      dispatch({ type: "RESIZE_WINDOW", payload: { id: windowState.id, ...frame } });
     },
     [dispatch, windowState.id]
   );
@@ -178,9 +177,11 @@ export default function Window({ windowState, children }: WindowProps) {
   useEffect(() => {
     window.addEventListener("pointermove", handleResizeMove);
     window.addEventListener("pointerup", handleResizeEnd);
+    window.addEventListener("pointercancel", handleResizeEnd);
     return () => {
       window.removeEventListener("pointermove", handleResizeMove);
       window.removeEventListener("pointerup", handleResizeEnd);
+      window.removeEventListener("pointercancel", handleResizeEnd);
     };
   }, [handleResizeMove, handleResizeEnd]);
 
@@ -254,6 +255,8 @@ export default function Window({ windowState, children }: WindowProps) {
   return (
     <div
       ref={windowRef}
+      id={windowState.id}
+      data-app-id={windowState.fsItemId}
       role="dialog"
       aria-label={windowState.title}
       aria-modal={isFocused}
@@ -327,6 +330,7 @@ export default function Window({ windowState, children }: WindowProps) {
         onPointerDown={handleDragStart}
         onPointerMove={handleDragMove}
         onPointerUp={handleDragEnd}
+        onLostPointerCapture={handleDragEnd}
         onDoubleClick={handleTitleDoubleClick}
       >
         {/* Traffic lights - larger touch targets on mobile */}

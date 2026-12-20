@@ -1,0 +1,68 @@
+/* GitHub and Links share Finder's inset list and segmented toolbar. */
+.os-directory {
+  --directory-stripe: #edf4fc;
+  --directory-hover: #d9eaff;
+  --directory-focus: #154e9c;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  color: var(--desktop-text);
+}
+
+.dark .os-directory {
+  --desktop-text-secondary: #c8cfd9;
+  --directory-stripe: #343c46;
+  --directory-hover: #424e5e;
+  --directory-focus: #9fcbff;
+}
+
+.directory-bar, .directory-footer {
+  background: var(--os-metal);
+  color: var(--os-ink);
+  font-size: 12px;
+  min-height: 30px;
+}
+
+.directory-footer { min-height: 25px; }
+
+.directory-list, .directory-filters {
+  border: 1px solid var(--desktop-border);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 1px 0 #ffffff30;
+}
+
+.directory-list > a:nth-child(even) { background: var(--directory-stripe); }
+.directory-list > a:hover { background: var(--directory-hover); }
+.directory-list > a + a { border-top: 1px solid var(--desktop-border); }
+
+.directory-filters {
+  display: flex;
+  background: var(--os-metal);
+  color: var(--os-ink);
+}
+
+.directory-filters button {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.directory-filters button + button { border-left: 1px solid var(--desktop-border); }
+.directory-filters button:hover { background: #799ed033; }
+.directory-filters button[aria-pressed="true"] {
+  color: white;
+  background: linear-gradient(#2168bd, #124f9e 50%, #12488f 51%, #1863b7);
+  box-shadow: inset 0 1px 2px #102f6299;
+  text-shadow: 0 1px 1px #102f62;
+}
+
+.directory-list a:focus-visible, .directory-filters button:focus-visible {
+  outline: 2px solid var(--directory-focus);
+  outline-offset: -3px;
+}
+.directory-filters button[aria-pressed="true"]:focus-visible { outline-color: white; }
+
+@media (min-width: 768px) and (pointer: fine) {
+  .directory-filters button { min-height: 30px; }
+}

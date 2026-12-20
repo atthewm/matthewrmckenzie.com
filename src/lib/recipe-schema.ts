@@ -7,22 +7,42 @@
 
 import type { RecipeMeta } from "@/content/recipes/index";
 
-function section(raw: string, heading: RegExp): string[] {
-  const lines = raw.split("\n");
-  const start = lines.findIndex((l) => /^##\s+/.test(l) && heading.test(l));
-  if (start === -1) return [];
-  const out: string[] = [];
-  for (const line of lines.slice(start + 1)) {
-    if (/^##\s+/.test(line)) break;
-    const m = line.match(/^\s*(?:[-*]|\d+\.)\s+(.*)$/);
-    if (m) out.push(m[1].replace(/\*\*/g, "").trim());
+// Collect all matching sections in source order. A second day of baking
+// can follow the first, and the starter can have its own ingredient list.
+function listItems(raw: string, heading: RegExp) {
+  const items: { name?: string; text: string }[] = [];
+  for (const section of raw.split(/^##[ \t]+/m).slice(1)) {
+    const [title, ...lines] = section.split(/\r?\n/);
+    if (!heading.test(title)) continue;
+
+    let day: string | undefined;
+    let current: { name?: string; text: string } | undefined;
+    for (const line of lines) {
+      if (line.startsWith("### ")) {
+        // In a day-by-day build, keep each day's tasks together.
+        day = line.match(/^### (Day \d+)$/i)?.[1];
+        current = undefined;
+        continue;
+      }
+      const bullet = line.match(/^\s*(?:[-*]|\d+\.)\s+(.+)$/);
+      if (bullet && (!day || !current)) {
+        current = { name: day, text: "" };
+        items.push(current);
+      } else if (!line.trim() && !day) {
+        current = undefined;
+      }
+      if (current) {
+        // A list item can wrap onto another line without a second bullet.
+        current.text = (current.text + " " + (bullet?.[1] ?? line).replace(/\*\*/g, "")).trim();
+      }
+    }
   }
-  return out;
+  return items;
 }
 
 export function recipeSchema(recipe: RecipeMeta, raw: string) {
-  const ingredients = section(raw, /ingredient/i);
-  const steps = section(raw, /instruction|method|steps/i);
+  const ingredients = listItems(raw, /ingredient|^starter \(build this first\)/i).map(item => item.text);
+  const steps = listItems(raw, /instruction|method|steps|^day-by-day build$/i);
   return {
     "@context": "https://schema.org",
     "@type": "Recipe",
@@ -36,7 +56,7 @@ export function recipeSchema(recipe: RecipeMeta, raw: string) {
     url: `https://matthewrmckenzie.com/recipes/${recipe.slug}`,
     recipeIngredient: ingredients.length ? ingredients : undefined,
     recipeInstructions: steps.length
-      ? steps.map((text) => ({ "@type": "HowToStep", text }))
+      ? steps.map(step => ({ "@type": "HowToStep", ...step }))
       : undefined,
   };
 }

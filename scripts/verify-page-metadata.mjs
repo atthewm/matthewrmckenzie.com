@@ -12,6 +12,15 @@ const unconditionalRedirects = redirects
 const failures = [];
 let checked = 0;
 
+// The framework supplies noindex on missing pages. An inherited index or
+// Googlebot directive would undermine that instruction.
+const missing = read(path.join(root, "server/app/_not-found.html"));
+const tags = missing.match(/<meta [^>]*name="(?:robots|googlebot)"[^>]*>/gi) ?? [];
+if (!tags.some(tag => /name="robots".*?noindex/i.test(tag)) ||
+    tags.some(tag => /\bindex\b/i.test(tag))) {
+  failures.push("404 needs noindex without conflicting robots directives");
+}
+
 for (const [route, details] of Object.entries(manifest.routes)) {
   if (details.initialStatus >= 300 || unconditionalRedirects.some((rule) => rule.test(route))) continue;
   const file = path.join(root, "server/app", (route === "/" ? "index" : route.slice(1)) + ".html");
@@ -35,6 +44,11 @@ for (const [route, details] of Object.entries(manifest.routes)) {
   if (!description || [...description].length > 155) failures.push(route + " description (1 to 155 characters)");
   for (const key of ["title", "description", "image", "url", "type"]) {
     if (!meta.get("og:" + key)) failures.push(route + " missing og:" + key);
+  }
+  for (const key of ["title", "description"]) {
+    if (meta.get("twitter:" + key) !== meta.get("og:" + key)) {
+      failures.push(route + " twitter:" + key + " differs from Open Graph");
+    }
   }
   const canonical = nodes.find(({ tag, attrs }) => tag === "link" && attrs.rel === "canonical")?.attrs.href;
   if (canonical && meta.get("og:url") && new URL(meta.get("og:url"), canonical).href !== new URL(canonical).href) {

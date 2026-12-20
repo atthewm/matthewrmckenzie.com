@@ -1,3 +1,4 @@
+import { PAGE_UPDATED } from "@/lib/page-dates";
 import type { Metadata } from "next";
 import { flattenFS } from "@/data/fs";
 import { getContent } from "@/lib/content";
@@ -40,7 +41,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <JsonLd data={profilePageSchema} />
+      <JsonLd data={profilePageSchema(PAGE_UPDATED.home)} />
       <DesktopShell contentMap={contentMap} />
     </>
   );

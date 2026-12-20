@@ -42,7 +42,7 @@ export default function RecipesPage() {
         </p>
         <nav aria-label="Kitchen tools" className="flex flex-wrap gap-x-5 mt-4 text-[15px]">
           {kitchenTools.map((tool) => (
-            <Link key={tool.id} className="site-link py-2" href={`/recipes/${tool.slug}#${tool.id}`}>{tool.title}</Link>
+            <Link prefetch={false} key={tool.id} className="site-link py-2" href={`/recipes/${tool.slug}#${tool.id}`}>{tool.title}</Link>
           ))}
         </nav>
         <nav aria-label="Recipe categories" className="flex flex-wrap gap-2 mt-4">
@@ -67,7 +67,7 @@ export default function RecipesPage() {
           <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8">
             {g.items.map((r) => (
               <li key={r.slug} className="border-b" style={{ borderColor: "var(--site-rule)" }}>
-                <Link href={`/recipes/${r.slug}`} className="group block py-5">
+                <Link prefetch={false} href={`/recipes/${r.slug}`} className="group block py-5">
                   <span className="block text-[17px] font-medium leading-snug group-hover:underline underline-offset-4">
                     {r.title}
                   </span>

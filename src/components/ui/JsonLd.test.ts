@@ -1,10 +1,6 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 import { personSchema, profilePageSchema, websiteSchema } from "./JsonLd";
-
-afterEach(() => {
-  vi.useRealTimers();
-  vi.resetModules();
-});
+import { contentDate, PAGE_UPDATED } from "@/lib/page-dates";
 
 describe("structured data", () => {
   test("Person lists capital formation topics only", () => {
@@ -33,17 +29,16 @@ describe("structured data", () => {
   });
 
   test("ProfilePage describes the Menlo role and nothing on the side", () => {
-    const description = profilePageSchema.mainEntity.description;
+    const description = profilePageSchema(PAGE_UPDATED.home).mainEntity.description;
     expect(description).toContain("Menlo Equities");
     expect(description).not.toMatch(/\bAI\b|MCP|agents?|tooling/i);
   });
 
-  test("ProfilePage dateModified is the day of the build, not a fixed string", async () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2027-02-03T15:00:00Z"));
-    vi.resetModules();
-    const built = await import("./JsonLd");
-    expect(built.profilePageSchema.dateModified).toBe("2027-02-03");
-    expect(built.profilePageSchema.dateCreated).toBe("2026-01-01");
+  test("each profile carries the same editorial date as its sitemap entry", () => {
+    for (const date of [PAGE_UPDATED.home, contentDate("about"), "2026-04-12"]) {
+      const profile = profilePageSchema(date);
+      expect(profile.dateModified).toBe(date);
+      expect(profile.dateCreated).toBe("2026-01-01");
+    }
   });
 });

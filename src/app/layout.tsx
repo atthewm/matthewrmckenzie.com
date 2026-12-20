@@ -10,6 +10,7 @@ import "@/styles/board.css";
 import "@/styles/board-cards.css";
 import "@/styles/board-chrome.css";
 import "@/styles/os.css";
+import "@/styles/directory.css";
 import "@/styles/stickies.css";
 import "@/styles/time-machine.css";
 import "@/styles/recipe-print.css";
@@ -51,13 +52,8 @@ export const metadata: Metadata = {
       "Senior Vice President, Capital Formation at Menlo Equities. Private wealth, family offices, and RIAs.",
     images: ["/opengraph-image"],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Matthew McKenzie | Capital Formation, Menlo Equities",
-    description:
-      "Senior Vice President, Capital Formation at Menlo Equities. Private wealth, family offices, and RIAs.",
-    images: ["/opengraph-image"],
-  },
+  // Inherit the title, description and image from each page's Open Graph data.
+  twitter: { card: "summary_large_image" },
   // No canonical here: each route sets its own (the home page in page.tsx), so
   // a route that forgets one never inherits the home page URL.
   robots: {
@@ -93,10 +89,6 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: initialAppearanceScript }} />
-        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/inter-latin.c940764593d0.woff2" />
-        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/marcellus-latin.be9d4883e7f4.woff2" />
-        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/space-mono-regular-latin.e0c8e616bda2.woff2" />
-        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/space-mono-bold-latin.af7cf6d2b897.woff2" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <link rel="alternate" type="application/rss+xml" title="Matthew McKenzie" href="/feed.xml" />

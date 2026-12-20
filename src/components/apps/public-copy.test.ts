@@ -51,3 +51,12 @@ describe("Start Here, Work Overview and Resume app copy", () => {
     expect(read("components/apps/ResumeApp.tsx")).not.toContain("AI Operations");
   });
 });
+
+test("the public tools describe their actual destinations without swapping URLs", () => {
+  const links = read("components/apps/LinktreeApp.tsx");
+  const github = read("components/apps/GitHubApp.tsx");
+  expect(links).toMatch(/href: "https:\/\/mckm\.at".*About and contact/);
+  expect(links).toMatch(/eightsleep-consumer".*recent sleep/i);
+  expect(github).toMatch(/"eightsleep-consumer",\s+description: ".*recent sleep/i);
+  expect(github).toMatch(/"snowcraft",\s+description: "Empty repository\.",\s+url: "https:\/\/github.com\/atthewm\/snowcraft"/);
+});

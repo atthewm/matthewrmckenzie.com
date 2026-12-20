@@ -135,7 +135,8 @@ function getBoardWindowGeometry() {
 
 /** The id of the window in front, or null when none is open. */
 function topWindowId(windows: WindowState[]): string | null {
-  return windows.length > 0 ? windows.reduce((a, b) => (a.zIndex > b.zIndex ? a : b)).id : null;
+  const visible = windows.filter(w => !w.isMinimized);
+  return visible.length ? visible.reduce((a, b) => (a.zIndex > b.zIndex ? a : b)).id : null;
 }
 
 export function desktopReducer(state: DesktopState, action: DesktopAction): DesktopState {

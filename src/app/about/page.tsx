@@ -1,3 +1,4 @@
+import { contentDate } from "@/lib/page-dates";
 import type { Metadata } from "next";
 import { getContent } from "@/lib/content";
 import StaticPageLayout from "@/components/ui/StaticPageLayout";
@@ -23,7 +24,7 @@ export default async function AboutPage() {
 
   return (
     <StaticPageLayout section="/about">
-      <JsonLd data={profilePageSchema} />
+      <JsonLd data={profilePageSchema(contentDate("about"))} />
       <JsonLd data={breadcrumbSchema([
         { name: "Home", url: "https://matthewrmckenzie.com" },
         { name: "About", url: "https://matthewrmckenzie.com/about" },

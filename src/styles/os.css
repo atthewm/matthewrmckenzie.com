@@ -25,6 +25,7 @@
   border-radius: 4px;
 }
 .os-mobile-bar {
+  min-height: calc(3rem + env(safe-area-inset-top, 0px));
   background: var(--os-metal);
   box-shadow: var(--os-shine);
   position: relative;

@@ -58,3 +58,9 @@ test("the combobox controls the list and identifies exactly one selected option"
   expect(html.match(/aria-selected="true"/g)).toHaveLength(1);
   expect(html.match(/role="option"/g)).toHaveLength(8);
 });
+
+test("only the public README appears, even when matching the hidden copy by ID", () => {
+  expect(guestIds("readme")).toEqual(["readme"]);
+  expect(guestIds("secrets-readme")).toEqual([]);
+  expect(guestIds("essays")).toEqual(["essays"]);
+});
