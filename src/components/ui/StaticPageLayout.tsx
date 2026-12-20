@@ -50,7 +50,7 @@ export default function StaticPageLayout({ children, wide = false, hideCta = fal
 
       <header className="site-noprint border-b" style={{ borderColor: "var(--site-rule)" }}>
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 max-[379px]:h-auto max-[379px]:flex-col max-[379px]:items-start max-[379px]:gap-2 max-[379px]:pt-4">
-          <Link href="/about" className="site-display text-[21px] leading-none whitespace-nowrap shrink-0">
+          <Link prefetch={false} href="/about" className="site-display text-[21px] leading-none whitespace-nowrap shrink-0">
             Matthew McKenzie
           </Link>
           <Link
@@ -69,6 +69,7 @@ export default function StaticPageLayout({ children, wide = false, hideCta = fal
           {navLinks.map((link) => (
             <Link
               key={link.href}
+              prefetch={false}
               href={link.href}
               aria-current={section === link.href ? "location" : undefined}
               className="py-3 text-[14px] whitespace-nowrap border-b-2 border-transparent hover:border-[var(--site-gold)] transition-colors"
@@ -96,7 +97,7 @@ export default function StaticPageLayout({ children, wide = false, hideCta = fal
           </div>
           <nav aria-label="Footer navigation" className="grid grid-cols-2 sm:grid-cols-4 gap-x-8 gap-y-2 text-[13px]">
             {footerLinks.map((l) => (
-              <Link key={l.href} href={l.href} aria-current={section === l.href ? "location" : undefined} className="hover:underline" style={{ color: "var(--site-muted)" }}>
+              <Link key={l.href} prefetch={false} href={l.href} aria-current={section === l.href ? "location" : undefined} className="hover:underline" style={{ color: "var(--site-muted)" }}>
                 {l.label}
               </Link>
             ))}
