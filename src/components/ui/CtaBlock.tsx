@@ -24,6 +24,7 @@ export default function CtaBlock({ wide = false }: { wide?: boolean }) {
         </p>
         <div className="flex items-center gap-3 mt-5 flex-wrap">
           <Link
+            prefetch={false}
             href="/contact"
             onClick={() => trackEvent("cta_clicked", { label: "get_in_touch" })}
             className="inline-flex items-center px-5 py-2.5 rounded-full text-[14px] font-medium"

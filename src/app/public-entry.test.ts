@@ -19,7 +19,7 @@ test("font preloads belong to the readers that use those fonts", () => {
 });
 
 test("the reading shell and recipe index do not issue speculative route requests on Back", () => {
-  for (const file of ["components/ui/StaticPageLayout.tsx", "app/recipes/page.tsx"]) {
+  for (const file of ["components/ui/StaticPageLayout.tsx", "app/recipes/page.tsx", "app/recipes/[slug]/page.tsx", "components/ui/CtaBlock.tsx"]) {
     const links = source(file).match(/<Link\b[^>]*>/g) ?? [];
     expect(links.length).toBeGreaterThan(0);
     for (const link of links) expect(link).toContain("prefetch={false}");
