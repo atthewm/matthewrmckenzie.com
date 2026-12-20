@@ -1,5 +1,13 @@
 # Session log
 
+## 2026-12-20, public entry release
+
+Matthew authorized publishing the fixes. Reproduced the card and launcher transfer overhead, WebKit prefetch errors, print position changes and the player lifecycle bugs. Scoped the resource hints, corrected the profile dates and missing page indexing, and repaired the affected interactions. The PR records the tested SHA, clean release checks and browser results. The GitHub window introduction and feature ideas are a separate follow-up.
+
+## 2026-12-19, anonymous public entry review
+
+Tested the public entry repairs on an isolated checkout based on shipped main `ae710c7`. The candidate passed 565 tests and 40 rendered metadata checks. Screenshots and print proofs stayed on the Mac. No publication on December 19.
+
 ## 2026-12-17, desktop Spotlight keyboard focus
 
 Reproduced focus leaving Spotlight on the public site and on main in Chrome and WebKit. Restricted ordinary Tab and Shift+Tab to the input and Clear. Added regression tests for an empty search, both directions, composition and browser shortcuts.
