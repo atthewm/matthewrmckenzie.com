@@ -74,3 +74,9 @@
     }
   }
 }
+
+/* The global 0.01ms duration still transitions every changed font and
+   margin in WebKit. Apply the recipe layout in one pass on print return. */
+@media (prefers-reduced-motion: reduce) {
+  [data-recipe-part], [data-recipe-part] * { transition: none !important; }
+}

@@ -6,6 +6,7 @@ import JsonLd, { breadcrumbSchema } from "@/components/ui/JsonLd";
 import { getContent } from "@/lib/content";
 import { recipes, getRecipeBySlug } from "@/content/recipes/index";
 import { recipeSchema } from "@/lib/recipe-schema";
+import RecipePrintPosition from "@/components/recipes/RecipePrintPosition";
 import { RecipeToolPanel } from "@/components/recipes/RecipeToolPanel";
 import { toolForRecipe } from "@/components/recipes/kitchenTools";
 
@@ -50,6 +51,7 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
 
   return (
     <StaticPageLayout section="/recipes">
+      <RecipePrintPosition key={slug} />
       <JsonLd
         data={breadcrumbSchema([
           { name: "Home", url: SITE },
