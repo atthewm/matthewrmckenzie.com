@@ -41,3 +41,4 @@
 * 2026-12-13. Resolve the dependency advisories, rerun the audits and publish the update without changing design or functionality.
 * 2026-12-19. Keep the desktop and phone springboard distinct. Review entry fixes privately and isolate the wider desktop title proposal.
 * 2026-12-20. Publish the reviewed fixes. Reframe the site's GitHub window around building personal apps that improve everyday life. Keep feature proposals separate from production.
+* 2026-12-20. Matthew approved the GitHub window gallery and requested publication and verification on desktop and mobile.

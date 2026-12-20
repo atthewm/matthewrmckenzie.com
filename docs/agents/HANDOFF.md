@@ -4,9 +4,9 @@
 
 [PR 59](https://github.com/atthewm/matthewrmckenzie.com/pull/59) merged as `198d097`. The production alias reached that commit. Signed-out checks passed on desktop and phone, including search, keyboard return and Recipes. All ten public pages sampled returned 200 with the expected metadata.
 
-This follow-up only revises the existing GitHub window at `/?open=github-projects`. Introduce why Matthew builds apps for himself. Keep the three existing entries in order and without links. Group the filters with the six linked repositories. The professional resume, account profile and other repos are outside this change.
+Matthew approved the five-size gallery in light and dark and authorized publication of the GitHub window at `/?open=github-projects`. The approved application tree is `c5be129`. Keep its three personal entries in order and unlinked. The filters apply to the six public repositories. The professional resume and account profile remain unchanged.
 
-Show Matthew the local production comparison in both appearances at all five sizes. This change needs its own visual approval. The release of PR 59 covers only the previous gallery. Keep the proposals private. Revert the GitHub window change alone through a reviewed PR if needed.
+The PR contains the tested revision and release checks. Verify the production alias after the merge and test the public entry, keyboard and touch filters, Back, Escape and short-window behavior. Roll back this merge alone through a reviewed PR if necessary. Keep the earlier public entry release intact.
 
 ## Public entry release
 
@@ -16,7 +16,7 @@ Matthew authorized the fixes from the December 19 review for release through a r
 - The public entry changes remove a duplicate search result, keep windows inside the workspace, restore focus, retain public phone history and clear safe areas. The reviewed GitHub and Links appearance is isolated in `ea88c0c`. The wider desktop title proposal stays shelved.
 - The social previews, recipe structured data and guide links use each page's own data. Profile modification dates match the sitemap and missing pages inherit no positive indexing directive.
 - The card and reading pages defer speculative navigation. Only readers that use custom fonts preload them. The music players now advance from the current track and release their timers when closed. WebKit can return to the same place after recipe printing. The recipe copy and print geometry are unchanged.
-- The personal app introduction in the GitHub window is a separate copy review. Keep unpublished destinations unlinked. The private feature list does not commit the site to a new section or service.
+- Keep private destinations unlinked. Further features are separate from this release.
 
 ### Checks
 
