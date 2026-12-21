@@ -94,7 +94,7 @@ export default function StartHereApp() {
                          transition-all duration-150
                          hover:shadow-md active:scale-[0.98]"
               style={{
-                background: "var(--desktop-bg)",
+                background: "var(--desktop-surface-raised)",
                 border: "1px solid var(--desktop-border)",
               }}
             >
@@ -103,7 +103,7 @@ export default function StartHereApp() {
                 <div className="text-[12px] font-semibold" style={{ color: "var(--desktop-text)" }}>
                   {card.label}
                 </div>
-                <div className="text-[10px]" style={{ color: "var(--desktop-text-secondary)" }}>
+                <div className="text-[12px]" style={{ color: "var(--desktop-text-secondary)" }}>
                   {card.desc}
                 </div>
               </div>
@@ -160,7 +160,7 @@ export default function StartHereApp() {
                 className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px]
                            font-medium transition-colors hover:bg-desktop-accent hover:text-white"
                 style={{
-                  background: "var(--desktop-bg)",
+                  background: "var(--desktop-surface-raised)",
                   border: "1px solid var(--desktop-border)",
                   color: "var(--desktop-text)",
                 }}

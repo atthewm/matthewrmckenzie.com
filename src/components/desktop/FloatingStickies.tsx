@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
-import { IngredientList, useIngredientNotes, removeIngredients, type Note } from "@/components/recipes/ingredientNotes";
+import { IngredientList, useIngredientNotes, removeIngredients, recipeAdded, type Note } from "@/components/recipes/ingredientNotes";
 import { Plus, X } from "lucide-react";
 import { Z_INDEX } from "@/lib/z-index";
 import { MENU_BAR_HEIGHT, DESKTOP_DOCK_CLEARANCE } from "@/hooks/useDesktopStore";
@@ -169,8 +169,13 @@ export default function FloatingStickies({ visible, createAt, onEmpty }: Floatin
   const [stickies, setStickies] = useState(loadStickies);
   const recipes = useIngredientNotes();
   const [frames, setFrames] = useState<Record<string, Partial<Sticky>>>({});
-  const [frontRecipe,setFrontRecipe]=useState("");
-  useEffect(()=>{ setFrontRecipe(recipes[0]?.slug ?? ""); },[recipes]);
+  // Editing a checkbox reloads the list. Only adding a recipe should raise it.
+  const [front, setFront] = useState("");
+  useEffect(() => {
+    const raise = (event: Event) => setFront((event as CustomEvent<string>).detail);
+    window.addEventListener(recipeAdded, raise);
+    return () => window.removeEventListener(recipeAdded, raise);
+  }, []);
   const [viewport, setViewport] = useState(viewportSize);
   const persisted = useRef(stickies);
   const previousRequest = useRef<Point | null | undefined>(undefined);
@@ -179,6 +184,7 @@ export default function FloatingStickies({ visible, createAt, onEmpty }: Floatin
 
   const create = useCallback((point: Point, color?: StickyColor, text?: string) => {
     const note = newSticky(point, color, text);
+    setFront(note.id);
     if (!text) focusPending.current = note.id;
     const view = viewportSize();
     setStickies(prev => {
@@ -230,6 +236,7 @@ export default function FloatingStickies({ visible, createAt, onEmpty }: Floatin
   }, [stickies]);
 
   if (!visible) return null;
+  const foreground = Math.max(Z_INDEX.sticky + recipes.length, ...stickies.map(n => n.zIndex)) + 1;
   return (
     <div className="absolute inset-0 z-sticky pointer-events-none">
       {recipes.map((note,i) => {
@@ -237,12 +244,12 @@ export default function FloatingStickies({ visible, createAt, onEmpty }: Floatin
         const sticky:Sticky = {
           id:note.slug,text:"",color:"yellow",x:38+(index%8)*25,y:78+(index%8)*26,
           width:300,height:350,...frames[note.slug],
-          zIndex:Z_INDEX.sticky+index+(frontRecipe===note.slug ? recipes.length : 0),
+          zIndex: front === note.slug ? foreground : Z_INDEX.sticky + index,
         };
         return <StickyNote key={note.slug} sticky={sticky} recipe={note} viewport={viewport}
           onCreate={create}
           onUpdate={(slug,patch)=>setFrames(prev=>({...prev,[slug]:{...prev[slug],...patch}}))}
-          onFocus={setFrontRecipe}
+          onFocus={setFront}
           onDelete={slug=>{
             removeIngredients(slug);
             if (!stickies.length && recipes.length===1) onEmpty?.();
@@ -251,7 +258,7 @@ export default function FloatingStickies({ visible, createAt, onEmpty }: Floatin
       {stickies.map((sticky) => (
         <StickyNote
           key={sticky.id}
-          sticky={sticky}
+          sticky={front === sticky.id ? { ...sticky, zIndex: foreground } : sticky}
           viewport={viewport}
           onCreate={create}
           onUpdate={(id, patch) => setStickies(prev => prev.map(n => n.id === id ? { ...n, ...patch } : n))}
@@ -259,7 +266,10 @@ export default function FloatingStickies({ visible, createAt, onEmpty }: Floatin
             setStickies(prev => prev.filter(n => n.id !== id));
             if (stickies.length === 1 && !recipes.length) onEmpty?.();
           }}
-          onFocus={(id) => setStickies(prev => bringForward(prev, id))}
+          onFocus={(id) => {
+            setFront(id);
+            setStickies(prev => bringForward(prev, id));
+          }}
         />
       ))}
     </div>

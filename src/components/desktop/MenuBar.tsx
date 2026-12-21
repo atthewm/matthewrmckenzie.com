@@ -225,7 +225,7 @@ function MenuDropdown({
           >
             <span>{item.label}</span>
             {item.shortcut && (
-              <span className="ml-6 text-3xs opacity-50">{item.shortcut}</span>
+              <span className="ml-6 text-3xs">{item.shortcut}</span>
             )}
           </button>
         );
@@ -376,7 +376,7 @@ function SubmenuItem({
                 >
                   <span>{child.label}</span>
                   {child.shortcut && (
-                    <span className="ml-4 text-3xs opacity-50">{child.shortcut}</span>
+                    <span className="ml-4 text-3xs">{child.shortcut}</span>
                   )}
                 </button>
               );
