@@ -57,6 +57,21 @@ export default function PinnedCards({ cards }: { cards: PinnedCard[] }) {
                 </span>
               </div>
               <p className="mt-0.5 max-w-[60ch] text-[13px] leading-snug text-desktop-text-secondary">{card.summary}</p>
+              {card.question && (
+                <details className="mt-0.5 text-[13px]">
+                  <summary
+                    aria-label={`Get Info for ${card.name}`}
+                    className="w-fit cursor-pointer list-inside rounded-sm px-1 font-semibold leading-[44px]
+                               text-[color:var(--directory-focus)] focus-visible:outline focus-visible:outline-2
+                               [@media(pointer:fine)]:leading-7"
+                  >
+                    Get Info
+                  </summary>
+                  <p className="max-w-[52ch] rounded-md bg-[var(--directory-stripe)] px-3 py-2 leading-relaxed text-desktop-text">
+                    {card.question}
+                  </p>
+                </details>
+              )}
             </div>
           </li>
         ))}

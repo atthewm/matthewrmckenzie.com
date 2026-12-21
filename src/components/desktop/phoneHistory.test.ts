@@ -1,6 +1,35 @@
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { flattenFS } from "@/data/fs";
-import { directPhoneEntry, phoneTrail, sharedDepth } from "./phoneHistory";
+import { directPhoneEntry, followPhoneBack, phoneTrail, sharedDepth } from "./phoneHistory";
+
+afterEach(() => vi.unstubAllGlobals());
+
+test("Start Here and Stickies restore only public IDs", () => {
+  for (const path of [
+    ["start-here", "time-machine"], ["start-here", "startup-archive"],
+    ["start-here", "kitchen-timer"], ["start-here", "bake-by-sunday"], ["start-here", "compare-brownies"],
+    ["recipes", "city-loaf-master-recipe", "stickies"],
+  ]) {
+    expect(phoneTrail(path).map(item => item.id)).toEqual(path);
+  }
+  expect(directPhoneEntry("stickies")).toEqual({ phoneApps: ["stickies"], phoneDirect: true });
+  expect(phoneTrail(["stickies", { text: "sample" }])).toEqual([]);
+  expect(phoneTrail(["stickies", "saved-desks"])).toEqual([]);
+});
+
+test("Time Machine can close itself without leaving a stale phone entry", () => {
+  const back = vi.fn(), replaceState = vi.fn();
+  vi.stubGlobal("history", { state: { phoneApps: ["start-here", "time-machine"] }, back, replaceState });
+  expect(followPhoneBack("stickies")).toBe(false);
+  expect(back).not.toHaveBeenCalled();
+  expect(followPhoneBack("time-machine")).toBe(true);
+  expect(back).toHaveBeenCalledOnce();
+  expect(replaceState).not.toHaveBeenCalled();
+  vi.stubGlobal("history", { state: directPhoneEntry("time-machine"), back, replaceState });
+  expect(followPhoneBack("time-machine")).toBe(false);
+  expect(back).toHaveBeenCalledOnce();
+  expect(replaceState).toHaveBeenCalledWith({}, "");
+});
 
 test("Back and Forward can restore a public launcher path", () => {
   for (const path of [["about"], ["card"], ["start-here", "github-projects"], ["recipes", "city-loaf-master-recipe"]]) {
