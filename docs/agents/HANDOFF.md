@@ -1,10 +1,10 @@
 # Handoff
 
-## December 21, 2026. Website tools ready for private review
+## December 21, 2026. Website tools approved for publication
 
 Matthew narrowed the list to this website. Keep the original numbers 61 to 70 for real estate, 81 to 90 for Austin and travel, and 91 to 100 for McKenzie OS. Removing an idea from the private list leaves the published essays, role and resume in place.
 
-The local review branch is `codex/website-only-dec21`, based on `71859a0` from [PR 60](https://github.com/atthewm/matthewrmckenzie.com/pull/60). The last application commit is `1ef30d4`. No release PR, push or deployment for this batch. The design needs Matthew's five-size review in both themes before merge. Keep the private guide work separate. No publishing or sharing of new guides.
+The local review branch is `codex/website-only-dec21`, based on `71859a0` from [PR 60](https://github.com/atthewm/matthewrmckenzie.com/pull/60). The last application commit is `1ef30d4`. Matthew authorized the release after the five-size gallery in light and dark. The application tree is unchanged since that review. Use the release PR for the exact tested revision, checks and deployment status. Keep the private guide work separate. No publishing or sharing of new guides.
 
 - On a phone, follow Real estate or Austin and travel below the launcher. On desktop open Start Here. The routes are `/real-estate` and `/travel`. Each has ten tools with stable fragment links. Their inputs, selected photos, worksheets and exports use the browser. Use only fictional examples for QA.
 - The GitHub window now has Get Info. Start Here has timed visits and a reading shelf. The public stack lives in the current tab. Reading history is limited to five public links on this device, with controls to pause or clear it. Recipes can be sent to Stickies by drag or by button. Search has conversion and elapsed-time answers. Time Machine includes a tool archive. View has desktop-only quiet and low data controls. Press ? for shortcuts and F6 for the Dock.
@@ -18,8 +18,8 @@ The private review on the Mac contains the 390, 1440, 382, 669 and 951 pixel scr
 
 ## Next queue and rollback
 
-1. Review the private images, printouts and local tools. Keep photos, guide lists, QA downloads and review assets off GitHub.
-2. After visual approval, check the current upstream, rebase if needed and rerun all checks on the reviewed tree. Use a reviewed PR. Verify public routes, indexing, aliases and browser navigation after any approved merge.
+1. Keep photos, guide lists, QA downloads and review assets off GitHub. Recheck homepage paint with matched measurements. The prior simulation and directly throttled measurements differed.
+2. Verify the merged commit on the production alias, then recheck the public routes, browser Back, deep links, phone controls, keyboard and print. Keep both public tool routes discoverable.
 3. Keep the December 29 measurement reminder in the [baseline](baseline-nov-29.md). Preserve the prior [release history](https://github.com/atthewm/matthewrmckenzie.com/blob/71859a0/docs/agents/HANDOFF.md).
 
-To shelve this review, keep the local branch and return to the earlier release in an idle checkout. No public rollback is needed. If released later, revert only that merge in a reviewed PR. No data or service migration is involved.
+If a rollback is needed, revert only the website tools merge in a reviewed PR and verify the production alias and public entry points. No data or service migration is involved.
