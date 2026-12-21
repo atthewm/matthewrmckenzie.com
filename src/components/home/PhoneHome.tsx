@@ -57,14 +57,14 @@ export default function PhoneHome({ items, onOpen, firstPaint = false }: PhoneHo
         </p>
 
         <div className="phone-home-actions">
-          <Link href="/card"><Contact size={16} aria-hidden="true" />Save contact</Link>
-          <Link href="/contact"><Mail size={16} aria-hidden="true" />Email</Link>
+          <Link href="/card" prefetch={false}><Contact size={16} aria-hidden="true" />Save contact</Link>
+          <Link href="/contact" prefetch={false}><Mail size={16} aria-hidden="true" />Email</Link>
           <a href={profile.scheduleUrl} target="_blank" rel="noopener noreferrer"><Calendar size={16} aria-hidden="true" />Schedule</a>
         </div>
       </div>
       <div className="phone-home-oshead">
         <p>McKenzie OS</p>
-        <Link href="/about">Reading view</Link>
+        <Link href="/about" prefetch={false}>Reading view</Link>
         {onOpen && <PhoneSearch />}
       </div>
       <div className="phone-home-apps">
