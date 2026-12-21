@@ -31,6 +31,8 @@ const navLinks = [
 
 const footerLinks = [
   ...navLinks,
+  { href: "/real-estate", label: "Real estate" },
+  { href: "/travel", label: "Austin and travel" },
   { href: "/now", label: "Now" },
   { href: "/privacy", label: "Privacy" },
 ];

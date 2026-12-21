@@ -36,7 +36,7 @@ describe("sitemap", () => {
     const urls = sitemap().map((e) => e.url);
     const expected = [
       SITE,
-      ...["about", "work", "card", "contact", "writing", "recipes", "now", "privacy"].map((p) => `${SITE}/${p}`),
+      ...["about", "work", "card", "contact", "writing", "recipes", "now", "privacy", "real-estate", "travel"].map((p) => `${SITE}/${p}`),
       ...essaySlugs().map((slug) => `${SITE}/writing/${slug}`),
       ...recipes.map((r) => `${SITE}/recipes/${r.slug}`),
     ];
@@ -80,6 +80,7 @@ describe("sitemap", () => {
   test("dates code pages from the fixed page dates", () => {
     expect(entry(SITE).lastModified).toBe(PAGE_UPDATED.home);
     expect(entry(`${SITE}/card`).lastModified).toBe(PAGE_UPDATED.card);
+    for (const path of ["real-estate", "travel"]) expect(entry(`${SITE}/${path}`).lastModified).toBe(PAGE_UPDATED.tools);
     expect(entry(`${SITE}/privacy`).lastModified).toBe(PAGE_UPDATED.privacy);
   });
 

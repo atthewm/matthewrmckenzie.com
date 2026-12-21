@@ -66,6 +66,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1,
     },
+    ...["real-estate", "travel"].map(section => ({
+      url: `${baseUrl}/${section}`, lastModified: PAGE_UPDATED.tools,
+      changeFrequency: "monthly" as const, priority: 0.7,
+    })),
     {
       url: `${baseUrl}/about`,
       lastModified: contentDate("about"),
