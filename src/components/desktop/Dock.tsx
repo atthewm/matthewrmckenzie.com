@@ -8,6 +8,7 @@ import { PantherIcon } from "./PantherIcons";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useSettings } from "@/hooks/useSettingsStore";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { recipeMime, addIngredients } from "@/components/recipes/ingredientNotes";
 import { trackEvent, trackLink } from "@/lib/analytics";
 
 // ============================================================================
@@ -112,6 +113,20 @@ function DockIcon({
       onFocus={onFocus}
       tabIndex={tabIndex}
       data-dock-item={item.id}
+      onDragOver={event => {
+        if (item.id === "stickies" && event.dataTransfer.types.includes(recipeMime)) {
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "copy";
+          onHover(myIndex);
+        }
+      }}
+      onDragLeave={() => { if (item.id==="stickies") onHover(null); }}
+      onDrop={event => {
+        if (item.id !== "stickies" || !event.dataTransfer.types.includes(recipeMime)) return;
+        event.preventDefault();
+        onHover(null);
+        addIngredients(event.dataTransfer.getData(recipeMime));
+      }}
       aria-pressed={pressed}
       aria-label={`Open ${item.name}`}
     >

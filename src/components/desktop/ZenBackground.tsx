@@ -2,6 +2,7 @@
 
 import React, { useRef, useEffect, useState, useCallback } from "react";
 import { useSettings } from "@/hooks/useSettingsStore";
+import { useWorkspaceOption } from "./workspaceOptions";
 import { getZenTheme } from "@/config/themes";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useEra } from "./EraProvider";
@@ -102,7 +103,8 @@ export default function ZenBackground() {
     !activeTheme ||
     activeTheme.id === "default" ||
     (!activeTheme.videoWebm && !activeTheme.videoMp4);
-  const useStatic = isMobile || prefersReducedMotion || settings.reduceMotion;
+  const lowData = useWorkspaceOption("low-data");
+  const useStatic = lowData || isMobile || prefersReducedMotion || settings.reduceMotion;
   const hasVideo = !!activeTheme?.videoWebm || !!activeTheme?.videoMp4;
 
   return (
@@ -112,7 +114,7 @@ export default function ZenBackground() {
         className="absolute inset-0 transition-opacity duration-700"
         style={{ opacity: fading ? 0 : 1 }}
       >
-        {isDefault ? (
+        {isDefault || lowData ? (
           <EraWallpaper still={useStatic} />
         ) : useStatic || videoError ? (
           /* Mobile / reduced-motion / video-error: static image */

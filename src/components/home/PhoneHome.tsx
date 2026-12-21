@@ -3,6 +3,7 @@ import { Calendar, Contact, Mail } from "lucide-react";
 import { profile } from "@/config/profile";
 import type { FSItem } from "@/data/fs";
 import { PantherIcon } from "@/components/desktop/PantherIcons";
+import { Shelf } from "@/components/reading/Reading";
 import PhoneSearch from "./PhoneSearch";
 
 // ============================================================================
@@ -21,6 +22,8 @@ const sections = [
   ["/work", "Work"],
   ["/writing", "Writing"],
   ["/recipes", "Recipes"],
+  ["/real-estate", "Real estate"],
+  ["/travel", "Austin and travel"],
   ["/now", "Now"],
   ["/contact", "Contact"],
   ["/card", "Business card"],
@@ -92,6 +95,7 @@ export default function PhoneHome({ items, onOpen, firstPaint = false }: PhoneHo
       </div>
 
       <p className="phone-home-bio">{profile.bio}</p>
+      {onOpen && <Shelf phone />}
       <nav aria-label="Site sections" className="phone-home-sections">
         {sections.map(([href, label]) => (
           <Link key={href} href={href} prefetch={false}>{label}</Link>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import { IngredientList, useIngredientNotes, removeIngredients } from "@/components/recipes/ingredientNotes";
 import { Plus, X } from "lucide-react";
 
 // ============================================================================
@@ -47,6 +48,7 @@ function loadStickies(): Sticky[] {
 
 export default function StickiesApp() {
   const [stickies, setStickies] = useState<Sticky[]>([]);
+  const recipes = useIngredientNotes();
   const [loaded, setLoaded] = useState(false);
 
   // Load from localStorage on mount
@@ -58,7 +60,7 @@ export default function StickiesApp() {
   // Save to localStorage on every change
   useEffect(() => {
     if (!loaded) return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(stickies));
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stickies)); } catch { /* session only */ }
   }, [stickies, loaded]);
 
   const addSticky = useCallback((color: StickyColor = "yellow") => {
@@ -115,7 +117,11 @@ export default function StickiesApp() {
 
       {/* Notes grid */}
       <div className="flex-1 overflow-auto p-3">
-        {stickies.length === 0 ? (
+        {recipes.map(note=><div key={note.slug} className="mb-4 rounded border border-amber-300 bg-yellow-100">
+          <button type="button" className="float-right text-sm underline min-h-11 px-3 text-yellow-950" onClick={()=>removeIngredients(note.slug)}>Remove checklist</button>
+          <IngredientList note={note} />
+        </div>)}
+        {stickies.length === 0 && recipes.length === 0 ? (
           <div className="flex items-center justify-center h-full text-[11px] text-desktop-text-secondary">
             No notes yet. Click + to create one.
           </div>
@@ -190,7 +196,7 @@ export default function StickiesApp() {
           background: "var(--desktop-surface-raised)",
         }}
       >
-        {stickies.length} note{stickies.length !== 1 ? "s" : ""}
+        {stickies.length+recipes.length} note{stickies.length+recipes.length !== 1 ? "s" : ""}
       </div>
     </div>
   );

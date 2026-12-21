@@ -1,5 +1,6 @@
 "use client";
 
+import { useWorkspaceOption, toggleWorkspaceOption } from "./workspaceOptions";
 import { chooseAppearance } from "@/lib/appearance";
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
@@ -425,6 +426,8 @@ export default function MenuBar({ onSpotlight }: { onSpotlight: () => void }) {
   const rootItems = getRootItems(false, owner);
   const focusedWin = state.windows.find((w) => w.id === state.focusedWindowId);
   const hasWindows = state.windows.length > 0;
+  const quiet = useWorkspaceOption("quiet");
+  const lowData = useWorkspaceOption("low-data");
 
   // Build menu items
   const buildMenus = useCallback((): Record<string, MenuItem[]> => {
@@ -463,6 +466,9 @@ export default function MenuBar({ onSpotlight }: { onSpotlight: () => void }) {
     ];
 
     const viewItems: MenuItem[] = [
+      { type: "action", label: quiet ? "Show Desktop Icons" : "Hide Desktop Icons", action: () => toggleWorkspaceOption("quiet") },
+      { type: "action", label: lowData ? "Turn Off Low Data Mode" : "Turn On Low Data Mode", action: () => toggleWorkspaceOption("low-data") },
+      { type: "separator" },
       {
         type: "action",
         label: state.resolvedTheme === "dark" ? "Switch to Light Mode" : "Switch to Graphite",
@@ -560,6 +566,10 @@ export default function MenuBar({ onSpotlight }: { onSpotlight: () => void }) {
     ];
 
     const helpItems: MenuItem[] = [
+      { type: "action", label: "Keyboard Shortcuts", shortcut: "?", action: () => {
+        triggerRefs.current[focusTopIndex]?.focus();
+        window.dispatchEvent(new Event("mrm-show-keys"));
+      } },
       {
         type: "action",
         label: "About McKenzie OS",
@@ -663,7 +673,7 @@ export default function MenuBar({ onSpotlight }: { onSpotlight: () => void }) {
     ];
 
     return { "\uF8FF": osItems, File: fileItems, Edit: editItems, View: viewItems, Window: windowItems, Help: helpItems };
-  }, [state, focusedWin, hasWindows, dispatch, openItem, closeWindow, toggleMaximize, minimizeWindow, rootItems, openInBrowser, shutdown]);
+  }, [state, focusedWin, hasWindows, dispatch, openItem, closeWindow, toggleMaximize, minimizeWindow, rootItems, openInBrowser, shutdown, quiet, lowData, focusTopIndex]);
 
   const menus = buildMenus();
 

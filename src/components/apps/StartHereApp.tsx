@@ -1,6 +1,11 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
+import { Shelf } from "@/components/reading/Reading";
+import { Building2, Compass } from "lucide-react";
+import StartHereVisit from "./StartHereVisit";
+import { useIsMobile } from "@/hooks/useIsMobile";
 import { useDesktop } from "@/hooks/useDesktopStore";
 import { findFSItem } from "@/data/fs";
 import { PantherIcon } from "@/components/desktop/PantherIcons";
@@ -29,6 +34,12 @@ const exploreLinks = [
   { id: "chess", label: "Chess" },
 ];
 
+const phoneTips = [
+  "Tap Search on the home screen to find a recipe or essay.",
+  "Try 5 km to mi in Search to convert a distance.",
+  "Use Back after each tour stop to return here.",
+];
+
 const tips = [
   "⌘+Space: Spotlight search to find anything",
   "F9: Exposé to see all open windows",
@@ -38,7 +49,9 @@ const tips = [
 ];
 
 export default function StartHereApp() {
-  const { openItem } = useDesktop();
+  const { openItem, state } = useDesktop();
+  const phone = useIsMobile();
+  const parent = state.windows.find(win => win.fsItemId === "start-here");
 
   const open = (id: string) => {
     const item = findFSItem(id);
@@ -53,12 +66,24 @@ export default function StartHereApp() {
           Welcome to McKenzie OS
         </h1>
         <p className="text-[12px] mt-1" style={{ color: "var(--desktop-text-secondary)" }}>
-          This is my personal corner of the internet. Navigate around like you would a desktop,
-          double-click icons, drag windows, and make yourself at home.
+          {phone
+            ? "Tap an app on the home screen to open it. Use Back to return."
+            : "Double-click an icon to open it. Drag a window by its title bar."}
         </p>
       </div>
 
       <div className="flex-1 overflow-y-auto px-5 pb-4">
+        <StartHereVisit open={open} parent={parent} />
+
+        <nav aria-label="Website tools" className="grid grid-cols-2 gap-2 text-sm text-desktop-text">
+          <Link prefetch={false} href="/real-estate" className="flex items-center gap-2 rounded-md border border-desktop-border px-3 py-2 min-h-11 hover:underline">
+            <Building2 aria-hidden size={18} className="shrink-0"/> Real estate
+          </Link>
+          <Link prefetch={false} href="/travel" className="flex items-center gap-2 rounded-md border border-desktop-border px-3 py-2 min-h-11 hover:underline">
+            <Compass aria-hidden size={18} className="shrink-0"/> Austin and travel
+          </Link>
+        </nav>
+        <Shelf />
         {/* Quick access grid */}
         <div className="grid grid-cols-2 gap-3 mb-4">
           {quickLinks.map((card) => (
@@ -156,7 +181,7 @@ export default function StartHereApp() {
                style={{ color: "var(--desktop-text-secondary)" }}>
             Tips &amp; Shortcuts
           </div>
-          {tips.map((tip, i) => (
+          {(phone ? phoneTips : tips).map((tip, i) => (
             <div key={i} className="text-[11px] py-0.5" style={{ color: "var(--desktop-text)" }}>
               {tip}
             </div>

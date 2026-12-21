@@ -2,6 +2,9 @@
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { useSettings } from "@/hooks/useSettingsStore";
+import { recipeAdded } from "@/components/recipes/ingredientNotes";
+import ShortcutMap from "./ShortcutMap";
+import { useWorkspaceOption } from "./workspaceOptions";
 import WindowManager from "./WindowManager";
 import Dock from "./Dock";
 import MenuBar from "./MenuBar";
@@ -41,6 +44,7 @@ interface DesktopProps {
 
 export default function Desktop({ contentMap }: DesktopProps) {
   useKeyboardShortcuts();
+  const quiet = useWorkspaceOption("quiet");
   const { dispatch } = useDesktop();
   const { settings, updateSettings } = useSettings();
   const [createAt, setCreateAt] = useState<{ x: number; y: number }>();
@@ -50,6 +54,11 @@ export default function Desktop({ contentMap }: DesktopProps) {
   const [toast, setToast] = useState<string | null>(null);
   const [stickiesVisible, setStickiesVisible] = useState(false);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; items: ContextMenuItem[] } | null>(null);
+  useEffect(() => {
+    const show = () => setStickiesVisible(true);
+    window.addEventListener(recipeAdded,show);
+    return () => window.removeEventListener(recipeAdded,show);
+  },[]);
   const [exposeActive, setExposeActive] = useState(false);
   const [spotlightActive, setSpotlightActive] = useState(false);
 
@@ -129,6 +138,7 @@ export default function Desktop({ contentMap }: DesktopProps) {
   // Exposé & Spotlight keyboard shortcuts
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      if (document.querySelector("dialog[open]")) return;
       // F9 → toggle Exposé
       if (e.key === "F9") {
         e.preventDefault();
@@ -259,6 +269,7 @@ export default function Desktop({ contentMap }: DesktopProps) {
 
       {/* Menu bar */}
       <MenuBar onSpotlight={() => setSpotlightActive(true)} />
+      <ShortcutMap />
 
       {/* Click on empty desktop to unfocus + easter egg + right-click */}
       <div
@@ -270,7 +281,7 @@ export default function Desktop({ contentMap }: DesktopProps) {
       />
 
       {/* Desktop icons (draggable, hidden on mobile) */}
-      {!isMobile && ["card", ...DESKTOP_ICON_IDS].map((id, index) => {
+      {!isMobile && !quiet && ["card", ...DESKTOP_ICON_IDS].map((id, index) => {
         const item = findFSItem(id);
         if (!item) return null;
         const defaultPosition = id === "card" ? { x: 28, y: 56 }

@@ -6,6 +6,7 @@ import path from "path";
 import matter from "gray-matter";
 import { remark } from "remark";
 import html from "remark-html";
+import { ReadingActions } from "@/components/reading/Reading";
 import StaticPageLayout from "@/components/ui/StaticPageLayout";
 import JsonLd, { breadcrumbSchema, blogPostingSchema } from "@/components/ui/JsonLd";
 
@@ -124,6 +125,7 @@ export default async function EssayPage({
           articleBody: toPlainText(essay.raw),
         })}
       />
+      <ReadingActions href={`/writing/${slug}`} />
       <article
         className="site-prose"
       >

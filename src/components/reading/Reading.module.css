@@ -1,0 +1,16 @@
+.actions,.actions button,.folder div,.folder summary,.folder summary span {display:flex;align-items:center;gap:.45rem}
+.actions {display:inline-flex;flex-wrap:wrap}
+.actions button,.folder button,.folder summary,.folder a {min-height:44px;font-weight:550;cursor:pointer}
+.actions button,.folder button {font-size:14px;color:inherit;text-decoration:underline;text-underline-offset:.24em}
+.folder {font-size:14px;line-height:1.45;color:var(--desktop-text);background:var(--desktop-surface);border:1px solid var(--desktop-border);border-radius:8px;padding:0 .85rem;margin:.75rem 0}
+.folder[data-phone] {margin:1.25rem 0 .5rem;box-shadow:0 2px 8px #00152c42}
+.folder summary,.folder div {justify-content:space-between;flex-wrap:wrap}
+.folder summary::-webkit-details-marker {display:none}
+.folder summary span:first-child {flex:1}
+.folder summary::after {content:"›";font-size:20px}
+.folder[open] summary::after {transform:rotate(90deg)}
+.folder h3 {margin:.75rem 0 .15rem;font-weight:600}
+.folder p {color:var(--desktop-text-secondary);padding-bottom:.4rem}
+.folder a {display:flex;align-items:center;flex:1;min-width:9rem;padding:.4rem 0;text-decoration:underline}
+.folder button:disabled {opacity:.55;cursor:default}
+@media print {.actions,.folder{display:none}}

@@ -6,6 +6,7 @@ import JsonLd, { breadcrumbSchema } from "@/components/ui/JsonLd";
 import { getContent } from "@/lib/content";
 import { recipes, getRecipeBySlug } from "@/content/recipes/index";
 import { recipeSchema } from "@/lib/recipe-schema";
+import { ReadingActions } from "@/components/reading/Reading";
 import RecipePrintPosition from "@/components/recipes/RecipePrintPosition";
 import { RecipeToolPanel } from "@/components/recipes/RecipeToolPanel";
 import { toolForRecipe } from "@/components/recipes/kitchenTools";
@@ -91,6 +92,7 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
         </div>
       </header>
 
+      <ReadingActions href={`/recipes/${slug}`} />
       {toolForRecipe(slug) && <RecipeToolPanel slug={slug} />}
       <article data-recipe-part="body" className="site-prose mt-10" dangerouslySetInnerHTML={{ __html: recipeHtml }} />
 

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
+import { IngredientList, useIngredientNotes, removeIngredients, type Note } from "@/components/recipes/ingredientNotes";
 import { Plus, X } from "lucide-react";
 import { Z_INDEX } from "@/lib/z-index";
 import { MENU_BAR_HEIGHT, DESKTOP_DOCK_CLEARANCE } from "@/hooks/useDesktopStore";
@@ -66,6 +67,7 @@ function bringForward(notes: Sticky[], id: string) {
 
 interface StickyNoteProps {
   sticky: Sticky;
+  recipe?: Note;
   viewport: Size;
   onUpdate: (id: string, patch: Partial<Sticky>) => void;
   onDelete: (id: string) => void;
@@ -73,7 +75,7 @@ interface StickyNoteProps {
   onCreate: (point: Point, color?: StickyColor) => void;
 }
 
-function StickyNote({ sticky, viewport, onUpdate, onDelete, onFocus, onCreate }: StickyNoteProps) {
+function StickyNote({ sticky, recipe, viewport, onUpdate, onDelete, onFocus, onCreate }: StickyNoteProps) {
   const gesture = useRef<{ point: Point; frame: Frame } | null>(null);
   const frame = fitFrame(sticky, viewport);
   const { id, color } = sticky;
@@ -144,14 +146,14 @@ function StickyNote({ sticky, viewport, onUpdate, onDelete, onFocus, onCreate }:
           <Plus size={15} strokeWidth={2.3} aria-hidden />
         </button>
       </div>
-      <textarea
+      {recipe ? <IngredientList note={recipe} /> : <textarea
         id={"floating-note-" + id}
         aria-label="Sticky note"
         value={sticky.text}
         onChange={(e) => onUpdate(id, { text: e.target.value })}
         placeholder="Type a note…"
         spellCheck={false}
-      />
+      />}
       <div className="floating-note-resize" {...handleGrip(true)} />
     </div>
   );
@@ -165,6 +167,10 @@ interface FloatingStickiesProps {
 
 export default function FloatingStickies({ visible, createAt, onEmpty }: FloatingStickiesProps) {
   const [stickies, setStickies] = useState(loadStickies);
+  const recipes = useIngredientNotes();
+  const [frames, setFrames] = useState<Record<string, Partial<Sticky>>>({});
+  const [frontRecipe,setFrontRecipe]=useState("");
+  useEffect(()=>{ setFrontRecipe(recipes[0]?.slug ?? ""); },[recipes]);
   const [viewport, setViewport] = useState(viewportSize);
   const persisted = useRef(stickies);
   const previousRequest = useRef<Point | null | undefined>(undefined);
@@ -191,13 +197,13 @@ export default function FloatingStickies({ visible, createAt, onEmpty }: Floatin
   useLayoutEffect(() => {
     if (visible && createAt && createAt !== previousRequest.current) {
       create({ x: createAt.x + 8, y: createAt.y + 8 });
-    } else if (visible && !wasVisible.current && !stickies.length) {
+    } else if (visible && !wasVisible.current && !stickies.length && !recipes.length) {
       // The Dock introduces Stickies. A context action always starts with blank paper.
       create({ x: 46, y: 244 }, "yellow", WELCOME);
     }
     previousRequest.current = createAt;
     wasVisible.current = visible;
-  }, [visible, createAt, create, stickies.length]);
+  }, [visible, createAt, create, stickies.length, recipes.length]);
 
   useLayoutEffect(() => {
     if (!focusPending.current) return;
@@ -226,6 +232,22 @@ export default function FloatingStickies({ visible, createAt, onEmpty }: Floatin
   if (!visible) return null;
   return (
     <div className="absolute inset-0 z-sticky pointer-events-none">
+      {recipes.map((note,i) => {
+        const index = recipes.length - 1 - i;
+        const sticky:Sticky = {
+          id:note.slug,text:"",color:"yellow",x:38+(index%8)*25,y:78+(index%8)*26,
+          width:300,height:350,...frames[note.slug],
+          zIndex:Z_INDEX.sticky+index+(frontRecipe===note.slug ? recipes.length : 0),
+        };
+        return <StickyNote key={note.slug} sticky={sticky} recipe={note} viewport={viewport}
+          onCreate={create}
+          onUpdate={(slug,patch)=>setFrames(prev=>({...prev,[slug]:{...prev[slug],...patch}}))}
+          onFocus={setFrontRecipe}
+          onDelete={slug=>{
+            removeIngredients(slug);
+            if (!stickies.length && recipes.length===1) onEmpty?.();
+          }} />;
+      })}
       {stickies.map((sticky) => (
         <StickyNote
           key={sticky.id}
@@ -235,7 +257,7 @@ export default function FloatingStickies({ visible, createAt, onEmpty }: Floatin
           onUpdate={(id, patch) => setStickies(prev => prev.map(n => n.id === id ? { ...n, ...patch } : n))}
           onDelete={(id) => {
             setStickies(prev => prev.filter(n => n.id !== id));
-            if (stickies.length === 1) onEmpty?.();
+            if (stickies.length === 1 && !recipes.length) onEmpty?.();
           }}
           onFocus={(id) => setStickies(prev => bringForward(prev, id))}
         />
