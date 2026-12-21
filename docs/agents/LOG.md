@@ -1,5 +1,9 @@
 # Session log
 
+## 2026-12-21, private website review
+
+Kept 30 website features. Added the two tool routes and ten changes in McKenzie OS. The clean run on `8b78976` passed verification, 655 tests, the build and rendered metadata checks. The review includes five widths, both themes, keyboard checks, browser Back and recipe print receipts. Fixed a lost Start Here window on fast navigation, note stacking, stale offline exports, decimal comparisons, date boundaries and dark contrast. No deployment or account edits. The earlier public releases stand.
+
 ## 2026-12-20, approved GitHub window release
 
 Matthew approved the local screenshot gallery and authorized publication. Independent review found no blocker in the application changes from `198d097` to `c5be129`. Release notes record the clean build, browser checks and tested revision. The approval record changes no application files.

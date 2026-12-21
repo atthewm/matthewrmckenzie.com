@@ -1,29 +1,25 @@
 # Handoff
 
-## December 20, 2026. Personal apps in the GitHub window
+## December 21, 2026. Website tools ready for private review
 
-[PR 59](https://github.com/atthewm/matthewrmckenzie.com/pull/59) merged as `198d097`. The production alias reached that commit. Signed-out checks passed on desktop and phone, including search, keyboard return and Recipes. All ten public pages sampled returned 200 with the expected metadata.
+Matthew narrowed the list to this website. Keep the original numbers 61 to 70 for real estate, 81 to 90 for Austin and travel, and 91 to 100 for McKenzie OS. Removing an idea from the private list leaves the published essays, role and resume in place.
 
-Matthew approved the five-size gallery in light and dark and authorized publication of the GitHub window at `/?open=github-projects`. The approved application tree is `c5be129`. Keep its three personal entries in order and unlinked. The filters apply to the six public repositories. The professional resume and account profile remain unchanged.
+The local review branch is `codex/website-only-dec21`, based on `71859a0` from [PR 60](https://github.com/atthewm/matthewrmckenzie.com/pull/60). The last application commit is `8b78976`. No release PR, push or deployment for this batch. The design needs Matthew's five-size review in both themes before merge. Keep the private guide work separate. No publishing or sharing of new guides.
 
-The PR contains the tested revision and release checks. Verify the production alias after the merge and test the public entry, keyboard and touch filters, Back, Escape and short-window behavior. Roll back this merge alone through a reviewed PR if necessary. Keep the earlier public entry release intact.
+- On a phone, follow Real estate or Austin and travel below the launcher. On desktop open Start Here. The routes are `/real-estate` and `/travel`. Each has ten tools with stable fragment links. Their inputs, selected photos, worksheets and exports use the browser. Use only fictional examples for QA.
+- The GitHub window now has Get Info. Start Here has timed visits and a reading shelf. The public stack lives in the current tab. Reading history is limited to five public links on this device, with controls to pause or clear it. Recipes can be sent to Stickies by drag or by button. Search has conversion and elapsed-time answers. Time Machine includes a tool archive. View has desktop-only quiet and low data controls. Press ? for shortcuts and F6 for the Dock.
+- Keep the earlier phone navigation, Spotlight keyboard and complete recipe print fixes in PRs 56 to 58. The public entry fixes from [PR 59](https://github.com/atthewm/matthewrmckenzie.com/pull/59) and the three unlinked personal app entries from PR 60 are already released. The broader desktop title change remains shelved. Leave PR 15 alone.
 
-## Public entry release
+## Verification
 
-Matthew authorized the fixes from the December 19 review for release through a reviewed PR. The application changes are based on `ae710c7`. The release PR holds the exact tested SHA, site checks and outcome. [Previous handoff](https://github.com/atthewm/matthewrmckenzie.com/blob/ae710c76f4de35ae3a9fe24af672cc99867ae951/docs/agents/HANDOFF.md) preserves the longer release history. Keep the December 29 measurement reminder in the [baseline](baseline-nov-29.md).
+Node 22 and `npm run ci:local` on the application commit passed a fresh dependency install, TypeScript, lint, 655 tests in 72 files, the production-style build, rendered metadata on 42 indexable pages, checks on 81 public files and 92 rendered files, video exclusion and the media redirect. The local source videos were restored.
 
-- Preserve the shipped phone navigation, Spotlight keyboard and complete print releases in PRs 56, 57 and 58. Leave PR 15 alone.
-- The public entry changes remove a duplicate search result, keep windows inside the workspace, restore focus, retain public phone history and clear safe areas. The reviewed GitHub and Links appearance is isolated in `ea88c0c`. The wider desktop title proposal stays shelved.
-- The social previews, recipe structured data and guide links use each page's own data. Profile modification dates match the sitemap and missing pages inherit no positive indexing directive.
-- The card and reading pages defer speculative navigation. Only readers that use custom fonts preload them. The music players now advance from the current track and release their timers when closed. WebKit can return to the same place after recipe printing. The recipe copy and print geometry are unchanged.
-- Keep private destinations unlinked. Further features are separate from this release.
+The private review on the Mac contains the 390, 1440, 382, 669 and 951 pixel screenshots, route list, accessibility checks, browser scenarios and print receipts. In WebKit, verify a quick trip from Start Here to Travel and back before the automatic desktop save runs. Check that editing a packing list cancels a pending download. Recheck the two recipe readers with both City Loaf and lamb. The 16 print checks passed in Chromium and WebKit with 12 and 10 steps respectively. Emulation does not replace physical device checks.
 
-### Checks
+## Next queue and rollback
 
-Use Node 22 and `npm run ci:local` in a clean checkout without production credentials. The Ubuntu verify job installs dependencies, checks types and lint, tests, builds and checks video exclusion and the 308 media redirect. The local command restores the originals. The [last baseline job](https://github.com/atthewm/matthewrmckenzie.com/actions/runs/50355399604) took 78 seconds. Allow about two runner minutes per comparable run.
+1. Review the private images, printouts and local tools. Keep photos, guide lists, QA downloads and review assets off GitHub.
+2. After visual approval, check the current upstream, rebase if needed and rerun all checks on the reviewed tree. Use a reviewed PR. Verify public routes, indexing, aliases and browser navigation after any approved merge.
+3. Keep the December 29 measurement reminder in the [baseline](baseline-nov-29.md). Preserve the prior [release history](https://github.com/atthewm/matthewrmckenzie.com/blob/71859a0/docs/agents/HANDOFF.md).
 
-Use a loopback production build for anonymous entry, keyboard, browser Back, link, cache, rendered metadata, print and performance checks. Review the five sizes from AGENTS.md in both themes. Keep browser receipts on the Mac. Native Safari print and real device testing remain distinct from WebKit emulation.
-
-### Rollback
-
-Revert the release merge through a new reviewed PR if required. Keep the earlier shipped changes. Recheck the build, public URLs and production alias. No service configuration rollback is needed.
+To shelve this review, keep the local branch and return to the earlier release in an idle checkout. No public rollback is needed. If released later, revert only that merge in a reviewed PR. No data or service migration is involved.
