@@ -40,8 +40,9 @@ export default function OfflineTrip() {
     function onStorage(event: StorageEvent) {
       if (event.key === null || event.key === bagKey) refresh();
     }
+    const cancel = () => { generation.current++; };
     function refresh() {
-      generation.current++;
+      cancel();
       setBusy(false);
       const items = readPackingList();
       setMessage("");
@@ -54,7 +55,7 @@ export default function OfflineTrip() {
     window.addEventListener("hashchange", refresh);
     window.addEventListener("mrm:packing-changed", refresh);
     return () => {
-      generation.current++;
+      cancel();
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("hashchange", refresh);
       window.removeEventListener("mrm:packing-changed", refresh);
