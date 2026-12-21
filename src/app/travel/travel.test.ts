@@ -32,6 +32,7 @@ describe("Travel windows", () => {
     const december = callPlan("2026-12-21", "10:00", places.London);
     expect(december.proposal[0].there.time).toEqual("16:00");
     expect(december.overlap).toMatchObject({ from: 540, to: 660 });
+    expect(callPlan("2026-12-21", "05:00", places.Sydney).overlap?.fromThere.date).toBe("2026-12-22");
     const march = callPlan("2026-03-16", "10:00", places.London);
     expect(march.proposal[0].there.time).toEqual("15:00");
     expect(march.overlap).toMatchObject({ from: 540, to: 720 });
@@ -69,6 +70,10 @@ describe("Browser-only travel documents", () => {
 
   it("flags common home addresses without blocking a street name on its own", () => {
     expect(addressWarning("Austin", "Meet at 123 Example Street", [])).toBe(true);
+    expect(addressWarning("Austin", "Walk 2 blocks on Main Street", [])).toBe(false);
+    for (const suffix of ["Parkway", "Trail", "Terrace"]) {
+      expect(addressWarning("Austin", "123 Example " + suffix, [])).toBe(true);
+    }
     expect(addressWarning("Austin", "Walk east along Example Street", [])).toBe(false);
     expect(addressWarning("Austin", "Walk east", [{ name: "My home", note: "", image: "" }])).toBe(true);
   });

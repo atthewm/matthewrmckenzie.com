@@ -60,7 +60,7 @@ function documentPage(title: string, body: string) {
 
 // Catch common street addresses before export. The author still reviews place names and photos.
 export function addressWarning(city: string, route: string, stops: WalkStop[]) {
-  const street = /\b\d{1,6}[a-z]?\s+(?:[\w.'-]+\s+){1,5}(?:street|st|avenue|ave|road|rd|lane|ln|drive|dr|way|court|ct|boulevard|blvd|circle|cir|place|pl)\b/i;
+  const street = /\b\d{1,6}[a-z]?\s+(?!(?:blocks?|minutes?|mins?|miles?|km|metres?|meters?|steps?)\b)(?:[\w.'-]+\s+){1,5}(?:street|st|avenue|ave|road|rd|lane|ln|drive|dr|way|court|ct|boulevard|blvd|circle|cir|place|pl|parkway|pkwy|trail|trl|terrace|ter|highway|hwy|loop)\b/i;
   return [city, route, ...stops.flatMap(stop => [stop.name, stop.note])].some(value =>
     street.test(value) || /\b(?:my home|home address|my apartment)\b/i.test(value));
 }

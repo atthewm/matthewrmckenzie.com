@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   baseline, baseValue, bridge, byQuarter, dateLabel, onFloor, quote, rankScenarios,
-  schedule, sumArea, sumRent, suites, vacancy,
+  operand, rateLabel, schedule, sumArea, sumRent, suites, vacancy,
 } from "./model";
 import { differences, parseSheet, sheetLimit } from "./sheets";
 
 describe("fictional building", () => {
+  it("shows fractional income and sub-cent rates in the worksheet", () => {
+    expect(operand(0.25)).toBe("$0.25");
+    expect(rateLabel(0.01 / 12)).toBe("$0.00083333");
+  });
+
   it("ties income and rate changes back to the total value change", () => {
     const result = bridge(600_000, 675_000, 5, 5.4)!;
     expect(result.initial).toBe(12_000_000);
@@ -92,6 +97,12 @@ describe("local assumption sheets", () => {
     const a = data('\uFEFFInput,Value,Unit\r\n"Rent, suite 402","1,200.25",USD\r\nArea,50,sq ft');
     const b = data("AREA\t50.0\tsq ft\nRent, suite 402\t1200.25\tUSD");
     expect(differences(a, b)).toEqual([]);
+  });
+
+  it("distinguishes adjacent cents beyond binary precision without counting trailing zeros", () => {
+    const a = data("Rent,100000000000000.01,USD\nArea,-0.0,sq ft");
+    const b = data("Rent,100000000000000.02,USD\nArea,.000,sq ft");
+    expect(differences(a, b).map(row => row.name)).toEqual(["Rent"]);
   });
 
   it("flags a unit change even when the numeric values match", () => {

@@ -2,7 +2,12 @@ export const dollars = new Intl.NumberFormat("en-US", {
   style: "currency", currency: "USD", maximumFractionDigits: 0, minimumFractionDigits: 0,
 }).format;
 export const cents = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format;
-export const comma = new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 }).format;
+export const comma = new Intl.NumberFormat("en-US", { maximumFractionDigits: 10 }).format;
+const precise = new Intl.NumberFormat("en-US", {
+  style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 8,
+}).format;
+export const rateLabel = (amount: number) => precise(amount);
+export const operand = (amount: number) => "$" + comma(Number(amount.toFixed(8)));
 export const change = (value: number) =>
   Math.round(Math.abs(value)) === 0 ? "$0" : (value < 0 ? "−" : "+") + dollars(Math.abs(value));
 

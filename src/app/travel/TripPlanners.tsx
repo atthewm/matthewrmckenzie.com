@@ -162,7 +162,7 @@ export function TripClock() {
         {day && <div className="field-result">{overlap ?
           <><strong>Shared working hours</strong><br />
             Austin · {showTime(overlap.from)} to {showTime(overlap.to)}<br />
-            {city} · {showTime(minutes(overlap.fromThere.time))} to {showTime(minutes(overlap.toThere.time))}</>
+            {city}{overlap.fromThere.date !== day && " (" + overlap.fromThere.weekday + " " + overlap.fromThere.date + ")"} · {showTime(minutes(overlap.fromThere.time))} to {showTime(minutes(overlap.toThere.time))}</>
           : "No shared working hours on this date."}</div>}
       </div>
       <p className={css.hint}>Monday through Friday, 9 am to 5 pm in each city. The clock doesn’t check holidays.</p>

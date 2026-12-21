@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { baseline, baseValue, bridge, cents, change, comma, dollars, quote, rankScenarios } from "./model";
+import { baseline, baseValue, bridge, cents, change, comma, dollars, operand, quote, rankScenarios, rateLabel } from "./model";
 import styles from "./estate.module.css";
 
 type NumberProps = {
@@ -31,7 +31,7 @@ function RateField(props: NumberProps) {
 }
 
 function IncomeMath({ income, rate }: { income: number; rate: number }) {
-  return <span>{dollars(income)} ÷ {comma(rate)}%</span>;
+  return <span>{operand(income)} ÷ {comma(rate)}%</span>;
 }
 
 export function Value() {
@@ -103,16 +103,16 @@ export function Rent() {
       <NumberField label="Suite area (sq ft)" set={setArea} value={area} max={10_000_000} />
       {result && (
         <>
-          <output className="field-result">{cents(result[other])} per sq ft per {other}</output>
+          <output className="field-result">{rateLabel(result[other])} per sq ft per {other}</output>
           <table className={styles.table}>
             <caption>Base rent for {comma(area)} sq ft</caption>
             <thead><tr><th scope="col">Period</th><th scope="col">Per sq ft</th><th scope="col">Full suite</th></tr></thead>
             <tbody>
-              <tr><th scope="row">1 month</th><td>{cents(result.month)}</td><td>{cents(result.monthlyTotal)}</td></tr>
-              <tr><th scope="row">1 year</th><td>{cents(result.year)}</td><td>{cents(result.annualTotal)}</td></tr>
+              <tr><th scope="row">1 month</th><td>{rateLabel(result.month)}</td><td>{cents(result.monthlyTotal)}</td></tr>
+              <tr><th scope="row">1 year</th><td>{rateLabel(result.year)}</td><td>{cents(result.annualTotal)}</td></tr>
             </tbody>
           </table>
-          <p className={styles.hint}>One year covers 12 months. Totals use the full rate before rounding to cents. Operating charges are separate.</p>
+          <p className={styles.hint}>One year covers 12 months. Rates show up to eight decimal places. Totals use the full rate before rounding to cents. Operating charges are separate.</p>
         </>
       )}
     </>

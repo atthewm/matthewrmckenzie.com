@@ -1,4 +1,4 @@
-type Cell = { name: string; value: number; unit: string };
+type Cell = { name: string; value: string; unit: string };
 type Sheet = Map<string, Cell>;
 type Difference = { name: string; reason: string; before?: Cell; after?: Cell };
 
@@ -54,10 +54,16 @@ export function parseSheet(text: string): { rows: Sheet } | { error: string } {
     if (!/^[+-]?(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)$/.test(raw)) {
       return { error: `Use a number in the middle column on row ${i + 1}. Put the unit last.` };
     }
-    const value = Number(raw.replaceAll(",", ""));
-    if (!Number.isFinite(value) || Math.abs(value) > Number.MAX_SAFE_INTEGER) {
+    // Compare the entered decimals exactly, even beyond floating-point precision.
+    const numeric = raw.replaceAll(",", "");
+    if (numeric.length > 80 || Math.abs(Number(numeric)) > Number.MAX_SAFE_INTEGER) {
       return { error: `The number on row ${i + 1} is out of range.` };
     }
+    const [whole, frac = ""] = numeric.replace(/^[+-]/, "").split(".");
+    const integer = whole.replace(/^0+/, "") || "0";
+    const fraction = frac.replace(/0+$/, "");
+    const sign = numeric.startsWith("-") && (integer !== "0" || fraction) ? "-" : "";
+    const value = sign + integer + (fraction ? "." + fraction : "");
     rows.set(key, { name, value, unit });
   }
   return rows.size ? { rows } : { error: "Add at least one input below the header." };
