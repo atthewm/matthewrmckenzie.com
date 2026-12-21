@@ -41,10 +41,17 @@ export async function GET(req: Request) {
   // Fails closed too: with no admin cookie value configured, nobody is admin.
   const authed = isPrivate || await isAdminRequest(req);
 
-  const { items, syncedAt } = await readDataset(def.key, {
+  const dataset = await readDataset(def.key, {
     includePrivate: authed,
     descending: def.sortDescending !== false,
+  }).catch((error) => {
+    if (def.key !== "films" || authed) throw error;
+    return null;
   });
+  if (!dataset) {
+    return NextResponse.json({ error: "dataset unavailable" }, { status: 503, headers: NO_STORE });
+  }
+  const { items, syncedAt } = dataset;
 
   const body: DatasetResponse = {
     key: def.key,

@@ -13,7 +13,7 @@ function builder(table: string) {
   const chain: Chain = { table, calls: [] };
   chains.push(chain);
   const proxy: Record<string, unknown> = {};
-  for (const method of ["select", "eq", "in", "lt", "order", "limit", "upsert", "delete", "insert"]) {
+  for (const method of ["select", "eq", "in", "lt", "order", "range", "limit", "upsert", "delete", "insert"]) {
     proxy[method] = (...args: unknown[]) => {
       chain.calls.push({ method, args });
       return proxy;
@@ -140,11 +140,66 @@ describe("sync state", () => {
 });
 
 describe("readDataset", () => {
+  test("serves all public films even when the API returns fewer rows than requested", async () => {
+    const films = Array.from({ length: 2500 }, (_, id) => ({
+      id: String(id), data: { id }, private_data: { note: "hidden" },
+      synced_at: id === 2400 ? "2026-12-20T00:00:00Z" : "2026-12-16T00:00:00Z",
+    }));
+    respond = (chain) => {
+      if (isStateRead(chain)) return { data: [] };
+      const from = Number(arg(chain, "range") ?? 0);
+      const through = Number(arg(chain, "range", 1) ?? 999);
+      return { count: films.length, data: films.slice(from, Math.min(through + 1, from + 800)) };
+    };
+    const { readDataset } = await loadCache();
+    const result = await readDataset("films");
+    expect(result.items).toHaveLength(films.length);
+    expect(result.items).toEqual(films.map((film) => film.data));
+    expect(result.syncedAt).toBe("2026-12-20T00:00:00Z");
+    const pages = chains.filter((chain) => !isStateRead(chain));
+    expect(pages.map((chain) => arg(chain, "range"))).toEqual([0, 800, 1600, 2400]);
+    for (const page of pages) {
+      expect(arg(page, "select")).not.toContain("private_data");
+      expect(arg(page, "select", 1)).toEqual({ count: "exact" });
+      expect(page.calls.filter((op) => op.method === "order").map((op) => op.args[0])).toEqual(["sort_key", "id"]);
+    }
+  });
+
+  test.each(["empty", "error", "changed count", "overlap", "missing count"])(
+    "rejects a partial film shelf on a second page with %s",
+    async (failure) => {
+      respond = (chain) => {
+        if (isStateRead(chain)) return { data: [] };
+        const row = { id: "first", data: { title: "Fixture" }, synced_at: "2026-12-16T00:00:00Z" };
+        if (!arg(chain, "range")) return { count: 2, data: [row] };
+        if (failure === "error") return { error: { message: "network" } };
+        if (failure === "empty") return { count: 2, data: [] };
+        if (failure === "overlap") return { count: 2, data: [row] };
+        return { count: failure === "missing count" ? null : 3, data: [{ ...row, id: "second" }] };
+      };
+      const { readDataset } = await loadCache();
+      await expect(readDataset("films")).rejects.toThrow("cache read failed");
+    }
+  );
+
+  test("missing configuration cannot produce a cacheable empty film shelf", async () => {
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    const { readDataset } = await import("./cache");
+    await expect(readDataset("films")).rejects.toThrow("cache read failed");
+  });
+
+  test("a genuinely empty public shelf is still empty", async () => {
+    respond = () => ({ count: 0, data: [] });
+    const { readDataset } = await loadCache();
+    expect(await readDataset("films")).toEqual({ items: [], syncedAt: null });
+  });
+
   test("reports the last successful run when it is later than the newest row", async () => {
     respond = (chain) =>
       isStateRead(chain)
         ? { data: [{ notion_id: "films", data: { lastRunAt: "2026-11-17T12:00:30.000Z", lastFullAt: null } }], error: null }
-        : { data: [{ data: { title: "Heat" }, private_data: null, sort_key: "1995", synced_at: "2026-11-10T12:00:00+00:00" }], error: null };
+        : { count: 1, data: [{ id: "a", data: { title: "Heat" }, private_data: null, sort_key: "1995", synced_at: "2026-11-10T12:00:00+00:00" }], error: null };
     const { readDataset } = await loadCache();
 
     const result = await readDataset("films");
@@ -158,9 +213,9 @@ describe("readDataset", () => {
       isStateRead(chain)
         ? { data: [], error: null }
         : {
-            data: [
-              { data: { title: "Heat" }, private_data: null, sort_key: "1995", synced_at: "2026-11-10T12:00:00+00:00" },
-              { data: { title: "Thief" }, private_data: null, sort_key: "1981", synced_at: "2026-11-12T12:00:00+00:00" },
+            count: 2, data: [
+              { id: "a", data: { title: "Heat" }, private_data: null, sort_key: "1995", synced_at: "2026-11-10T12:00:00+00:00" },
+              { id: "b", data: { title: "Thief" }, private_data: null, sort_key: "1981", synced_at: "2026-11-12T12:00:00+00:00" },
             ],
             error: null,
           };
@@ -173,7 +228,7 @@ describe("readDataset", () => {
     respond = (chain) =>
       isStateRead(chain)
         ? { data: [], error: null }
-        : { data: [{ data: { title: "Heat" }, private_data: { myReview: "Great" }, sort_key: "1995", synced_at: "2026-11-10T12:00:00+00:00" }], error: null };
+        : { count: 1, data: [{ id: "a", data: { title: "Heat" }, private_data: { myReview: "Great" }, sort_key: "1995", synced_at: "2026-11-10T12:00:00+00:00" }], error: null };
     const { readDataset } = await loadCache();
 
     expect((await readDataset("films")).items).toEqual([{ title: "Heat" }]);

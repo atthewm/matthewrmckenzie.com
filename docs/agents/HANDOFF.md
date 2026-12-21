@@ -1,5 +1,11 @@
 # Handoff
 
+## December 21, 2026. Public Movies pagination
+
+The daily Notion sync can succeed while the public Movies response stops at a database page boundary. The candidate reads all pages of the existing public film projection in a stable order and checks the count. An interrupted or inconsistent read returns a temporary error with caching disabled. The scheduled job, data source, access rules and design are unchanged.
+
+Use the pull request for the tested revision and release checks. After a reviewed merge, confirm the production alias and compare the public count with the stored total on both a normal request and a fresh request. Check that only public fields are present. Revert just this change through a reviewed pull request if needed. No database or scheduler rollback is required. Keep the earlier website tools release intact.
+
 ## December 21, 2026. Website tools approved for publication
 
 Matthew narrowed the list to this website. Keep the original numbers 61 to 70 for real estate, 81 to 90 for Austin and travel, and 91 to 100 for McKenzie OS. Removing an idea from the private list leaves the published essays, role and resume in place.

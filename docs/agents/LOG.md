@@ -1,5 +1,9 @@
 # Session log
 
+## 2026-12-21, public Movies pagination
+
+Traced the missing end of the public Movies list to a single database read. Added pagination for anonymous film requests and tests for short pages, unstable results, missing configuration and uncached failures. The existing public fields and private access rules remain in place.
+
 ## 2026-12-21, website tools release approval
 
 Matthew authorized publication of the 30 website features after the private gallery and test results. Confirmed the reviewed app tree on the PR 60 base. The release PR records the clean run and tested commit. Keep personal guide data and review files local.
