@@ -2,7 +2,7 @@
 
 ## 2026-12-21, private website review
 
-Kept 30 website features. Added the two tool routes and ten changes in McKenzie OS. The clean run on `8b78976` passed verification, 655 tests, the build and rendered metadata checks. The review includes five widths, both themes, keyboard checks, browser Back and recipe print receipts. Fixed a lost Start Here window on fast navigation, note stacking, stale offline exports, decimal comparisons, date boundaries and dark contrast. No deployment or account edits. The earlier public releases stand.
+Kept 30 website features. Added the two tool routes and ten changes in McKenzie OS. The clean run on `1ef30d4` passed verification, 655 tests, the build and rendered metadata checks. The review includes five widths, both themes, keyboard checks, browser Back and recipe print receipts. Fixed a lost Start Here window on fast navigation, note stacking, stale offline exports, decimal comparisons, date boundaries and dark contrast. The phone header now waits for a tap or keystroke before fetching its internal destinations. No deployment or account edits. The earlier public releases stand.
 
 ## 2026-12-20, approved GitHub window release
 

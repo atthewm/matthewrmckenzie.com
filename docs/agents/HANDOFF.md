@@ -4,7 +4,7 @@
 
 Matthew narrowed the list to this website. Keep the original numbers 61 to 70 for real estate, 81 to 90 for Austin and travel, and 91 to 100 for McKenzie OS. Removing an idea from the private list leaves the published essays, role and resume in place.
 
-The local review branch is `codex/website-only-dec21`, based on `71859a0` from [PR 60](https://github.com/atthewm/matthewrmckenzie.com/pull/60). The last application commit is `8b78976`. No release PR, push or deployment for this batch. The design needs Matthew's five-size review in both themes before merge. Keep the private guide work separate. No publishing or sharing of new guides.
+The local review branch is `codex/website-only-dec21`, based on `71859a0` from [PR 60](https://github.com/atthewm/matthewrmckenzie.com/pull/60). The last application commit is `1ef30d4`. No release PR, push or deployment for this batch. The design needs Matthew's five-size review in both themes before merge. Keep the private guide work separate. No publishing or sharing of new guides.
 
 - On a phone, follow Real estate or Austin and travel below the launcher. On desktop open Start Here. The routes are `/real-estate` and `/travel`. Each has ten tools with stable fragment links. Their inputs, selected photos, worksheets and exports use the browser. Use only fictional examples for QA.
 - The GitHub window now has Get Info. Start Here has timed visits and a reading shelf. The public stack lives in the current tab. Reading history is limited to five public links on this device, with controls to pause or clear it. Recipes can be sent to Stickies by drag or by button. Search has conversion and elapsed-time answers. Time Machine includes a tool archive. View has desktop-only quiet and low data controls. Press ? for shortcuts and F6 for the Dock.
@@ -12,7 +12,7 @@ The local review branch is `codex/website-only-dec21`, based on `71859a0` from [
 
 ## Verification
 
-Node 22 and `npm run ci:local` on the application commit passed a fresh dependency install, TypeScript, lint, 655 tests in 72 files, the production-style build, rendered metadata on 42 indexable pages, checks on 81 public files and 92 rendered files, video exclusion and the media redirect. The local source videos were restored.
+Node 22 and `npm run ci:local` on the application commit passed a fresh dependency install, TypeScript, lint, 655 tests in 72 files, the production-style build, rendered metadata on 42 indexable pages, checks on 81 public files and 92 rendered files, video exclusion and the media redirect. The local source videos were restored. The final phone change defers requests for the card, contact and about pages until navigation. All three phone links passed keyboard entry and Back in both themes. The 20 worksheet links opened their matching tool after reload.
 
 The private review on the Mac contains the 390, 1440, 382, 669 and 951 pixel screenshots, route list, accessibility checks, browser scenarios and print receipts. In WebKit, verify a quick trip from Start Here to Travel and back before the automatic desktop save runs. Check that editing a packing list cancels a pending download. Recheck the two recipe readers with both City Loaf and lamb. The 16 print checks passed in Chromium and WebKit with 12 and 10 steps respectively. Emulation does not replace physical device checks.
 
