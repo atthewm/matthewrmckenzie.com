@@ -288,6 +288,39 @@ export interface ReadResult {
   syncedAt: string | null;
 }
 
+// A single PostgREST response can end before the final film. Use the exact
+// count and the number actually returned, even when the server cap is lower
+// than our requested range. Never ask for notes from the public read path.
+async function readPublicFilms(supabase: SupabaseClient, descending: boolean) {
+  const rows: Array<{ id: string; data: unknown; synced_at: string }> = [];
+  const ids = new Set<string>();
+  let expected: number | undefined;
+  do {
+    const { data, count, error } = await supabase
+      .from(CACHE_TABLE)
+      .select("id, data, synced_at", { count: "exact" })
+      .eq("dataset", "films")
+      .order("sort_key", { ascending: !descending, nullsFirst: false })
+      .order("id", { ascending: true })
+      .range(rows.length, rows.length + 999);
+    if (error) throw new Error("cache read failed: film page unavailable");
+    if (
+      count == null || !Number.isSafeInteger(count) || count < 0 || count > 20_000 ||
+      (expected !== undefined && expected !== count) ||
+      !data || (!data.length && rows.length < count) || rows.length + data.length > count
+    ) {
+      throw new Error("cache read failed: incomplete film shelf");
+    }
+    expected = count;
+    for (const row of data) {
+      if (!row.id || ids.has(row.id)) throw new Error("cache read failed: unstable film order");
+      ids.add(row.id);
+      rows.push(row);
+    }
+  } while (rows.length < expected);
+  return { data: rows, error: null };
+}
+
 /** Read a dataset's items, newest first. Merges privateData when authed. */
 export async function readDataset(
   dataset: string,
@@ -295,14 +328,20 @@ export async function readDataset(
 ): Promise<ReadResult> {
   const { includePrivate = false, descending = true } = opts;
   const supabase = getServiceClient();
-  if (!supabase) return { items: [], syncedAt: null };
+  const publicFilms = dataset === "films" && !includePrivate;
+  if (!supabase) {
+    if (publicFilms) throw new Error("cache read failed: film cache unavailable");
+    return { items: [], syncedAt: null };
+  }
 
   const [{ data, error }, states] = await Promise.all([
-    supabase
-      .from(CACHE_TABLE)
-      .select("data, private_data, sort_key, synced_at")
-      .eq("dataset", dataset)
-      .order("sort_key", { ascending: !descending, nullsFirst: false }),
+    publicFilms
+      ? readPublicFilms(supabase, descending)
+      : supabase
+          .from(CACHE_TABLE)
+          .select("data, private_data, sort_key, synced_at")
+          .eq("dataset", dataset)
+          .order("sort_key", { ascending: !descending, nullsFirst: false }),
     readSyncState([dataset]),
   ]);
 

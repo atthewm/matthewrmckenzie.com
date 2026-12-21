@@ -48,6 +48,14 @@ describe("GET /api/notion/data, public datasets", () => {
     expect(response.headers.get("cache-control")).toBe("public, s-maxage=900, stale-while-revalidate=3600");
   });
 
+  test("does not cache or leak a failed shelf read", async () => {
+    vi.mocked(readDataset).mockRejectedValueOnce(new Error("fixture detail"));
+    const response = await GET(get("films"));
+    expect(response.status).toBe(503);
+    expect(response.headers.get("cache-control")).toContain("no-store");
+    expect(await response.json()).toEqual({ error: "dataset unavailable" });
+  });
+
   test("adds private fields only for the exact admin cookie value, and then never caches", async () => {
     for (const cookie of [
       `${ADMIN_COOKIE}=`,
