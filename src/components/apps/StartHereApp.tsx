@@ -6,7 +6,7 @@ import { Shelf } from "@/components/reading/Reading";
 import { Building2, Compass } from "lucide-react";
 import StartHereVisit from "./StartHereVisit";
 import { useIsMobile } from "@/hooks/useIsMobile";
-import { useDesktop } from "@/hooks/useDesktopStore";
+import { saveState, useDesktop } from "@/hooks/useDesktopStore";
 import { findFSItem } from "@/data/fs";
 import { PantherIcon } from "@/components/desktop/PantherIcons";
 import { pinnedCards, STATUS_LABELS } from "./github/pinned";
@@ -72,7 +72,13 @@ export default function StartHereApp() {
         </p>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-5 pb-4">
+      <div className="flex-1 overflow-y-auto px-5 pb-4" onClickCapture={event => {
+        // A quick link can unmount the desktop before the debounced save runs.
+        // The phone manages its own browser trail.
+        if (!phone && event.target instanceof Element && event.target.closest('a[href^="/"]')) {
+          saveState(state);
+        }
+      }}>
         <StartHereVisit open={open} parent={parent} />
 
         <nav aria-label="Website tools" className="grid grid-cols-2 gap-2 text-sm text-desktop-text">
@@ -103,7 +109,7 @@ export default function StartHereApp() {
                 <div className="text-[12px] font-semibold" style={{ color: "var(--desktop-text)" }}>
                   {card.label}
                 </div>
-                <div className="text-[12px]" style={{ color: "var(--desktop-text-secondary)" }}>
+                <div className="text-[12px] text-desktop-text-secondary dark:text-desktop-text">
                   {card.desc}
                 </div>
               </div>

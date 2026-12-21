@@ -92,7 +92,7 @@ export default function StickiesApp() {
           background: "var(--desktop-surface-raised)",
         }}
       >
-        <span className="text-desktop-text-secondary font-medium uppercase tracking-wider">
+        <span className="text-desktop-text font-medium uppercase tracking-wider">
           Stickies
         </span>
         <div className="flex items-center gap-1">
@@ -107,7 +107,7 @@ export default function StickiesApp() {
           ))}
           <button
             onClick={() => addSticky("yellow")}
-            className="grid h-11 w-11 place-items-center rounded hover:bg-desktop-border/50 transition-colors text-desktop-text-secondary"
+            className="grid h-11 w-11 place-items-center rounded hover:bg-desktop-border/50 transition-colors text-desktop-text"
             title="New note"
           >
             <Plus size={18} />
@@ -193,7 +193,7 @@ export default function StickiesApp() {
 
       {/* Footer */}
       <div
-        className="shrink-0 h-[22px] flex items-center justify-center border-t text-[10px] text-desktop-text-secondary"
+        className="shrink-0 h-[22px] flex items-center justify-center border-t text-[11px] text-desktop-text"
         style={{
           borderColor: "var(--desktop-border)",
           background: "var(--desktop-surface-raised)",
