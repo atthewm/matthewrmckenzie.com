@@ -2,7 +2,11 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { Download, ExternalLink } from "lucide-react";
-import type { FSItem } from "@/data/fs";
+import { findFSItem, type FSItem } from "@/data/fs";
+import { useDesktop } from "@/hooks/useDesktopStore";
+import { useIsMobile } from "@/hooks/useIsMobile";
+import { ReadingActions } from "@/components/reading/Reading";
+import { addIngredients, recipeMime } from "@/components/recipes/ingredientNotes";
 import { getRecipeBySlug } from "@/content/recipes/index";
 import { RecipeToolPanel } from "@/components/recipes/RecipeToolPanel";
 import { toolForRecipe } from "@/components/recipes/kitchenTools";
@@ -22,7 +26,10 @@ interface RecipeViewerProps {
 const htmlCache = new Map<string, string>();
 
 export default function RecipeViewer({ contentHtml, fsItem }: RecipeViewerProps) {
+  const {state, openItem} = useDesktop();
+  const mobile=useIsMobile();
   const slug = fsItem?.id || "";
+  const active=state.windows.some(w=>w.fsItemId===slug && w.id===state.focusedWindowId);
   const meta = getRecipeBySlug(slug);
   const title = meta?.title || fsItem?.name || "Recipe";
   const [html, setHtml] = useState<string | null>(contentHtml ?? htmlCache.get(slug) ?? null);
@@ -102,6 +109,18 @@ export default function RecipeViewer({ contentHtml, fsItem }: RecipeViewerProps)
 
       {/* Content */}
       <div ref={scroller} className="flex-1 overflow-auto">
+        {meta && <div className="site-noprint flex flex-wrap items-center gap-x-5 px-6 pt-2 text-desktop-text">
+          <button type="button" draggable={!mobile}
+            title={mobile ? "Make a checklist" : "Click or drag to Stickies in the Dock"}
+            onDragStart={event=>{ event.dataTransfer.setData(recipeMime, slug); event.dataTransfer.effectAllowed="copy"; }}
+            className="min-h-11 text-sm font-medium underline underline-offset-4"
+            onClick={()=>{
+              addIngredients(slug);
+              const app=findFSItem("stickies");
+              if (mobile && app) openItem(app);
+            }}>Add ingredients to Stickies</button>
+          <ReadingActions href={"/recipes/"+slug} active={active} />
+        </div>}
         <div data-recipe-part={meta && html ? "heading" : undefined} className="px-6 pt-5">
           <h2 className="text-[18px] font-semibold text-desktop-text leading-tight">{title}</h2>
           {meta?.subtitle && (

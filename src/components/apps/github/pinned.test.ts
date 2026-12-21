@@ -50,6 +50,18 @@ describe("the three pinned cards", () => {
     expect(filters).toBeGreaterThan(intro);
   });
 
+  test("offer Get Info for each app without changing link eligibility", () => {
+    const html = render();
+    expect(html.match(/<details\b/g)).toHaveLength(3);
+    for (const card of pinnedCards) {
+      const copy = text(cardMarkup(html, card.name));
+      expect(cardMarkup(html, card.name)).toContain(`aria-label="Get Info for ${card.name}"`);
+      expect(card.question).toMatch(/\?$/);
+      expect(copy).toContain(card.question);
+    }
+    expect(render([unverifiedCard])).not.toContain("Get Info");
+  });
+
   test("explain the missing links once and keep the reason on each card", () => {
     const html = render();
 

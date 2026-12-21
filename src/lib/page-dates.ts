@@ -17,14 +17,15 @@ const contentDirectory = path.join(process.cwd(), "src/content");
 
 /** Pages whose content lives in code rather than markdown. */
 export const PAGE_UPDATED = {
-  home: "2026-11-17",
+  home: "2026-12-21",
+  tools: "2026-12-21",
   card: "2026-11-17",
   /** Also printed on /privacy as the policy's "Last updated" date. */
   privacy: "2026-03-12",
 } as const;
 
 /** Used when a content file has no usable date. Never the build time. */
-export const FALLBACK_DATE = PAGE_UPDATED.home;
+export const FALLBACK_DATE = "2026-11-17";
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}/;
 

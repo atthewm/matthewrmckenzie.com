@@ -8,6 +8,7 @@ import { useDesktop, type WindowState } from "@/hooks/useDesktopStore";
 import { packItem } from "@/lib/boardExport";
 import type { BoardGroup } from "@/lib/boardLayout";
 import RecipeArt from "./RecipeArt";
+import { recipeMime } from "./ingredientNotes";
 import { searchRecipes } from "./recipeSearch";
 import "./RecipeBrowser.css";
 
@@ -162,6 +163,12 @@ export default function RecipeBrowser({ groups, toolbar, children, mobile, open,
                 <div className="recipe-results" ref={list} role="group" aria-label="Recipes and kitchen tools">
                   {results.map(({ item, label, recipe }) => (
                     <button type="button" key={item.id} data-card-id={item.id}
+                      draggable={!!recipe && !mobile}
+                      onDragStart={event => {
+                        if (!recipe) return;
+                        event.dataTransfer.setData(recipeMime, item.id);
+                        event.dataTransfer.effectAllowed = "copy";
+                      }}
                       aria-keyshortcuts={recipe ? "D" : undefined} onClick={() => open(item)} onKeyDown={e => rowKey(e, item)}>
                       <span className="recipe-name">
                         <span className="recipe-art">

@@ -40,6 +40,8 @@ import TopFoodsApp from "@/components/apps/TopFoodsApp";
 import RecipesApp from "@/components/apps/RecipesApp";
 import LifeDashboardApp from "@/components/apps/life/LifeDashboardApp";
 import BusinessCardApp from "@/components/apps/BusinessCardApp";
+import { useState } from "react";
+import { deferMedia, useWorkspaceOption } from "./workspaceOptions";
 import dynamic from "next/dynamic";
 import HobbiesApp from "@/components/apps/HobbiesApp";
 
@@ -98,6 +100,8 @@ const appComponents: Record<string, React.ComponentType<{ contentHtml?: string; 
 
 export default function WindowContent({ windowState, contentMap }: WindowContentProps) {
   const fsItem = findFSItem(windowState.fsItemId);
+  const lowData = useWorkspaceOption("low-data");
+  const [loaded, setLoaded] = useState<string>();
   if (!fsItem) {
     return <div className="p-5 text-sm text-desktop-text-secondary">Item not found.</div>;
   }
@@ -105,6 +109,13 @@ export default function WindowContent({ windowState, contentMap }: WindowContent
     return <BoardView item={fsItem} contentMap={contentMap} windowId={windowState.id} />;
   }
   if (fsItem.type === "app" && fsItem.appComponent) {
+    if (lowData && deferMedia(fsItem.appComponent) && loaded !== fsItem.id) {
+      return <section className="p-5 text-sm text-desktop-text">
+        <h2 className="font-semibold text-base">Low Data Mode</h2>
+        <p className="my-3">Media is paused until you choose to load it.</p>
+        <button className="min-h-11 rounded border border-desktop-border px-3" onClick={()=>setLoaded(fsItem.id)}>Load {fsItem.name}</button>
+      </section>;
+    }
     const Component = appComponents[fsItem.appComponent];
     if (Component) {
       return <Component contentHtml={contentMap[fsItem.id]} fsItem={fsItem} />;

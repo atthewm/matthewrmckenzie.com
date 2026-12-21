@@ -1,0 +1,77 @@
+.page {
+  --fb-ink:#172b3e; --fb-line:#b9c8d4; --fb-muted:#485e72; --fb-accent:#075792;
+  --fb-paper:#fff; --fb-tint:#eff5fb; --edge:#8798a8; --lit:#ffffffda;
+  --bar:linear-gradient(#fafbfc,#d1d9e1 53%,#c5ced7 54%,#e2e7ec);
+  --control:linear-gradient(#fff,#edf1f5 48%,#dee5ec 51%,#f6f9fc);
+  --desk:radial-gradient(ellipse at 25% 0%,#eff5fa,#d1dfea 60%,#bfcfdd);
+  color:var(--fb-ink); background:var(--desk); min-height:100dvh;
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+  font-variant-numeric:tabular-nums; padding:env(safe-area-inset-top) max(0px,env(safe-area-inset-right)) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+:global(.dark) .page {
+  color-scheme:dark; --fb-ink:#eef5fc; --fb-muted:#bdccda; --fb-accent:#9ad5ff; --fb-line:#4d6072;
+  --fb-paper:#1d2731; --fb-tint:#263544; --edge:#617181; --lit:#ffffff2b;
+  --bar:linear-gradient(#485462,#2a3440); --control:linear-gradient(#485769,#354251);
+  --desk:radial-gradient(ellipse at 25% 0,#2d4153,#101720);
+}
+.book {max-width:70rem;margin:auto;background:var(--fb-paper);overflow-wrap:anywhere}
+.bar,.foot {display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:0 1rem;
+  font-size:.88rem;background:var(--bar);box-shadow:inset 0 1px var(--lit);border-bottom:1px solid var(--edge)}
+.bar a {display:inline-flex;align-items:center;min-height:46px;color:inherit;font-weight:550}
+.bar a:hover,.list a:hover {text-decoration:underline}
+.foot {border-bottom:none;border-top:1px solid var(--edge);min-height:52px}
+.foot label {display:flex;align-items:center;gap:.6em;color:inherit}
+.cover {display:flex;gap:1rem;align-items:center;padding:1.35rem 1rem;background:repeating-linear-gradient(0deg,transparent 0 2px,#647f9610 2px 3px),var(--fb-paper);border-bottom:1px solid var(--fb-line)}
+.icon {flex:none;display:grid;place-items:center;border-radius:13px;width:50px;height:50px;
+  background:linear-gradient(#afdfff,#4889c0 49%,#245f99 51%,#629fd4);box-shadow:inset 0 1px 1px white,0 1px 2px #17345638;
+  border:1px solid #426c95;color:#fff}
+.cover h1 {font:500 clamp(1.9rem,5vw,2.8rem)/1.1 Georgia,serif;letter-spacing:-.03em}
+.cover p {max-width:65ch;margin-top:.42em;color:var(--fb-muted);font-size:.95rem}
+.list {display:none}
+.picker {display:flex;align-items:center;gap:.75rem;padding:.7rem 1rem;background:var(--fb-tint);font-size:.9rem;border-bottom:1px solid var(--fb-line)}
+.picker select {flex:1;min-width:0}
+.sheet {padding:1.25rem 1rem 2rem;min-width:0}
+.sheet h2 {font-size:clamp(1.4rem,3vw,1.75rem);font-weight:640;letter-spacing:-.02em;line-height:1.2;margin-bottom:1rem}
+.sheet :where(p,fieldset,table,details,ol,ul) {margin:.8rem 0}
+.sheet :where(h3,legend) {font-size:1.08rem;font-weight:620;margin:1.25em 0 .4em}
+.sheet :where(label) {display:block;min-width:0;font-size:.94rem;font-weight:520}
+.sheet :where(summary) {cursor:pointer;font-weight:600;color:var(--fb-accent);padding:.55rem 0}
+.sheet :where(a) {color:var(--fb-accent);text-decoration:underline;text-underline-offset:.2em}
+.page :where(input:not([type=checkbox],[type=radio],[type=range]),select,textarea,button) {
+  font:inherit;max-width:100%;min-height:44px;color:var(--fb-ink);border:1px solid var(--edge);border-radius:7px;
+  padding:.45em .65em;background:var(--fb-paper);box-shadow:inset 0 1px 3px #08233816;
+}
+.page :where(input:not([type=checkbox],[type=radio]),textarea) {display:block;width:100%;font-size:1rem}
+.page :where(input[type=checkbox],input[type=radio]) {height:1.12rem;width:1.12rem;margin:.25em .5em .25em 0;vertical-align:middle}
+.page :where(input,select,textarea) {accent-color:var(--fb-accent)}
+.page :where(button,select) {background:var(--control);box-shadow:inset 0 1px var(--lit),0 1px 1px #15274114;cursor:pointer;font-size:1rem}
+.page :where(button) {padding-inline:1rem;font-weight:560}
+.page :where(button:disabled) {opacity:.58;cursor:default}
+.page :where(button[aria-pressed=true]) {color:white;background:#175d9c}
+.page :where(button:enabled:hover,select:hover) {border-color:var(--fb-accent)}
+.page :focus-visible {outline:3px solid var(--fb-accent);outline-offset:3px}
+.sheet :where(table) {width:100%;font-size:.92rem}
+.sheet :where(td,th) {text-align:left;border-bottom:1px solid var(--fb-line);padding:.55rem .4rem}
+.sheet :where(th) {background:var(--fb-tint)}
+.sheet :where(output) {font-variant-numeric:tabular-nums}
+.sheet :global(.field-row) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem;margin:1rem 0;align-items:end}
+.sheet :global(.field-result) {display:block;background:var(--fb-tint);border-left:4px solid var(--fb-accent);padding:.8em 1em;margin:1.1rem 0;font-size:1.08rem;font-weight:550}
+@media(min-width:760px) {
+  .page {padding:clamp(1.25rem,5vh,4rem) 3vw}
+  .book {border:1px solid var(--edge);border-radius:13px;box-shadow:0 14px 42px #192d4633,0 2px 4px #192d4622}
+  .bar {border-radius:12px 12px 0 0}.foot {border-radius:0 0 12px 12px}
+  .cover {padding:1.65rem 2rem;gap:1.25rem}.icon {width:60px;height:60px}
+  .workspace {display:grid;grid-template-columns:clamp(14rem,25vw,17rem) minmax(0,1fr)}
+  .picker {display:none}
+  .list {display:flex;flex-direction:column;background:var(--fb-tint);border-right:1px solid var(--fb-line);padding:.6rem 0}
+  .list a {display:flex;align-items:baseline;gap:.8rem;line-height:1.35;font-weight:510;padding:.75rem 1rem;min-height:44px;font-size:.95rem}
+  .list a span {font-size:.78rem;color:var(--fb-muted)}
+  .list a[aria-current] {background:linear-gradient(#357fc1,#18568e);color:white;text-shadow:0 1px #103963}
+  .list a[aria-current] span {color:inherit}.list a:focus-visible {outline-offset:-3px}
+  .sheet {padding:1.75rem clamp(1.3rem,3vw,2.35rem) 2.5rem}
+}
+@media print {
+  .page,.book,.workspace,.sheet {display:block;background:white!important;color:black!important;border:0;box-shadow:none;padding:0;max-width:none;min-height:0}
+  .page.page {--fb-ink:black;--fb-muted:#333;--fb-paper:white;--fb-line:#888;--fb-accent:#222;color-scheme:light}
+  .bar,.foot,.list,.cover,.picker,.sheet button {display:none!important}
+}

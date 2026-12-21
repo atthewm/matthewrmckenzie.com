@@ -2,6 +2,8 @@
 
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Search, X } from "lucide-react";
+import AnswerLine from "../desktop/AnswerLine";
+import { spotlightAnswer } from "../desktop/spotlightAnswer";
 import { searchTitles } from "./publicTitles";
 
 export default function PhoneSearch() {
@@ -11,6 +13,7 @@ export default function PhoneSearch() {
   const list = useRef<HTMLUListElement>(null);
   const [query, setQuery] = useState<string | null>(null);
   const open = query !== null;
+  const answer = spotlightAnswer(query ?? "");
   const results = searchTitles(query ?? "");
 
   function dismiss() {
@@ -113,9 +116,11 @@ export default function PhoneSearch() {
           </div>
           <button type="button" onClick={dismiss}>Close</button>
         </div>
-        <p role="status">
-          {!query?.trim() ? "Try “capital” or “brownies”." : !results.length ? "No matching titles."
-            : `${results.length} ${results.length === 1 ? "result" : "results"}`}
+        <p role="status" aria-atomic="true">
+          {answer && <AnswerLine answer={answer} />}
+          {!query?.trim() ? "Try “brownies”, “5 km to mi” or “8:30 to 10:15”."
+            : results.length ? `${results.length} ${results.length === 1 ? "result" : "results"}`
+            : !answer && "No matching titles."}
         </p>
         <ul ref={list}>
           {results.map(({ href, title, kind }) => (

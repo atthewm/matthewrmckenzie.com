@@ -18,7 +18,7 @@ describe("home first paint", () => {
   test("links to the reading pages in plain HTML, outside noscript", () => {
     expect(html).not.toContain("<noscript");
     const sections = html.slice(html.indexOf('aria-label="Site sections"'));
-    for (const path of ["/about", "/work", "/writing", "/recipes"]) {
+    for (const path of ["/about", "/work", "/writing", "/recipes", "/travel", "/real-estate"]) {
       expect(sections, path).toContain(`href="${path}"`);
     }
   });
@@ -56,6 +56,12 @@ describe("phone launcher", () => {
     expect(html).toContain('aria-label="Open About"');
     expect(html).toContain('<source srcSet="/icons/panther/finder.webp" type="image/webp"/>');
     expect(html).not.toContain('loading="lazy"');
+  });
+
+  test("keeps reading controls outside the launcher grid", () => {
+    expect(html).toContain("Reading Stack");
+    expect(html).toContain("Clear history");
+    expect(html.indexOf("Reading Stack")).toBeGreaterThan(html.indexOf("phone-home-bio"));
   });
 
   test("offers labelled search outside the app grid with no initial results", () => {

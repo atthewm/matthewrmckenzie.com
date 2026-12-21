@@ -28,6 +28,7 @@ export interface PinnedCard {
   name: string;
   status: PinnedStatus;
   summary: string;
+  question?: string;
   /** Leave out unless the address is public and checked. */
   link?: VerifiedLink;
 }
@@ -44,18 +45,21 @@ export const pinnedCards: PinnedCard[] = [
     name: "DJ Sets Offline",
     status: "private_repo",
     summary: "I listen to DJ sets offline on my Apple Watch.",
+    question: "How do I keep a set going when I lose reception?",
   },
   {
     id: "shelf-reader",
     name: "Shelf Reader",
     status: "in_progress",
     summary: "A reader I’m still working on.",
+    question: "Can I get back to my page quickly enough to read for a few minutes?",
   },
   {
     id: "movie-shelf",
     name: "Movie Shelf",
     status: "private",
     summary: "My personal movie shelf.",
+    question: "What was the name of that movie someone recommended last week?",
   },
 ];
 

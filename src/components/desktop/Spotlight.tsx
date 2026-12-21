@@ -6,6 +6,8 @@ import { useDesktop } from "@/hooks/useDesktopStore";
 import { useOwnerSession } from "@/hooks/useOwnerSession";
 import { PantherIcon } from "./PantherIcons";
 import { clampSpotlightIndex, searchSpotlight } from "./spotlightSearch";
+import { spotlightAnswer } from "./spotlightAnswer";
+import AnswerLine from "./AnswerLine";
 import { trackEvent, trackLink } from "@/lib/analytics";
 
 // ============================================================================
@@ -45,6 +47,7 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
   const returnFocus = useRef<HTMLElement | null>(null);
   const items = useMemo(() => flattenFS(), []);
   const results = useMemo(() => searchSpotlight(items, query, owner), [items, query, owner]);
+  const answer = spotlightAnswer(query);
   const index = clampSpotlightIndex(selectedIndex, results.length);
   const selected = results[index];
   const activeId = selected ? `${listId}-${selected.id}` : undefined;
@@ -175,6 +178,15 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
           )}
         </div>
 
+        <div role="status" aria-atomic="true">
+          {answer && <div className="border-b border-desktop-border px-4 py-2"><AnswerLine answer={answer} /></div>}
+          {!answer && !results.length && (
+            <div className="px-4 py-6 text-center text-title" style={{ color: "var(--desktop-text-secondary)" }}>
+              No results for &ldquo;{query}&rdquo;
+            </div>
+          )}
+        </div>
+
         {/* Results */}
         <div
           id={listId}
@@ -223,13 +235,6 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
             );
           })}
         </div>
-        <div role="status">
-          {results.length === 0 && (
-            <div className="px-4 py-6 text-center text-title" style={{ color: "var(--desktop-text-secondary)" }}>
-              No results for &ldquo;{query}&rdquo;
-            </div>
-          )}
-        </div>
 
         {/* Footer hint */}
         <div
@@ -239,7 +244,8 @@ export default function Spotlight({ active, onClose }: SpotlightProps) {
             color: "var(--desktop-text)",
           }}
         >
-          ↑↓ Navigate • ↵ Open • esc Close
+          {results.length > 0 && "↑↓ Navigate • ↵ Open • "}esc Close
+          {!query && " • Try 5 km to mi or 8:30 to 10:15"}
         </div>
       </div>
     </div>

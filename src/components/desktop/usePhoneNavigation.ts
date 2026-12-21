@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useDesktop, type WindowState } from "@/hooks/useDesktopStore";
-import { phoneTrail, sharedDepth } from "./phoneHistory";
+import { followPhoneBack, phoneTrail, sharedDepth } from "./phoneHistory";
 
 function visible(windows: WindowState[]) {
   return windows.filter(w => !w.isMinimized).sort((a, b) => a.zIndex - b.zIndex);
@@ -72,15 +72,7 @@ export function usePhoneNavigation(ready: boolean, top?: WindowState) {
 
   function goBack() {
     if (!top) return;
-    if (tracking.current && phoneTrail(history.state?.phoneApps).at(-1)?.id === top.fsItemId) {
-      if (!history.state.phoneDirect) {
-        history.back();
-        return;
-      }
-      // In-app Back on a direct root closes it. Browser Back still goes to
-      // the referrer. Do not replay the closed root on a later page return.
-      history.replaceState({}, "");
-    }
+    if (tracking.current && followPhoneBack(top.fsItemId)) return;
     closeWindow(top.id);
   }
 

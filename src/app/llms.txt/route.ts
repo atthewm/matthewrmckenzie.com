@@ -45,6 +45,8 @@ He also builds his own software: the mckm.at link shortener and data room platfo
 - [Work](${SITE}/work)
 - [Writing](${SITE}/writing)
 - [Recipes](${SITE}/recipes)
+- [Real estate](${SITE}/real-estate)
+- [Austin and travel](${SITE}/travel)
 - [Contact](${SITE}/contact)
 
 ## Recipes

@@ -3,6 +3,7 @@ import { Calendar, Contact, Mail } from "lucide-react";
 import { profile } from "@/config/profile";
 import type { FSItem } from "@/data/fs";
 import { PantherIcon } from "@/components/desktop/PantherIcons";
+import { Shelf } from "@/components/reading/Reading";
 import PhoneSearch from "./PhoneSearch";
 
 // ============================================================================
@@ -21,6 +22,8 @@ const sections = [
   ["/work", "Work"],
   ["/writing", "Writing"],
   ["/recipes", "Recipes"],
+  ["/real-estate", "Real estate"],
+  ["/travel", "Austin and travel"],
   ["/now", "Now"],
   ["/contact", "Contact"],
   ["/card", "Business card"],
@@ -54,14 +57,14 @@ export default function PhoneHome({ items, onOpen, firstPaint = false }: PhoneHo
         </p>
 
         <div className="phone-home-actions">
-          <Link href="/card"><Contact size={16} aria-hidden="true" />Save contact</Link>
-          <Link href="/contact"><Mail size={16} aria-hidden="true" />Email</Link>
+          <Link href="/card" prefetch={false}><Contact size={16} aria-hidden="true" />Save contact</Link>
+          <Link href="/contact" prefetch={false}><Mail size={16} aria-hidden="true" />Email</Link>
           <a href={profile.scheduleUrl} target="_blank" rel="noopener noreferrer"><Calendar size={16} aria-hidden="true" />Schedule</a>
         </div>
       </div>
       <div className="phone-home-oshead">
         <p>McKenzie OS</p>
-        <Link href="/about">Reading view</Link>
+        <Link href="/about" prefetch={false}>Reading view</Link>
         {onOpen && <PhoneSearch />}
       </div>
       <div className="phone-home-apps">
@@ -92,6 +95,7 @@ export default function PhoneHome({ items, onOpen, firstPaint = false }: PhoneHo
       </div>
 
       <p className="phone-home-bio">{profile.bio}</p>
+      {onOpen && <Shelf phone />}
       <nav aria-label="Site sections" className="phone-home-sections">
         {sections.map(([href, label]) => (
           <Link key={href} href={href} prefetch={false}>{label}</Link>
