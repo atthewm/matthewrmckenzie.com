@@ -425,25 +425,6 @@ export const recipes: RecipeMeta[] = [
     "filePath": "recipes/crescents-pecan-shortbread.md"
   },
   {
-    "slug": "protein-brownies-v2",
-    "title": "Protein Brownies v2: Airy, No Topping",
-    "subtitle": "Light, high-protein cocoa brownies with casein, Greek yogurt, and whipped egg whites",
-    "yield": "30 pieces (~30 g each)",
-    "totalTime": "About 2 hours, including 90 minutes cooling and chilling",
-    "tags": [
-      "brownies",
-      "dessert",
-      "baking",
-      "high protein",
-      "honey",
-      "rye"
-    ],
-    "category": "Dessert",
-    "source": "Kitchen notebook",
-    "updated": "2026-09-27",
-    "filePath": "recipes/protein-brownies-v2.md"
-  },
-  {
     "slug": "sees-bordeaux-copycat",
     "title": "See's Bordeaux (Copycat, Classic)",
     "subtitle": "Brown sugar butter cream centers dipped in milk chocolate with sprinkles",

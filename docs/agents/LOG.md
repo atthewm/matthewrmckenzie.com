@@ -1,5 +1,9 @@
 # Session log
 
+## 2026-12-22, recipe publication
+
+Withdrew one recipe from the source, public download, recipe index and search. Removed its unused illustration branch and references to the series. No recipe was added to the website. The private collection remains separate.
+
 ## 2026-12-21, public Movies pagination
 
 Traced the missing end of the public Movies list to a single database read. Added pagination for anonymous film requests and tests for short pages, unstable results, missing configuration and uncached failures. The existing public fields and private access rules remain in place.

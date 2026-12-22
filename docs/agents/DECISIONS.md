@@ -45,3 +45,4 @@
 
 * 2026-12-21. Matthew kept the real estate, Austin and travel and McKenzie OS ideas for this website only. Remove capital formation and the passed-over groups from the idea list. Keep every new city guide private until he reviews it.
 * 2026-12-21. Matthew approved publication of the reviewed website tools and McKenzie OS updates. The guide builder may ship. Personal guides remain private.
+* 2026-12-22. Keep the withdrawn recipe series off the public website until Matthew requests publication again.

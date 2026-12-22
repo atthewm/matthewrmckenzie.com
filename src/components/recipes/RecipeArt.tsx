@@ -251,11 +251,9 @@ function kitchen(slug: string, paint: Paint) {
       </g>;
     case "brownies-v3-cocoa-honey-browned-butter":
     case "brownies-v4":
-    case "protein-brownies-v2":
     case "cherry-pie-bars": {
       const cherry = slug === "cherry-pie-bars";
       const honey = slug === "brownies-v3-cocoa-honey-browned-butter";
-      const protein = slug === "protein-brownies-v2";
       const bar = <>
         <path d="M6 32L58 28V43L32 55L6 47Z" fill={paint(cherry ? "berry" : "fudge")} stroke={edge} />
         <path d="M6 32L31 40V55L6 47Z" fill={paint(cherry ? "tomato" : "cocoa")} />
@@ -266,9 +264,9 @@ function kitchen(slug: string, paint: Paint) {
           {flecks("M15 31l3 1M24 27h5M35 25l4 2M32 34l3 1M44 31h3M23 35h.5", "oklch(92.17% 0.08923 86.88)", 4)}
           {dot(41, 24, 6, "berry")}{dot(51, 20, 5.5, "berry")}
           {flecks("M41 20Q40 10 49 5Q53 11 51 16", "oklch(52.62% 0.12835 131.25)", 1.8)}
-        </> : !protein && flecks("M13 32L23 30L27 26L36 25M24 37L32 32L43 33L50 29", honey ? "oklch(78.57% 0.13221 69.87)" : "oklch(65.84% 0.08646 46.21)", honey ? 2.6 : 1.3)}
+        </> : flecks("M13 32L23 30L27 26L36 25M24 37L32 32L43 33L50 29", honey ? "oklch(78.57% 0.13221 69.87)" : "oklch(65.84% 0.08646 46.21)", honey ? 2.6 : 1.3)}
       </>;
-      return <>{bar}{!protein && !cherry && <g transform={honey ? "translate(7 -11) scale(.82)" : "translate(17 -13) rotate(15) scale(.8)"}>{bar}</g>}</>;
+      return <>{bar}{!cherry && <g transform={honey ? "translate(7 -11) scale(.82)" : "translate(17 -13) rotate(15) scale(.8)"}>{bar}</g>}</>;
     }
     case "carrot-cake-liz-n":
     case "chocolate-pie-recipe-card": {

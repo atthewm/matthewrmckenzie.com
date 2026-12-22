@@ -23,7 +23,7 @@ test("the allowlist exactly matches the public Writing and Recipes title links",
   const writing = titleLinks(parseFragment(renderToStaticMarkup(await WritingPage())));
   const recipes = titleLinks(parseFragment(renderToStaticMarkup(RecipesPage())));
   expect(writing).toHaveLength(2);
-  expect(recipes).toHaveLength(29);
+  expect(recipes).toHaveLength(28);
   expect(publicTitles).toEqual([...writing, ...recipes]);
   expect(new Set(publicTitles.map(([href]) => href)).size).toBe(publicTitles.length);
   for (const [href, title] of publicTitles) {
@@ -47,7 +47,6 @@ describe("phone title matching", () => {
       "/recipes/brownies-9x13",
       "/recipes/brownies-v3-cocoa-honey-browned-butter",
       "/recipes/brownies-v4",
-      "/recipes/protein-brownies-v2",
     ]);
   });
 

@@ -37,8 +37,8 @@ export default function RecipesPage() {
         <p className="site-eyebrow">Kitchen notebook &middot; {recipes.length} recipes</p>
         <h1 className="site-display text-[40px] sm:text-[52px] leading-[1.05] mt-3">Recipes</h1>
         <p className="text-[17px] leading-relaxed mt-4" style={{ color: "var(--site-muted)" }}>
-          Weekly sourdough, cards from the family recipe box, and a running series of protein-forward
-          desserts. Most include macros. Every recipe can be downloaded as plain text.
+          Weekly sourdough and cards from the family recipe box. Most include macros.
+          Every recipe can be downloaded as plain text.
         </p>
         <nav aria-label="Kitchen tools" className="flex flex-wrap gap-x-5 mt-4 text-[15px]">
           {kitchenTools.map((tool) => (

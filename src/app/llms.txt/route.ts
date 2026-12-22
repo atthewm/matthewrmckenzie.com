@@ -37,7 +37,7 @@ He also builds his own software: the mckm.at link shortener and data room platfo
 1. Capital formation and investor relations for private real estate.
 2. Private wealth partnerships with family offices, RIAs, and high net worth investors.
 3. Tracked document sharing and data rooms for investor relations (mckm.at).
-4. Baking and recipe development, including sourdough and high-protein desserts.
+4. Baking and recipe development, including sourdough.
 
 ## Key Pages
 

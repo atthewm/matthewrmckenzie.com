@@ -27,7 +27,6 @@ export const publicTitles = [
   ["/recipes/chocolate-pie-recipe-card", "Chocolate Pie"],
   ["/recipes/chocolate-sauce", "Chocolate Sauce"],
   ["/recipes/crescents-pecan-shortbread", "Crescents (Pecan Shortbread)"],
-  ["/recipes/protein-brownies-v2", "Protein Brownies v2: Airy, No Topping"],
   ["/recipes/sees-bordeaux-copycat", "See's Bordeaux (Copycat, Classic)"],
   ["/recipes/strawberry-ice-cream-light-custard", "Strawberry Ice Cream (Light Custard, Split Vanilla)"],
   ["/recipes/chipotle-adobo-reduced-sodium", "Reduced-Sodium Chipotle Adobo (MSG)"],
