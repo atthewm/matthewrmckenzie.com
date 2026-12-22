@@ -1,5 +1,11 @@
 # Handoff
 
+## December 22, 2026. Recipe publication
+
+The public recipe index now has 28 entries. Keep withdrawn recipes out of the source and download directories. The website builds its recipe pages from Markdown independently of the private library. Leave the remaining family recipes and comparison tool available.
+
+Check the release PR for the tested revision. After deployment, verify the retired page, download and viewer endpoint return 404, and check the index, sitemap, search and adjacent recipe. Restore a withdrawn entry only on a new request. The December 21 changes below remain in place.
+
 ## December 21, 2026. Public Movies pagination
 
 The daily Notion sync can succeed while the public Movies response stops at a database page boundary. The candidate reads all pages of the existing public film projection in a stable order and checks the count. An interrupted or inconsistent read returns a temporary error with caching disabled. The scheduled job, data source, access rules and design are unchanged.
