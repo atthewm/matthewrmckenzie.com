@@ -12,6 +12,18 @@ import { useBrowserUrl } from "@/lib/browserStore";
 // friendly fallback with an "Open in new tab" button.
 // ============================================================================
 
+export function isBlankLocalFrame(frame: Pick<HTMLIFrameElement, "src" | "contentDocument">, origin: string) {
+  try {
+    // WebKit can report a cross-origin read even when the exception is caught.
+    if (new URL(frame.src, origin).origin !== origin) return false;
+    const doc = frame.contentDocument;
+    return Boolean(doc && (!doc.body || doc.body.innerHTML === ""));
+  } catch {
+    // A local address can redirect to another origin.
+    return false;
+  }
+}
+
 export default function BrowserApp() {
   const { url, title } = useBrowserUrl();
   const [iframeError, setIframeError] = useState(false);
@@ -47,19 +59,8 @@ export default function BrowserApp() {
 
   const handleIframeLoad = useCallback(() => {
     setLoading(false);
-    // Try to access iframe content to verify it actually loaded.
-    // Cross-origin iframes will throw, which is expected for successful loads.
-    // If the iframe loaded a blank/error page from the same origin, it failed.
-    try {
-      const doc = iframeRef.current?.contentDocument;
-      // If we can access the document and it's blank, it likely failed
-      if (doc && (!doc.body || doc.body.innerHTML === "")) {
-        setIframeError(true);
-      }
-    } catch {
-      // Cross-origin = iframe loaded something, which means it worked
-      setIframeError(false);
-    }
+    const frame = iframeRef.current;
+    if (frame && isBlankLocalFrame(frame, window.location.origin)) setIframeError(true);
   }, []);
 
   const handleIframeError = useCallback(() => {
