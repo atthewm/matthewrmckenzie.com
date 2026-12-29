@@ -1,5 +1,9 @@
 # Session log
 
+## 2026-12-28, Contact and card contrast review
+
+Verified PR 64 on the production alias. Manual color checks caught three low-contrast hints in the light Contact app and the file suffix in both card themes. Against the same backgrounds, the hint ratio rose from 2.54 to 4.83 in light mode and stayed at 5.33 in dark mode. The suffix rose from 1.82 to 6.18 in light mode and 3.58 to 8.72 in dark mode at rest. The local production checks passed with no movement of the fields or button at any review size. Both visual changes require screenshot approval.
+
 ## 2026-12-28, Schedule in the Browser app
 
 Reproduced a cross-origin frame diagnostic in WebKit with the external calendar and an isolated test page. Guarded the document read and added five tests. Three failed before the guard. All 37 focused tests and the clean local release checks passed. The phone and desktop both opened the calendar and returned to Contact. No visual changes.

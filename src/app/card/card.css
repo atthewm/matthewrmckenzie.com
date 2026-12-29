@@ -165,7 +165,7 @@
 }
 
 .card-btn--primary .card-btn-sub {
-  color: rgba(28, 35, 41, 0.62);
+  color: inherit;
 }
 
 /* ---- Sections ---- */
