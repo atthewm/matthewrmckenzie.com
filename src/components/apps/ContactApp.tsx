@@ -151,7 +151,7 @@ export default function ContactApp() {
                 placeholder="Your name"
                 maxLength={100}
                 aria-required="true"
-                className="w-full px-2.5 py-1.5 rounded text-[12px] text-desktop-text
+                className="w-full px-2.5 py-1.5 rounded text-[12px] text-desktop-text placeholder:text-gray-500 dark:placeholder:text-gray-400
                            bg-desktop-surface border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-desktop-accent
                            focus:border-desktop-accent transition-colors"
                 style={{ borderColor: "var(--desktop-border)" }}
@@ -171,7 +171,7 @@ export default function ContactApp() {
                 placeholder="Your email"
                 maxLength={200}
                 aria-required="true"
-                className="w-full px-2.5 py-1.5 rounded text-[12px] text-desktop-text
+                className="w-full px-2.5 py-1.5 rounded text-[12px] text-desktop-text placeholder:text-gray-500 dark:placeholder:text-gray-400
                            bg-desktop-surface border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-desktop-accent
                            focus:border-desktop-accent transition-colors"
                 style={{ borderColor: "var(--desktop-border)" }}
@@ -191,7 +191,7 @@ export default function ContactApp() {
                 maxLength={2000}
                 aria-required="true"
                 rows={4}
-                className="w-full px-2.5 py-1.5 rounded text-[12px] text-desktop-text
+                className="w-full px-2.5 py-1.5 rounded text-[12px] text-desktop-text placeholder:text-gray-500 dark:placeholder:text-gray-400
                            bg-desktop-surface border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-desktop-accent resize-none
                            focus:border-desktop-accent transition-colors"
                 style={{ borderColor: "var(--desktop-border)" }}
