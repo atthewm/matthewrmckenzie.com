@@ -1,5 +1,9 @@
 # Session log
 
+## 2026-12-28, Schedule in the Browser app
+
+Reproduced a cross-origin frame diagnostic in WebKit with the external calendar and an isolated test page. Guarded the document read and added five tests. Three failed before the guard. All 37 focused tests and the clean local release checks passed. The phone and desktop both opened the calendar and returned to Contact. No visual changes.
+
 ## 2026-12-22, recipe publication
 
 Withdrew one recipe from the source, public download, recipe index and search. Removed its unused illustration branch and references to the series. No recipe was added to the website. The private collection remains separate.
